@@ -244,7 +244,7 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "5d463d016a3c";</script>
+<script>window.NIPC_PAGE = "c89e1d46993e";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
@@ -955,7 +955,7 @@ html.annot-on #annot-capture { display: block; }
 </tbody>
 </table></div>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig43.png" width="1624" height="1440" style="width:555px;max-width:100%;height:auto" alt="7 个对撞算例的峰值压缩误差（对数轴），虚线为 5%。" loading="lazy"><figcaption>7 个对撞算例的峰值压缩误差（对数轴），虚线为 5%。</figcaption></figure>
-<p><strong>两种学习方法均不支持两软体互压。</strong>RigidFormer 在鸭撞兔上峰值误差 53%。Romero 2023 在鸭撞兔上训练集局部变形误差 0.12%，测试集 69.6%，泛化差（训练 / 测试帧划分未核实）。<strong>我们的接触模型无需逐物体训练</strong>：mode 为每物体一次性预计算，网络仅学习 18 维输入到一个倍数的映射。</p>
+<p><strong>两种学习方法均不支持两软体互压。</strong>RigidFormer 在鸭撞兔上峰值误差 53%。Romero 2023 在鸭撞兔上训练集局部变形误差 0.12%，测试集 69.6%。这里的训练集是一次碰撞（兔 E = 1e5，与鸭同刚度）的全部帧，测试集是另一次碰撞，只把兔换成 10 倍硬（E = 1e6），速度不变。Romero 的网络输入里没有材料参数，所以这组测试量的是「换材料后能否外推」，它按设计做不到；在它自己的设定（同材料、刚性对手、换碰撞位置或速度）下的对比还没做。<strong>我们的接触模型无需逐物体训练</strong>：mode 为每物体一次性预计算，网络仅学习 18 维输入到一个倍数的映射。</p>
 <h3 id="w6-3">精度与速度：与目标的差距</h3>
 
 <p>目标是精度显著高于所有 baseline、耗时显著低于标准答案。<span style="color:#c0392b"><strong>两项目标均只部分达成。</strong></span></p>
