@@ -244,7 +244,7 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "861eede84fbb";</script>
+<script>window.NIPC_PAGE = "5d463d016a3c";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
@@ -678,9 +678,9 @@ html.annot-on #annot-capture { display: block; }
 </tbody>
 </table></div></section>
 <section id="w5"><h2>动力学算例</h2>
-<p>各方法使用相同的 12 维物体与时间积分，仅替换接触模型；标准答案为全细网格 FEM+IPC。主要指标为峰值压缩误差，即两质心最大靠近量相对标准答案的误差。</p>
+<p>各方法使用相同的 12 维物体与时间积分，仅替换接触模型；标准答案为全细网格 FEM+IPC。主要指标为峰值压缩误差，即两质心沿压入方向（y）最大靠近量相对标准答案的误差。<strong>需要注意（11-28 查逐帧轨迹发现）：仿真共 110 步（1.65 s），标准答案在这段时间内还没有回弹，鸭撞兔与龙撞兔的「最大靠近量」都出现在最后一步；两物体在斜碰撞中有侧滑，y 向靠近量里混有侧滑的贡献。因此下面的「峰值压缩误差」实际是第 110 步的 y 向压缩误差，不是真正的回弹峰值。这个指标需要换成与接触直接相关的量（例如沿接触法向的靠近量、最大接触能或接触合力），并补对心碰撞的对照；下面各表的数字在此前提下解读。</strong></p>
 <details><summary><b>指标定义与来源</b></summary><ul>
-<li>峰值压缩误差：两质心最大靠近量的相对误差。ref：Elandt et al. (2019) 对 hydroelastic 的检验方式。</li>
+<li>峰值压缩误差：两质心沿 y 向最大靠近量的相对误差（本页各算例中实际为第 110 步的值，见正文说明）。ref：Elandt et al. (2019) 对 hydroelastic 的检验方式。</li>
 <li>转角误差：\(A\) 极分解所得转角与标准答案投影转角之差的均方根。ref：Dou et al. (2026) （出处未核实）。</li>
 <li>表面误差：全部表面点位置误差的均方根，以兔高归一化。ref：Pfaff et al. (2021) （出处未核实）。</li>
 <li>标准答案投影到 12 维后的表面误差（鸭撞兔为 1.01% 兔高）是任何 12 维模型的下限。</li>
