@@ -8,7 +8,7 @@
 
 <span style="color:#c0392b">**骨架在浅压下仍有明显偏差**</span>：$d/H_A\le1/6$ 时与标准答案相差 −13% 至 +46%，多数超出 10%，需要继续归因和 debug。**$d/H_A\ge1/3$ 时出现两类失效**：多数算例随压深单调偏小，推测源于材料非线性；兔压龙「龙硬 10 倍」在 $d/H_A=0.408$ 两片夹挤时显著偏大。**材料对调时，骨架方向正确而幅度不足。**
 
-接入动力学后，<span style="color:#c0392b">**鸭撞兔、龙撞兔的峰值压缩误差分别为 1.72% 和 1.61%**</span>，hydroelastic 为 4.20% 和 30.30%，Winkler 约 28%。
+接入动力学后，<span style="color:#c0392b">**鸭撞兔、龙撞兔的峰值压缩误差分别为 1.72% 和 1.61%**</span>，水弹性接触（hydroelastic contact）为 4.20% 和 30.30%，Winkler 弹性地基约 28%。
 
 该结果有三点保留。第一，**与骨架、hydroelastic、Winkler 相比，7 个对撞算例中胜出 4 个**。第二，<span style="color:#c0392b">**网络在动态中的作用接近全局缩放**</span>：将骨架能量乘以常数 0.80 即可达到相近精度。第三，**每步仅比全网格快 1.7 倍**，且慢于 hydroelastic。
 
@@ -100,7 +100,7 @@ $$p_i\ge0,\qquad g_i\ge0,\qquad p_ig_i=0$$
 - ref：离散形式见 Kalker 接触理论 （出处未核实）。
 
 **第 4 步：等价于凹二次规划。** 令 $f(p)=h^2[p^\top w-\tfrac12p^\top Cp]$，则 $\partial f/\partial p_i=-h^2g_i$。$p\ge0$ 上极大化的 KKT 条件为：$p_i>0$ 处 $g_i=0$，$p_i=0$ 处 $g_i\ge0$，与第 3 步一致。
-- 条件：$C$ 正定，$f$ 严格凹，解唯一。静态骨架记录了 $C$ 的最小特征值；动态对撞中关闭了正定检查（`check_pd=False`），且 mode 余项的最小特征值为负（$-1.66\times10^{-5}$），动态中 $C$ 是否始终正定未核实。
+- 条件：$C$ 正定，$f$ 严格凹，解唯一。静态骨架记录了 $C$ 的最小特征值；动态对撞中关闭了正定性检查，且 mode 余项的最小特征值为负（$-1.66\times10^{-5}$），动态中 $C$ 是否始终正定未核实。
 - ref：余能变分原理 （出处未核实）。
 
 **第 5 步：最优值为弹性能。** 表面弹性能为 $\tfrac12h^2p^\top(Cp)$。最优解满足 $p^\top Cp=p^\top w$，代入得
@@ -228,11 +228,11 @@ $$C^{\text{mode}}_{ij}=h^2\sum_{m=1}^{80}\sigma_m\Phi_{i,m}\Phi_{j,m}$$
 
 </details>
 
-**步骤 6：求解压强与能量。** 用主动集法求解二次规划，得各格压强 $p_i$，能量为 $\tfrac12h^2\sum_ip_iw_i$。下文记仅含 Love 项的骨架为 $S_0$，含两项的完整骨架为 $S_{80}$。
+**步骤 6：求解压强与能量。** 用主动集法求解二次规划，得各格压强 $p_i$，能量为 $\tfrac12h^2\sum_ip_iw_i$。下文记仅含 Love 半空间核的骨架为 $U_{\text{半空间}}$（仅半空间核），含 Love 半空间核加 80 个表面模态两项的完整骨架为 $U_{\text{半空间+模态}}$（半空间核加表面模态的接触能量）。
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig18.png | 骨架解出的压强 $p_i$ 俯视热力图，蓝线圈出重叠区；有压强的格只是重叠区的一部分。]]
 
-[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig19.png | 过中心剖面上的重叠 $w$（黑）与 $S_0$、$S_{80}$ 的沉降：有压强的格上，沉降贴合重叠。]]
+[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig19.png | 过中心剖面上的重叠 $w$（黑）与 $U_{\text{半空间}}$、$U_{\text{半空间+模态}}$ 的沉降：有压强的格上，沉降贴合重叠。]]
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig20.png | 同一套格子、同一视角：骨架压强分布（左）与细网格 IPC 接触力分布（右）。骨架的压强集中在接触区一角，IPC 的接触力分布得更开。]]
 
@@ -240,7 +240,7 @@ $$C^{\text{mode}}_{ij}=h^2\sum_{m=1}^{80}\sigma_m\Phi_{i,m}\Phi_{j,m}$$
 
 网络输出对骨架的对数修正：
 
-$$U_\theta=S_{80}\cdot\exp\!\big(\phi(\varepsilon_c)\,\bar g_\theta(f)\big)$$
+$$U_\theta=U_{\text{半空间+模态}}\cdot\exp\!\big(\phi(\varepsilon_c)\,\bar g_\theta(f)\big)$$
 
 $\bar g_\theta$ 为修正倍数的对数：为零时不修正，为正时增硬，为负时变软；指数保证能量恒正。网络学习的量即「骨架是标准答案的几倍」。
 
@@ -248,7 +248,7 @@ $\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)$ 为包络，$\varepsilon_c
 
 网络对两物体对称：$\bar g_\theta=\tfrac12[g_\theta(f_{AB})+g_\theta(f_{BA})]$，$f_{AB},f_{BA}$ 为交换两物体顺序后的两种特征排列，保证「A 压 B」与「B 压 A」能量相同。
 
-输入为 18 个无量纲量（没有单位的比值，比如压深 ÷ 接触区大小、两物体硬度之比；换材料或整体缩放时结论都通用），分别对应骨架的一类失效：压深（$\log(d/a_0)$、$\log(d/H_{\text{eff}})$），mode 修正的大小与符号（$\log(S_{80}/S_0)$、$\operatorname{asinh}(U_{\text{mode}}/S_{80})$），每个物体的模量比、泊松比与 Gent 硬化极限，粗状态已有的整体应变，以及物体沿法向的厚度。$g_\theta$ 为线性函数，仅在线性不足时加入隐藏层。损失为相对能量误差加对数误差项，5 个随机种子训练后取平均。
+输入为 18 个无量纲量（没有单位的比值，比如压深 ÷ 接触区大小、两物体硬度之比；换材料或整体缩放时结论都通用），分别对应骨架的一类失效：压深（$\log(d/a_0)$、$\log(d/H_{\text{eff}})$），mode 修正的大小与符号（$\log(U_{\text{半空间+模态}}/U_{\text{半空间}})$、$\operatorname{asinh}(U_{\text{mode}}/U_{\text{半空间+模态}})$），每个物体的模量比、泊松比与 Gent 硬化极限，粗状态已有的整体应变，以及物体沿法向的厚度。$g_\theta$ 为线性函数，仅在线性不足时加入隐藏层。损失为相对能量误差加对数误差项，5 个随机种子训练后取平均。
 
 <details>
 <summary><b>推导：乘性修正、无量纲输入、包络与对称化</b></summary>
@@ -262,7 +262,7 @@ $\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)$ 为包络，$\varepsilon_c
 - 条件：无其他有量纲参数（无重力、无摩擦，IPC 距离阈值相对压深可忽略）。
 - ref：Buckingham π 定理，Buckingham (1914), *Phys. Rev.*。
 
-**第 3 步：包络。** $\varepsilon_c\to0$ 时 $\phi\to0$，$U_\theta\to S_{80}$；$\varepsilon_c\to\infty$ 时 $\phi\to1$。$\phi$ 光滑，故力与刚度连续。
+**第 3 步：包络。** $\varepsilon_c\to0$ 时 $\phi\to0$，$U_\theta\to U_{\text{半空间+模态}}$；$\varepsilon_c\to\infty$ 时 $\phi\to1$。$\phi$ 光滑，故力与刚度连续。
 - 条件：浅压下骨架已足够准确（Week 5–6 已验证）。
 - $\varepsilon_c$ 取 $d/\sqrt{a_0H_{\text{eff}}}$ 的依据 （出处未核实）。
 
@@ -271,19 +271,19 @@ $\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)$ 为包络，$\varepsilon_c
 
 </details>
 
-[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig21.png | 残差网络的数据流：特征经线性网络得对数倍数，压深经包络得 $[0,1]$ 权重，二者相乘取指数后乘 $S_{80}$ 得 $U_\theta$。蓝色是数据，橙色是算法。]]
+[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig21.png | 残差网络的数据流：特征经线性网络得对数倍数，压深经包络得 $[0,1]$ 权重，二者相乘取指数后乘 $U_{\text{半空间+模态}}$ 得 $U_\theta$。蓝色是数据，橙色是算法。]]
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_envelope.png | 包络 $\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)$：浅压时趋于 0，网络的修正被压掉，能量退回骨架；深压时趋于 1，修正全部放开。]]
 
-[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig23.png | 四个代表性场景的 18 维输入特征（按 v1 的均值、标准差归一化）：浅压 0.126（兔压龙·龙硬 10 倍）、深压 0.333（鸭压兔·兔硬 10 倍）、夹挤 0.408（兔压龙·龙硬 10 倍）、材料对调 0.126（兔压龙·兔硬 10 倍）。粗状态取 $A=I$，所以整体应变三项为 0。]]
+[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig23.png | 四个代表性场景的 18 维输入特征（按第 1 版权重的均值、标准差归一化）：浅压 0.126（兔压龙·龙硬 10 倍）、深压 0.333（鸭压兔·兔硬 10 倍）、夹挤 0.408（兔压龙·龙硬 10 倍）、材料对调 0.126（兔压龙·兔硬 10 倍）。粗状态取 $A=I$，所以整体应变三项为 0。各版权重的训练集：第 1 版权重的训练数据未保存；第 2 版权重为 152 + 54 个场景；第 3 版权重为 152 + 68 = 220 个场景；第 4 版权重为全部 242 个场景。]]
 
-[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig24.png | v1（4.1、4.2 节动态算例所用）线性网络的权重，作用在归一化后的输入上；两物体对称，每物体 7 项取两槽平均。正为增硬，负为变软；误差线是 5 个随机种子的范围。]]
+[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig24.png | 第 1 版（4.1、4.2 节动态算例所用）线性网络的权重，作用在归一化后的输入上；两物体对称，每物体 7 项取两槽平均。正为增硬，负为变软；误差线是 5 个随机种子的范围。]]
 
-[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig25.png | 全部 242 个场景的 $S_{80}$/GT（上）与 v4 修正后的 $U_\theta$/GT（下）随 $\varepsilon_c$ 变化。v4 用全部 242 个场景训练，图中都是训练样本，不代表留出泛化；按参数化与复杂网格分色。]]
+[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig25.png | 全部 242 个场景的 $U_{\text{半空间+模态}}$/全有限元 IPC 参考解（上；下文简称参考解）与第 4 版权重修正后的 $U_\theta$/参考解（下）随 $\varepsilon_c$ 变化。第 4 版权重用全部 242 个场景训练，图中都是训练样本，不代表留出泛化；按参数化与复杂网格分色。]]
 
-[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig26.png | 全部 242 个场景的预测能量对标准答案能量（双对数），骨架与 v4 修正后分色，附 $y=x$。图中都是训练样本，不代表留出泛化。]]
+[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig26.png | 全部 242 个场景的预测能量对标准答案能量（双对数），骨架与第 4 版权重修正后分色，附 $y=x$。图中都是训练样本，不代表留出泛化。]]
 
-数据集共 220 个场景：68 个复杂网格场景（兔、龙、鸭组成 9 对物体，覆盖多档压深、刚度比 1 与 10、泊松比 0.2–0.45 及 Gent 材料）与 152 个参数化场景（补充形状覆盖）。标签均由细网格 + IPC 计算。各份权重的训练数据不同：v1（4.1、4.2 与薄鳍算例所用）的训练数据未保存；v2 为 152 + 54；v3 为 152 + 68 = 220；v4 为 242。
+数据集共 220 个场景：68 个复杂网格场景（兔、龙、鸭组成 9 对物体，覆盖多档压深、刚度比 1 与 10、泊松比 0.2–0.45 及 Gent 材料）与 152 个参数化场景（补充形状覆盖）。标签均由细网格 + IPC 计算。各份权重的训练数据不同：第 1 版权重（4.1、4.2 与薄鳍算例所用）的训练数据未保存；第 2 版权重为 152 + 54；第 3 版权重为 152 + 68 = 220；第 4 版权重为 242。
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_dataset_gallery.png | 数据集里的 9 对复杂网格，由兔、龙、鸭三种网格按不同摆放两两组合。蓝色是上面的物体，橙色是下面的物体。]]
 
@@ -329,7 +329,7 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 
 ## 数据
 
-| 算例 | $d/H_A$ | $S_0$/GT | $S_{80}$/GT |
+| 算例 | $d/H_A$ | $U_{\text{半空间}}$/参考解 | $U_{\text{半空间+模态}}$/参考解 |
 |---|---|---|---|
 | 兔压龙 · 兔硬 10 倍 | 0.126 | 2.34 | 1.38 |
 | 兔压龙 · 兔硬 10 倍 | 0.167 | 1.84 | 1.20 |
@@ -343,15 +343,15 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 | 鸭压兔 · 兔硬 10 倍 | 0.167 | 0.67 | 0.87 |
 | 鸭压兔 · 兔硬 10 倍 | 0.333 | 0.42 | 0.72 |
 
-比值为骨架能量除以标准答案（GT）；大于 1 表示骨架偏硬。
+比值为骨架能量除以参考解；大于 1 表示骨架偏硬。
 
-[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_skel_ratio_depth.png | 完整骨架 $S_{80}$ 除以标准答案，随压深变化。每条线是一组材料，灰带是 0.9–1.1。]]
+[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_skel_ratio_depth.png | 完整骨架 $U_{\text{半空间+模态}}$ 除以标准答案，随压深变化。每条线是一组材料，灰带是 0.9–1.1。]]
 
 ## 浅压：mode 项不可或缺
 
-<span style="color:#c0392b">**浅压下仅用半空间不够，加入 mode 后误差明显缩小，但仍超出 10%，需要继续归因和 debug。**</span>$d/H_A=0.125$ 时，$S_0$/GT 为 0.75–2.74，$S_{80}$/GT 收窄至 0.91–1.46。两组物体的偏差方向相反：兔压龙中半空间假设偏硬，鸭压兔中偏软。mode 按各物体自身形状计算，能同时校正两个方向。
+<span style="color:#c0392b">**浅压下仅用半空间不够，加入 mode 后误差明显缩小，但仍超出 10%，需要继续归因和 debug。**</span>$d/H_A=0.125$ 时，$U_{\text{半空间}}$/参考解为 0.75–2.74，$U_{\text{半空间+模态}}$/参考解收窄至 0.91–1.46。两组物体的偏差方向相反：兔压龙中半空间假设偏硬，鸭压兔中偏软。mode 按各物体自身形状计算，能同时校正两个方向。
 
-[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig33.png | $d/H_A=0.125$ 各算例只用第一项（$S_0$）与两项都用（$S_{80}$）除以标准答案。]]
+[[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig33.png | $d/H_A=0.125$ 各算例只用第一项（$U_{\text{半空间}}$）与两项都用（$U_{\text{半空间+模态}}$）除以标准答案。]]
 
 ## 大压深：两类成因不同的失效
 
@@ -372,7 +372,7 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig34.png | 示意：线弹性（骨架）与 neo-Hookean（标准答案）的应力–应变曲线，两线之间是深压时骨架缺失的能量（推测的成因，未核实）。]]
 
-**第二类：偏大，且加入 mode 后加剧。** 兔压龙「龙硬 10 倍」在 $d/H_A=0.408$ 时 $S_{80}$/GT 为 5.56，高于 $S_0$ 的 3.01。该算例重叠区在龙身上分为两片，法向夹角约 113°，兔被两侧夹持。推测成因有二：**骨架按未变形形状计算重叠，未计入兔向两侧的让位**，使第一项已偏大；**mode 在单物体上导出，两片同时受压时给出负柔度**，进一步抬高能量。
+**第二类：偏大，且加入 mode 后加剧。** 兔压龙「龙硬 10 倍」在 $d/H_A=0.408$ 时 $U_{\text{半空间+模态}}$/参考解为 5.56，高于 $U_{\text{半空间}}$ 的 3.01。该算例重叠区在龙身上分为两片，法向夹角约 113°，兔被两侧夹持。推测成因有二：**骨架按未变形形状计算重叠，未计入兔向两侧的让位**，使第一项已偏大；**mode 在单物体上导出，两片同时受压时给出负柔度**，进一步抬高能量。
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig35.png | 夹挤算例示意：兔的凸起楔入龙的 V 形凹处，两片接触的法向夹角约 $113^\circ$；真实情况下兔向两侧让位，骨架按未变形形状算重叠，没有这部分让位（推测的成因，未核实）。]]
 
@@ -380,7 +380,7 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 
 <span style="color:#c0392b">**材料对调时，骨架方向正确、幅度不足**</span>；**深压下泊松比对调时方向相反。**杨氏模量是材料有多硬，泊松比是压下去时往旁边鼓多少（越接近 0.5，体积越不可压）。
 
-| 对比（同一压深） | GT 之比 | 骨架之比 |
+| 对比（同一压深） | 参考解之比 | 骨架之比 |
 |---|---|---|
 | 「龙硬 10 倍」÷「兔硬 10 倍」，$d/H_A=0.126$ | 1.14 | 1.04 |
 | 泊松比对调，$d/H_A=0.125$ | 1.035 | 1.017 |
@@ -422,11 +422,11 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 
 鸭以初速度 1.5 撞击静止的兔，标准答案峰值压缩 12.8% 兔高。
 
-[[视频 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/demos/benchmark_5way_or029/collision_benchmark_5way.mp4 | 鸭（蓝）以 1.5 的初速度撞向静止的兔（橙），两者杨氏模量都是 $10^5$。从左到右：全网格 FEM+IPC（标准答案）、骨架 + 网络、只用骨架、hydroelastic、RigidFormer（灰色线框是标准答案的位置）。]]
+[[视频 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/demos/benchmark_5way_or029/collision_benchmark_5way.mp4 | 鸭（蓝）以 1.5 的初速度撞向静止的兔（橙），两者杨氏模量都是 $10^5$。从左到右：全网格 FEM+IPC（标准答案）、骨架 + 网络、只用骨架、hydroelastic、RigidFormer 基线（外部预训练模型；灰色线框是标准答案的位置）。]]
 
 | 方法 | 峰值压缩误差 | 转角误差 | 总耗时 |
 |---|---|---|---|
-| FEM+IPC（GT） | 0 | 0 | 13.6 s |
+| FEM+IPC（参考解） | 0 | 0 | 13.6 s |
 | **骨架 + 网络** | **1.72%** | **0.89°** | 8.1 s |
 | 骨架 | 8.74% | 1.09° | 6.6 s |
 | hydroelastic | 4.20% | 1.13° | 5.2 s |
@@ -443,7 +443,7 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 
 | 方法 | 峰值压缩（% 兔高） | 峰值压缩误差 |
 |---|---|---|
-| GT | 33.6 | — |
+| 参考解 | 33.6 | — |
 | **骨架 + 网络** | **33.1** | **1.61%** |
 | 骨架 | ≈30.2 | 10.06% |
 | hydroelastic | 23.4 | 30.30% |
@@ -457,7 +457,7 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 
 ## 其他算例
 
-以下算例所用权重：小压深与两组 10 倍刚度为 v2（扩充数据后重训），近不可压为 v4（均衡加权重训），薄鳍与 4.1、4.2 同为 v1。
+以下算例所用权重：小压深与两组 10 倍刚度为第 2 版权重（扩充数据后重训），近不可压为第 4 版权重（均衡加权重训），薄鳍与 4.1、4.2 同为第 1 版权重。
 
 | 算例 | **骨架 + 网络** | 骨架 | hydroelastic | Winkler |
 |---|---|---|---|---|
@@ -485,12 +485,12 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 
 | 方法 | 状态维数 | 接触力来源 | 软–软接触 |
 |---|---|---|---|
-| FEM+IPC（GT） | 全细网格 | 细网格变形 | 支持，慢 |
+| FEM+IPC（参考解） | 全细网格 | 细网格变形 | 支持，慢 |
 | **骨架 + 网络** | 12 × 2 | **柔度矩阵二次规划 × 学习倍数** | **支持** |
 | hydroelastic | 12 × 2 | 预设内部压力场在重叠体积上积分 | 支持 |
 | Winkler | 12 × 2 | 各格独立弹簧 | 支持 |
 | RigidFormer | 6 × 2 | 学习的刚体轨迹 | 不支持，穿透 |
-| Romero 2023 | 局部变形场 | 学习的变形 | 仅软–刚，逐物体训练 |
+| Romero 等人（2023）的接触修正网络 | 局部变形场 | 学习的变形 | 仅软–刚，逐物体训练 |
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig42.png | 方法谱系（示意）：横轴为状态维数，纵轴为接触模型里的物理含量。Romero 2023 的位置是按方法描述估计的。]]
 
