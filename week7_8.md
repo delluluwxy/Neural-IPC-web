@@ -263,7 +263,8 @@ $\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)$ 为包络，$\varepsilon_c
 
 **第 3 步：包络。** $\varepsilon_c\to0$ 时 $\phi\to0$，$U_\theta\to U_{\text{半空间+模态}}$；$\varepsilon_c\to\infty$ 时 $\phi\to1$。$\phi$ 光滑，故力与刚度连续。
 - 条件：浅压下骨架已足够准确（Week 5–6 已验证）。
-- $\varepsilon_c$ 取 $d/\sqrt{a_0H_{\text{eff}}}$ 是我们的设计选择，无文献；两端极限 $\phi\to0$、$\phi\to1$ 是直接推导。
+- 包络变量 $\varepsilon_c$ 取 $d/\sqrt{a_0H_{\text{eff}}}$，是设计选择、没有文献出处；两端极限 $\phi\to0$、$\phi\to1$ 是直接推导。
+- 单变量实验（LOPO or 系列 76 样本、3 个种子集）：中位误差对 $\varepsilon_c$ 取法不敏感（$d/\sqrt{a_0H_{\text{eff}}}$ 25.36% vs $d/a_0$ 26.21%，种子离散 1.3–3.1）；p90 用 $d/\sqrt{a_0H_{\text{eff}}}$ 更低（88.90% vs 94.14%），且三个种子集全部一致。
 
 **第 4 步：对称化。** 对两种排列取平均，任意 $g$ 均得到交换不变的 $\bar g$。
 - 条件：标准答案本身对交换两物体不变。
