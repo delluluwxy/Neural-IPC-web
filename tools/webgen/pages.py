@@ -8,7 +8,7 @@ from .html_parts import page
 from .week2_hydro import week2_sections
 
 # 页首直接用讲稿标题的周（用户 11-12 21:1x 的 week5_web 稿：页首就是她的标题和导语，不另放摘要）
-DRAFT_HEADED = {"week5", "week7_8"}
+DRAFT_HEADED = {"week5", "week7_8", "week9"}
 
 
 def week_summaries(demos, tests, gsweeps):
@@ -19,6 +19,10 @@ def week_summaries(demos, tests, gsweeps):
     n_gsweeps = sum(1 for s in gsweeps if s["name"] != "baseline")
     n_grows = sum(len(s["rows"]) for s in gsweeps)
     return {
+        "week9": ("骨架误差的来源与网络修正的效果：薄悬臂部位的线弹性能量偏差几乎全部来自局部转动，材料非线性随压深增大；"
+                  "接触处法向厚度不足接触半径约 2.2–2.5 倍时骨架误差更大；"
+                  "网络修正使留出形状对的中位误差由 28.8%、45.9% 降到 20.7%、18.6%，第 90 百分位仍为 61–95%；"
+                  "训练形状对数与每步耗时的构成。"),
         # 首页卡片摘要：与 week7.md、week5 (1).md 当前稿一致（主会话 11-22：只写有什么，不点名导师）
         "week7_8": ("12 维 affine 锁下的大压深与软硬对调：骨架浅压时与标准答案差 −13% 到 +46%，深压出现偏小（材料非线性）和偏大（两片夹挤）两类失效；"
                     "骨架乘一个只在深压打开的小网络修正，9 对复杂网格 220 个场景训练；接进两个 12 维 affine 物体的动力学，"

@@ -45,7 +45,7 @@ from webgen.pages import build_pages  # noqa: E402
 from webgen.week2_hydro import collect_hydro_sweeps  # noqa: E402
 
 SHORT_SIDE = 420                 # 配图最短边的显示像素（用户 2026-10-22：最短边固定，图里文字约与正文同大）
-FIXED_SIZE_WEEKS = ("week2", "week3_4", "week5", "week7_8")    # 按最短边定配图尺寸的周（size_media）
+FIXED_SIZE_WEEKS = ("week2", "week3_4", "week5", "week7_8", "week9")    # 按最短边定配图尺寸的周（size_media）
 # 复制图片时统一留白的周：本周页面引用的图复制成 <前缀><原名> 的副本、在副本上跑 sandbox fig_margin.trim_and_pad
 # （裁到内容 + 四边 3% × 内容最短边）；NAS 原图不动，也不和别的页共用的同名 asset 撞（主会话 10-22 定）
 TRIM_WEEKS = {"week3_4": "w34_", "week5": "w5t_"}
@@ -459,7 +459,7 @@ def main():
             pages[p] = trim_copies(pages[p], TRIM_WEEKS[p.stem])
         if p.stem in FIXED_SIZE_WEEKS:
             pages[p] = size_media(pages[p])   # 标题编号与目录在 html_parts.page 里做（outline）
-        if p.stem in ("week5", "week7_8"):   # 用户 11-12 21:1x：图注字与正文同大
+        if p.stem in ("week5", "week7_8", "week9"):   # 用户 11-12 21:1x：图注字与正文同大
             pages[p] = pages[p].replace('<figcaption class="small">', "<figcaption>")
         if p.name != "index.html":   # 带标注层的页最后嵌页面版本号（内容哈希）：笔画下时记进 drawn.page
             pages[p] = with_page_version(pages[p])
