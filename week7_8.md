@@ -117,11 +117,11 @@ $$f(p^\ast)=\tfrac12h^2p^\top w=\tfrac12h^2p^\top Cp$$
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig07.png | 同一窗口对照：左为粗模型按 12 维状态放置，接触处互相穿透（深红）；右为细网格终态，接触处凹陷让开。]]
 
-**步骤 2：识别接触区并确定法向。** 找出重叠区域，按连通性划分为若干接触片，每片确定一个接触法向。
+**步骤 2：识别接触区并确定法向。** 找出重叠区域，按连通性划分为若干接触片，每片确定一个接触法向：取重叠体积的梯度方向，即该片内含穿透顶点的三角形外法向，按「面积 × 穿透顶点所占比例」加权求和后归一化。ref：重叠体积梯度作接触法向，Feng 等 (2021, *CMAME*)（出处未核实）。
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig08.png | 兔表面上识别出的两片接触区（橙、绿）及各自的接触法向。]]
 
-**步骤 3：铺设网格。** 在垂直于法向的平面上铺设 $h\times h$ 网格；重叠格向外扩展若干格作为候选格。
+**步骤 3：铺设网格。** 在垂直于法向的平面上铺设 $h\times h$ 网格；重叠格向外扩展 2 格作为候选格。扩 2 格是我们的设计，无文献。
 
 [[图 /nas/xiaoyingwang/Neural-IPC/outputs/week8_1127/web_figs/w78_fig09.png | 接触区俯视图上的网格：重叠格（红）、向外扩展的候选格（浅橙）与外部格（灰），右下为框内放大。]]
 
@@ -263,7 +263,7 @@ $\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)$ 为包络，$\varepsilon_c
 
 **第 3 步：包络。** $\varepsilon_c\to0$ 时 $\phi\to0$，$U_\theta\to U_{\text{半空间+模态}}$；$\varepsilon_c\to\infty$ 时 $\phi\to1$。$\phi$ 光滑，故力与刚度连续。
 - 条件：浅压下骨架已足够准确（Week 5–6 已验证）。
-- $\varepsilon_c$ 取 $d/\sqrt{a_0H_{\text{eff}}}$ 的依据 （出处未核实）。
+- $\varepsilon_c$ 取 $d/\sqrt{a_0H_{\text{eff}}}$ 是我们的设计选择，无文献；两端极限 $\phi\to0$、$\phi\to1$ 是直接推导。
 
 **第 4 步：对称化。** 对两种排列取平均，任意 $g$ 均得到交换不变的 $\bar g$。
 - 条件：标准答案本身对交换两物体不变。
