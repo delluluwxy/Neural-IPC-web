@@ -91,24 +91,24 @@ $w_i$ 为第 $i$ 格两未变形表面的重叠量；$p_i$ 为该格压强，接
 
 **第 2 步：线弹性叠加。** 沉降 $u=Cp$。两物体受等大反向压强，各自后退，总让位为两者之和，故 $C=C_A+C_B$（串联柔度相加）。
 - 条件：线弹性、小变形。
-- $C$ 对称，由 Maxwell–Betti 互易定理。ref：Johnson (1985), *Contact Mechanics* （出处未核实）。
+- $C$ 对称，由 Maxwell–Betti 互易定理。ref：Love, *A Treatise on the Mathematical Theory of Elasticity*（第 4 版）§121「The reciprocal theorem」；两物体柔度相加见 Popov, Heß & Willert (2019) 式 (2.1)，图形学中同形式见 Pauly, Pai & Guibas (2004) 式 (10)（$R=R_A+R_B$）。
 
 **第 3 步：Signorini 条件。** 记剩余间隙 $g_i=(Cp)_i-w_i$：
 $$p_i\ge0,\qquad g_i\ge0,\qquad p_ig_i=0$$
 即只能推不能拉、不穿透、有压强处间隙为零。
 - 条件：无摩擦，仅法向压强。
-- ref：离散形式见 Kalker 接触理论 （出处未核实）。
+- ref：Vollebregt (2020) CONTACT 用户手册 式 (B.8)(B.9)（Kalker 的接触模型）；有限大物体见 Chouly & Hild (2013) 式 (2)；图形学中同形式见 Pauly, Pai & Guibas (2004) 式 (10)。
 
 **第 4 步：等价于凹二次规划。** 令 $f(p)=h^2[p^\top w-\tfrac12p^\top Cp]$，则 $\partial f/\partial p_i=-h^2g_i$。$p\ge0$ 上极大化的 KKT 条件为：$p_i>0$ 处 $g_i=0$，$p_i=0$ 处 $g_i\ge0$，与第 3 步一致。
 - 条件：$C$ 正定，$f$ 严格凹，解唯一。静态骨架记录了 $C$ 的最小特征值；动态对撞中关闭了正定性检查，且 mode 余项的最小特征值为负（$-1.66\times10^{-5}$），动态中 $C$ 是否始终正定未核实。
-- ref：余能变分原理 （出处未核实）。
+- ref：Kalker (1977), *J. Inst. Maths Applics* 20:199–219，§6.3（一般弹性体的最小余能原理）与 §7.1 式 (72)（法向接触，即本式，差一个符号）。
 
 **第 5 步：最优值为弹性能。** 表面弹性能为 $\tfrac12h^2p^\top(Cp)$。最优解满足 $p^\top Cp=p^\top w$，代入得
 $$f(p^\ast)=\tfrac12h^2p^\top w=\tfrac12h^2p^\top Cp$$
 
 **第 6 步：对重叠的导数。** 由包络定理，$\partial U_{\text{sk}}/\partial w_i=h^2p_i$，动力学中用于求接触力。
-- 条件：最优解唯一。
-- ref：Milgrom & Segal (2002), *Econometrica*。
+- 条件：值函数 $U_{\text{sk}}$ 在该点可微；第 4 步的解唯一是我们用来保证可微的充分条件。
+- ref：Milgrom & Segal (2002), *Econometrica* 70(2)，定理 1。
 
 </details>
 
