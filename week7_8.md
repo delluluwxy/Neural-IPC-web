@@ -360,7 +360,7 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 <summary><b>推导：材料非线性导致深压偏小</b></summary>
 
 **第 1 步：小应变下一致。** neo-Hookean 能量密度在参考构型处的二阶展开即线弹性能量密度。
-- ref：Bonet & Wood, *Nonlinear Continuum Mechanics for Finite Element Analysis* （出处未核实）。
+- 以第 2 步的 $\psi=\tfrac{\mu}{2}(I_1-3)-\mu\ln J+\tfrac{\lambda}{2}(\ln J)^2$ 为例，记 $F=I+H$、$\varepsilon=\tfrac12(H+H^\top)$，在 $F=I$ 处二阶展开得 $\psi\approx\mu\,\varepsilon:\varepsilon+\tfrac{\lambda}{2}(\operatorname{tr}\varepsilon)^2$（直接推导），即 Lamé 常数为 $\mu$、$\lambda$ 的线弹性能量密度；Bonet & Wood (2008) Ch.6 为一般框架。
 
 **第 2 步：大压缩下 neo-Hookean 更硬。** 其体积项含 $-\mu\ln J$ 与 $(\ln J)^2$，$J\to0$ 时能量发散；线弹性为有限二次函数。相同压缩下 neo-Hookean 储能更多，差值随压缩增大。
 
@@ -409,8 +409,8 @@ $$\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfr
 <summary><b>指标定义与来源</b></summary>
 
 - 峰值压缩误差：两质心沿 y 向最大靠近量的相对误差（本页各算例中实际为第 110 步的值，见正文说明）。ref：Elandt et al. (2019) 对 hydroelastic 的检验方式。
-- 转角误差：$A$ 极分解所得转角与标准答案投影转角之差的均方根。ref：Dou et al. (2026) （出处未核实）。
-- 表面误差：全部表面点位置误差的均方根，以兔高归一化。ref：Pfaff et al. (2021) （出处未核实）。
+- 转角误差：$A$ 极分解所得转角与标准答案投影转角之差的均方根。统计量取 RMS，类别参照 Dou et al. 的 orientation RMSE（四元数测地距离，RigidFormer §4）；转角取自 $A$ 的极分解，为本文定义。
+- 表面误差：全部表面点位置误差的均方根，以兔高归一化。统计量取 RMS，类别参照 Pfaff et al. (2021) 附录 A.5.2 Rollout RMSE；「以兔高归一化」为本文定义。
 - 标准答案投影到 12 维后的表面误差（鸭撞兔为 1.01% 兔高）是任何 12 维模型的下限。
 
 </details>
