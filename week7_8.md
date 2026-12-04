@@ -101,14 +101,13 @@ $$p_i\ge0,\qquad g_i\ge0,\qquad p_ig_i=0$$
 
 **第 4 步：等价于凹二次规划。** 令 $f(p)=h^2[p^\top w-\tfrac12p^\top Cp]$，则 $\partial f/\partial p_i=-h^2g_i$。$p\ge0$ 上极大化的 KKT 条件为：$p_i>0$ 处 $g_i=0$，$p_i=0$ 处 $g_i\ge0$，与第 3 步一致。
 - 条件：$C$ 正定，$f$ 严格凹，解唯一。静态骨架记录了 $C$ 的最小特征值；动态对撞中关闭了正定性检查，且 mode 余项的最小特征值为负（$-1.66\times10^{-5}$），动态中 $C$ 是否始终正定未核实。
-- ref：Kalker (1977), *J. Inst. Maths Applics* 20:199–219，§6.3（一般弹性体的最小余能原理）与 §7.1 式 (72)（法向接触，即本式，差一个符号）。
+- ref：Kalker (1977), *J. Inst. Maths Applics* 20:199–219，§6.3（一般弹性体的最小余能原理）与 §7.1 式 (72)（半空间法向接触，即本式；该式用未变形间隙，等于我们的 $-w$）。
 
 **第 5 步：最优值为弹性能。** 表面弹性能为 $\tfrac12h^2p^\top(Cp)$。最优解满足 $p^\top Cp=p^\top w$，代入得
 $$f(p^\ast)=\tfrac12h^2p^\top w=\tfrac12h^2p^\top Cp$$
 
 **第 6 步：对重叠的导数。** 由包络定理，$\partial U_{\text{sk}}/\partial w_i=h^2p_i$，动力学中用于求接触力。
-- 条件：值函数 $U_{\text{sk}}$ 在该点可微；第 4 步的解唯一是我们用来保证可微的充分条件。
-- ref：Milgrom & Segal (2002), *Econometrica* 70(2)，定理 1。
+- 条件：值函数 $U_{\text{sk}}$ 在该点可微（Milgrom & Segal (2002), *Econometrica* 70(2)，定理 1）。第 4 步的解唯一时可微，见同文推论 4(iii)；该推论要求可行集紧，$p\ge0$ 不紧，限制到含最优解的有界集这一步（出处未核实）。
 
 </details>
 
