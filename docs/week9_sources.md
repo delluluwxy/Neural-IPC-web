@@ -21,4 +21,4 @@ NAS 根：/nas/xiaoyingwang/Neural-IPC/outputs
 - 项 2（刚体 vs Romero 速度/正确率）：数字来自 final/week9_rigid_b_7pairs_and_romero2023_d1cad14（job.exit=2；or008、or014 动态失败），误差用 libuipc 参考解，而该参考解在 GT 材料修复 0bc7e61 前的 StableNeoHookean 写入 μ 为请求值的 4/3（analysis/snh_mismatch_scope_1202/scope.md；exchange §780），修复后未重跑（final/ 下没有 *_431dcef 目录）。耗时是争用下的非同卡读数（rigid_speed.md §3）。这些数不作为最终数字上页。
 - 项 3 的 IPC 高斯牛顿（造标签）速度：batch_v2_102 job.exit=3、n_ramp 对比 ab_3b_nramp_10_vs_20_1202 无 job.exit，没有可引用的完成结果；页面只写了骨架每步耗时构成。骨架与 hydro 同卡 A/B 在 cd28a8b 之后没有读数。
 - 项 5 的 Gent 对 Neo-Hookean 测试：没有结果文件；页面只写了局部转动 10 格里同一形变下 Neo-Hookean 与共旋线弹性的能量比（项 5 的现有测量）。nonlinear_falsification_1202 里的球压平板、厚板对照是理想形状诊断，按「只用普通软体 mesh」底线不上页。
-- 配图：结果目录里没有 week9 的图或视频（唯一的 slender_vs_error_1202 散点图含旧代码混杂，不用）。
+- 配图：三张图由 sandbox `tools/figs/web_week7_8_1127/data_charts.py` 的 `w9_rotation`、`w9_network`、`w9_slender` 画出，输出到 `/nas/xiaoyingwang/Neural-IPC/outputs/week9_1201/figures/week9_page/`（w9_fig01–03）。数据只读上表列出的文件。没有用旧的 slender_vs_error_1202 散点图（含旧代码混杂）。
