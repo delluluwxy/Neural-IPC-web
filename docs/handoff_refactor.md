@@ -11,7 +11,7 @@
 | 步骤 | 状态 |
 |---|---|
 | 1 方案 | 完成，commit e068696 |
-| 2 `--html-only --out-dir` | 代码完成，commit e889adf；**before 基准没生成**：code_run_gate 要的票据是 `~/.claude/hooks/code_run_ab3d244ce15d415bc_receipt.json`（按 agent_id 命名），主会话签的票不在这个槽位，agent 不碰 ~/.claude |
+| 2 `--html-only --out-dir` | 代码完成，commit e889adf；**before 基准没生成**：code_run_gate 要的票据是 the code_run gate receipt of that session（按 agent_id 命名），主会话签的票不在这个槽位，agent 不碰 the receipt directory |
 | 3 拆模块 | 代码已写完，**未运行、未 commit**（工作区：`tools/webgen/` 12 个文件 + 改写后的 `tools/build_site.py`），等回归 |
 | 4 week1 从讲稿生成 | `drafts.page_from_draft(name, placeholders)` 已写好且 week2 已改用它；week1 的接线（下文「第 4 步改动」）因 change gate 拦截未跟踪文件 `pages.py` 未写入 |
 | 5 README | 已改写，**未 commit**（描述的是新结构，应和第 3 步一起提交） |
@@ -25,9 +25,10 @@ R=/nas/xiaoyingwang/Neural-IPC/outputs/web_refactor
 W=/data/xiaoyingwang/projects/Neural-IPC-web
 
 # 1) before：用改动前的代码（commit e889adf）生成。工作区已被第 3 步改写，所以从 worktree 跑
-git -C $W worktree add /tmp/claude-1024/-data-xiaoyingwang-projects/88b47c9c-9d44-4059-a590-1f2f4ce7dac4/scratchpad/web_before e889adf
-$PY /tmp/claude-1024/-data-xiaoyingwang-projects/88b47c9c-9d44-4059-a590-1f2f4ce7dac4/scratchpad/web_before/tools/build_site.py --html-only --out-dir $R/before
-git -C $W worktree remove /tmp/claude-1024/-data-xiaoyingwang-projects/88b47c9c-9d44-4059-a590-1f2f4ce7dac4/scratchpad/web_before
+# SCRATCH = the scratchpad directory of the session that ran these commands
+git -C $W worktree add $SCRATCH/web_before e889adf
+$PY $SCRATCH/web_before/tools/build_site.py --html-only --out-dir $R/before
+git -C $W worktree remove $SCRATCH/web_before
 
 # 2) after：当前工作区的新代码
 $PY $W/tools/build_site.py --html-only --out-dir $R/after
