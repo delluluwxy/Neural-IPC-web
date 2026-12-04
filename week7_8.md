@@ -144,19 +144,19 @@ $$f(p^\ast)=\tfrac12h^2p^\top w=\tfrac12h^2p^\top Cp$$
 **第 1 步：Boussinesq 点力解。** 半空间表面受法向点力 $P$，距离 $r$ 处法向沉降
 $$u(r)=\frac{(1-\nu^2)P}{\pi Er}=\frac{P}{\pi E'r},\qquad E'=\frac{E}{1-\nu^2}$$
 - 条件：半空间、线弹性、小变形、仅法向力。
-- ref：Boussinesq (1885)；Johnson (1985), *Contact Mechanics*, Ch. 3 （出处未核实）。
+- ref：Boussinesq (1885) 的基本解，见 Popov, Heß & Willert (2019) 式 (2.2)；图形学中同式见 Pauly, Pai & Guibas (2004) 式 (1)。
 
 **第 2 步：对正方形积分。** 第 $j$ 格受均匀压强 $p_j$，第 $i$ 格中心沉降
 $$u_i=\frac{p_j}{\pi E'}\iint_{\text{格 }j}\frac{dA}{\lvert x_i-y\rvert}=\frac{p_j}{E'}L_0(x_i-x_j)$$
 该积分对正方形有闭式解，即 Love 核 $L_0$。
-- ref：Love (1929), *Phil. Trans. R. Soc. A*。
+- ref：Love (1929), *Phil. Trans. R. Soc. A* 228:377–420（只见题录，式号未核）。
 
-**第 3 步：自项与远场。** $\iint_{h\times h}dA/r=4h\,\mathrm{asinh}(1)$，故 $L_0(0)=4h\,\mathrm{asinh}(1)/\pi\approx1.122h$；远场 $L_0\approx h^2/(\pi r)$，退化为点力解。
+**第 3 步：自项与远场。** $\iint_{h\times h}dA/r=4h\,\mathrm{asinh}(1)$，故 $L_0(0)=4h\,\mathrm{asinh}(1)/\pi\approx1.122h$；远场 $L_0\approx h^2/(\pi r)$，退化为点力解。[直接推导]
 
 **第 4 步：两物体叠加。**
 $$C^{\text{Love}}_{ij}=\Big(\frac1{E'_A}+\frac1{E'_B}\Big)L_0(x_i-x_j)$$
-- 条件：忽略法向压强与切向位移的耦合；两物体材料相同时精确，不同时为近似。ref：Dundurs 参数 （出处未核实）。
-- 表面倾斜时，加载与读数两端各乘斜面换算因子（表面法向与接触法向夹角余弦的倒数）。
+- 条件：忽略法向压强与切向位移的耦合；两物体满足 Popov, Heß & Willert (2019) 式 (4.3)（如材料相同）时法向与切向解耦、本式精确，不满足时为近似。
+- 表面倾斜时，加载与读数两端各乘斜面换算因子（表面法向与接触法向夹角余弦的倒数）。这是我们的设计，无文献；推导待补。
 
 </details>
 
