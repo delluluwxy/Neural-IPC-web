@@ -8,7 +8,7 @@ from .html_parts import page
 from .week2_hydro import week2_sections
 
 # 页首直接用讲稿标题的周（用户 11-12 21:1x 的 week5_web 稿：页首就是她的标题和导语，不另放摘要）
-DRAFT_HEADED = {"week5", "week7_8", "week9"}
+DRAFT_HEADED = {"week5", "week7_8", "week9", "week10"}
 
 
 def week_summaries(demos, tests, gsweeps):
@@ -19,6 +19,9 @@ def week_summaries(demos, tests, gsweeps):
     n_gsweeps = sum(1 for s in gsweeps if s["name"] != "baseline")
     n_grows = sum(len(s["rows"]) for s in gsweeps)
     return {
+        "week10": ("标签求解的停机判据与 or029 的多个平衡解：停机规则改成 IPC 官方的唯一判据；"
+                   "or029 的停点都是鞍点，负曲率逃逸后停在多个不同的稳定极小（Π 相差 3.1×10⁻⁴）；"
+                   "正式标签中可检查的 10 个算例都是稳定极小。"),
         "week9": ("骨架误差的来源与网络修正的效果：薄悬臂部位的线弹性能量偏差几乎全部来自局部转动，材料非线性随压深增大；"
                   "接触处法向厚度不足接触半径约 2.2–2.5 倍时骨架误差更大；"
                   "网络修正使留出形状对的中位误差由 28.8%、45.9% 降到 20.7%、18.6%，第 90 百分位仍为 61–95%；"
