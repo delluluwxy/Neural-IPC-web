@@ -244,7 +244,7 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "6ff962b6ce90";</script>
+<script>window.NIPC_PAGE = "5e3e3fc447af";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
@@ -1393,6 +1393,36 @@ html.annot-on #annot-capture { display: block; }
 <ul>
 <li><strong>网络修正本身每步 3.4 ms。</strong> 带网络的每步合计比不带网络多 16.0 ms，其中第 2 次射线求交一次跳到 47.9 ms（其余 3 次 17.4–18.7 ms），是这一次的波动；两法都去掉第 2 次，每步合计 195.8 对 187.9 ms，差 8.0 ms。上面旧探针里网络方法每个接触步多出的 131.4 ms 是 3fae9c8 的读数，新代码上已经不存在。</li>
 <li><strong>最大的一块是接触区重建本身（每步 74–79 ms，占 36–42%），不是 QP 也不是网络。</strong> 其中的候选是全表面近邻查询、按区逐个扫全部顶点的连通块划分等，下一步加细分段定到具体哪一行。</li>
+</ul>
+<p><strong>提速后的同卡交替对比（12 月 11 日，旧代码 eada74e 对新代码 744ebfa）：</strong> 同一格鸭撞兔、时间步长 0.005，每次 20 步、去掉前 5 步预热，取每步时间的中位数；同一张卡上旧、新、旧、新交替跑两对。这次只比计时，步数比上表少，两张表的绝对值不直接对比。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>旧 eada74e（两对）ms/步</th>
+<th>新 744ebfa（两对）ms/步</th>
+<th>新/旧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不带网络</td>
+<td>169.8 / 163.6</td>
+<td>109.1 / 107.2</td>
+<td>0.64 / 0.66</td>
+</tr>
+<tr>
+<td>带网络</td>
+<td>193.2 / 180.5</td>
+<td>119.8 / 118.4</td>
+<td>0.62 / 0.66</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>两对结论一致：每步时间降到原来的 0.62–0.66。</li>
+<li>新代码里最大的一块变成 QP 求解，每步 57–59 ms，占 43%；其次是逐格射线求交，每步 18 ms。</li>
+<li>试过把 QP 内层共轭梯度录成 CUDA Graph 以省 kernel 启动开销，同卡交替测下来每步反而变慢（图里每块录 8 轮共轭梯度时为 1.53–1.66 倍，每块 4 轮时为 1.03–1.61 倍），不采用：每次 QP 调用都要重录，一次只迭代 5–10 轮，录制和预热的开销大于省下的启动开销。</li>
 </ul>
 <p>「比全网格 FEM-IPC 快多少」还不能写：上表还没有和全网格 FEM-IPC、Hydro 在同一张卡上交替测。</p>
 <p>【占位】与 Hydro、全网格 FEM-IPC 的同卡交替对比；新层厚定义下动态 Winkler 弹性地基的误差；状态「待最新主代码出数」。</p>
