@@ -244,7 +244,7 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "e404f7377e32";</script>
+<script>window.NIPC_PAGE = "5c03a0ddea51";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
@@ -1423,6 +1423,7 @@ html.annot-on #annot-capture { display: block; }
 <li>两对结论一致：每步时间降到原来的 0.62–0.66。</li>
 <li>新旧代码算出的过程一样：四次运行每一步走的计算路径相同，第 20 步的压深、动能、接触能、总能在日志打印的精度（能量 0.1）下逐字相同。这不是逐位比较，日志里没有存完整精度的状态。</li>
 <li>新代码里最大的一块变成 QP 求解，每步 57–59 ms，占 43%；其次是逐格射线求交，每步 18 ms。</li>
+<li>预计算（兔网格，二次单元，80 个表面 mode）也同卡交替测了两对，旧 6e79a4f 对新 744ebfa：墙钟 352 → 254 s、374 → 250 s（0.72 / 0.67）。算出的 mode、特征值与旧代码的差别在 1e-12 量级（相对），和同一份代码跑两次之间的差别同量级。</li>
 <li>试过把 QP 内层共轭梯度录成 CUDA Graph 以省 kernel 启动开销，同卡交替测下来每步反而变慢（图里每块录 8 轮共轭梯度时为 1.53–1.66 倍，每块 4 轮时为 1.03–1.61 倍），不采用：每次 QP 调用都要重录，一次只迭代 5–10 轮，录制和预热的开销大于省下的启动开销。</li>
 </ul>
 <p>「比全网格 FEM-IPC 快多少」还不能写：上表还没有和全网格 FEM-IPC、Hydro 在同一张卡上交替测。</p>
