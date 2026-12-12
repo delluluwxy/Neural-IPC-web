@@ -82,6 +82,8 @@ article .kp { font-weight: 600; color: var(--key); }
 p.concl { color: var(--good); }
 p.expect { color: var(--accent); }
 p.setting { font-size: 13px; }
+.note-src { color: #0d8a7a; }    /* 【ref】【无 ref】【我们定的】整行：出处（draft_md，用户 11-05） */
+.note-cond { color: #c2570c; }   /* 【条件】整行：公式成立的前提 */
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 blockquote { font-size: 13px; line-height: 1.85; margin: 12px 0 32px; padding: 4px 18px; border-left: 3px solid #b5cbe5;
@@ -98,6 +100,8 @@ article figcaption { font-size: 13px; line-height: 1.85; margin: 12px 0 0; paddi
                      background: #f7f9fc; color: #5a6879; border-radius: 0 5px 5px 0; }
 img.initframe { max-width: 640px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px 18px; }
+.grid.pair { grid-template-columns: repeat(auto-fill, minmax(min(100%, 373px), 1fr)); align-items: start; }   /* 每例压入前 / 静止后：每张分得到 ≥ 373 px 就左右并排，否则上下排（用户 11-23「你的图太大了」；图内字 15–18 px 只容许 373–448 px，出图 agent width_range） */
+.grid.pair figure { margin: 0 0 18px !important; } article figcaption.pair-label { font-size: inherit; font-weight: 600; color: inherit; margin: 0 0 6px; padding: 0; border: 0; background: none; }
 .demo { min-width: 0; }
 .demo h3 { margin: 0 0 6px; font-size: 15px; }
 .demo h3 .key { color: var(--muted); font-weight: 400; font-size: 13px; }
@@ -240,11 +244,11 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "3138c71fc3e6";</script>
+<script>window.NIPC_PAGE = "d760b7364e75";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
-<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">N</span> Neural-IPC <span class="brand-separator">/</span> <span class="brand-note">研究记录</span></a><nav aria-label="各周页面"><a href="index.html">所有周</a><a href="week5.html">Week 5</a><a href="week3_4.html" aria-current="page">Week 3–4</a><a href="week2.html">Week 2</a><a href="week1.html">Week 1</a></nav></header>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">N</span> Neural-IPC <span class="brand-separator">/</span> <span class="brand-note">研究记录</span></a><nav aria-label="各周页面"><a href="index.html">所有周</a><a href="week9_10.html">Week 9–10</a><a href="week7_8.html">Week 7–8</a><a href="week5.html">Week 5–6</a><a href="week3_4.html" aria-current="page">Week 3–4</a><a href="week2.html">Week 2</a><a href="week1.html">Week 1</a></nav></header>
 <div class="layout"><aside><details id="contents" open><summary>本页目录</summary><nav aria-label="章节目录"><a class="toc-level-2" href="#w1">1. 要学的量</a>
 <a class="toc-level-2" href="#w2">2. hydro++ 为什么不够</a>
 <a class="toc-level-3" href="#w2-1">2.1 hydro++ 是什么</a>
@@ -264,7 +268,7 @@ html.annot-on #annot-capture { display: block; }
 <a class="toc-level-3" href="#w4-4">4.4 一次计算的流程</a>
 <a class="toc-level-2" href="#w5">5. 验证到哪：式子能否退回已知的解析结果</a>
 <a class="toc-level-2" href="#w6">6. 想讨论的</a></nav></details></aside><main id="content"><div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div><article>
-<header class="top"><h1>Week 3–4（第 3–4 周）</h1><p class="summary">要学的碰撞能量；两个软物体相碰的解析解（降维法、Hertz）；标签对解析解与独立裁判；hydro、hydro++ 与死结，Genesis 中 hydro 实测；网络结构与多接触区耦合；接进引擎、体力法造标签、试训与椭圆骨架；待定事项。</p></header>
+<header class="top"><h1>Week 3–4（第 3–4 周）</h1><p class="summary">要学的碰撞能量；两个软物体相碰的解析解（降维法、Hertz）；标签对解析解与独立裁判；hydro、hydro++ 与死结，Genesis 中 hydro 实测；网络结构与多接触区耦合；接进引擎、体力法造标签、试训与椭圆骨架。</p></header>
 <div class="lead"><p><strong>这次要讲的三件事</strong></p>
 <ol>
 <li><strong>hydro++ 为什么不够：</strong> 即使给每个物体一张任意的压力场，它也表达不了两件事：同一物体上几处接触之间的相互影响，以及只有两个物体凑在一起才有的量。</li>
@@ -275,7 +279,7 @@ html.annot-on #annot-capture { display: block; }
 <p>粗模型只用很少几个数描述一个物体（刚体 6 个，仿射体 12 个），记作 \(z\)。它没有局部变形，两个物体碰上时会互相穿进去。真实物体则在接触处局部凹下去让开。要学的就是这块凹陷里存的弹性能：</p>
 <p>\[\color{#c0392b}{U_c(z)=\min_w\ \Pi(\Phi z+\Psi w)-\Pi(\Phi z).}\]</p>
 <p>\(\Phi z\) 是粗模型给出的形状，\(\Psi w\) 是叠加在上面的局部变形，\(\Pi\) 是弹性能，\(\min_w\) 在不穿透的条件下取。意思是：粗状态固定后，物体自己找最省能量的凹法避开穿透，多出来的弹性能就是 \(U_c\)；接触力是它对位置的导数。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_fig01_collision_energy.png" width="2501" height="991" style="width:1060px;max-width:100%;height:auto" alt="左边是粗模型：形状由 \(\Phi z\) 给出、不会变，球和块碰上以后直接互相穿进去，红色就是穿进去的那块。右边是真实物体：块在接触处局部凹下去（凹陷 \(\Psi w\)）把球让开，灰色虚线是原来的表面，蓝色凹陷里存的弹性能就是要学的 \(U_c\)。" loading="lazy"><figcaption class="small">左边是粗模型：形状由 \(\Phi z\) 给出、不会变，球和块碰上以后直接互相穿进去，红色就是穿进去的那块。右边是真实物体：块在接触处局部凹下去（凹陷 \(\Psi w\)）把球让开，灰色虚线是原来的表面，蓝色凹陷里存的弹性能就是要学的 \(U_c\)。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_fig01_collision_energy.png" width="2501" height="991" style="width:1060px;max-width:100%;height:auto" alt="左边是粗模型：形状由 \(\Phi z\) 给出、不会变，球和块碰上以后直接互相穿进去，红色就是穿进去的那块。右边是真实物体：块在接触处局部凹下去（凹陷 \(\Psi w\)）把球让开，灰色虚线是原来的表面，蓝色凹陷里存的弹性能就是要学的 \(U_c\)。" loading="lazy"><figcaption class="small">左边是粗模型：形状由 \(\Phi z\) 给出、不会变，球和块碰上以后直接互相穿进去，红色就是穿进去的那块。右边是真实物体：块在接触处局部凹下去（凹陷 \(\Psi w\)）把球让开，灰色虚线是原来的表面，蓝色凹陷里存的弹性能就是要学的 \(U_c\)。</figcaption></figure>
 <p>训练用的标准答案（标签）由 IPC（保证不穿透的接触算法）加精细有限元算出。</p>
 <figure style="margin:12px 0"><video controls muted playsinline preload="metadata" src="assets/videos/w3i_exp1_soft_soft_press.mp4" style="width:543px;max-width:100%;height:auto"></video><figcaption class="small">造一个标签的过程：过接触中心的剖面，橙色软压头压同样软的蓝色块，红线是受到接触力的地方。每压到一个深度、停稳后，读出两个物体加起来的弹性能。压得深时橙色压头的底部也被压平了。</figcaption></figure></section>
 <section id="w2"><h2>hydro++ 为什么不够</h2>
@@ -283,12 +287,12 @@ html.annot-on #annot-capture { display: block; }
 
 <p>hydro 在每个物体内部预先画好一张压力场：表面为零，越往里越大。两个物体重叠时，在重叠区每一点取两侧压力中较小的那个，积分得到能量：</p>
 <p>\[\color{#c0392b}{U=\int_{\text{重叠区}}\min(p_A,p_B)\,dV.}\]</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_fig07_hydro_pressure_field.png" width="1323" height="883" style="width:629px;max-width:100%;height:auto" alt="物体 A（橙）和物体 B（绿）各自预先画好一张压力场：表面为零，越往里颜色越深、压力越大，箭头标的是离表面的深度 s。两个物体重叠的蓝色区域里，每一点取两边压力中较小的那个，全部加起来就是 hydro 的能量。" loading="lazy"><figcaption class="small">物体 A（橙）和物体 B（绿）各自预先画好一张压力场：表面为零，越往里颜色越深、压力越大，箭头标的是离表面的深度 s。两个物体重叠的蓝色区域里，每一点取两边压力中较小的那个，全部加起来就是 hydro 的能量。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_fig07_hydro_pressure_field.png" width="1323" height="883" style="width:629px;max-width:100%;height:auto" alt="物体 A（橙）和物体 B（绿）各自预先画好一张压力场：表面为零，越往里颜色越深、压力越大，箭头标的是离表面的深度 s。两个物体重叠的蓝色区域里，每一点取两边压力中较小的那个，全部加起来就是 hydro 的能量。" loading="lazy"><figcaption class="small">物体 A（橙）和物体 B（绿）各自预先画好一张压力场：表面为零，越往里颜色越深、压力越大，箭头标的是离表面的深度 s。两个物体重叠的蓝色区域里，每一点取两边压力中较小的那个，全部加起来就是 hydro 的能量。</figcaption></figure>
 <p>为了公平，我们给它在自身定义内最强的版本 <strong>hydro++</strong>：每个物体（包括压头）的压力场都可以是任意三维形状，完全由数据拟合。唯一保留的限制来自 hydro 的定义本身：场固定在物体上，不随对手、位置、时间变。这条不能放松：场固定，能量才只由物体当前的位置决定，物体绕一圈回到原处能量也回到原值，仿真才不会凭空多出或少掉能量；原论文证明能量守恒靠的就是这一点。</p>
 <p>下面两个例子说明，这个限制让它有两件事做不到。</p>
 <h3 id="w2-2">做不到的第一件事：接触之间的相互影响</h3>
 
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_fig08a_deadlock_three_cases.png" width="2170" height="882" style="width:1318px;max-width:100%;height:auto" alt="左边三幅是同一块被两个压头 P、Q 压的三种情况：① 只压 P，② 只压 Q，③ 一起压。③ 里两个凹陷连在一起，P 把 Q 底下的表面也带低了。最右边的柱子对比 ③ 的能量：hydro 只能把 ① 和 ② 的能量叠起来（两段橙色），真实的能量（绿色）比它少约 14%。图里压头画成球，算例用的是两个平底。" loading="lazy"><figcaption class="small">左边三幅是同一块被两个压头 P、Q 压的三种情况：① 只压 P，② 只压 Q，③ 一起压。③ 里两个凹陷连在一起，P 把 Q 底下的表面也带低了。最右边的柱子对比 ③ 的能量：hydro 只能把 ① 和 ② 的能量叠起来（两段橙色），真实的能量（绿色）比它少约 14%。图里压头画成球，算例用的是两个平底。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_fig08a_deadlock_three_cases.png" width="2170" height="882" style="width:1318px;max-width:100%;height:auto" alt="左边三幅是同一块被两个压头 P、Q 压的三种情况：① 只压 P，② 只压 Q，③ 一起压。③ 里两个凹陷连在一起，P 把 Q 底下的表面也带低了。最右边的柱子对比 ③ 的能量：hydro 只能把 ① 和 ② 的能量叠起来（两段橙色），真实的能量（绿色）比它少约 14%。图里压头画成球，算例用的是两个平底。" loading="lazy"><figcaption class="small">左边三幅是同一块被两个压头 P、Q 压的三种情况：① 只压 P，② 只压 Q，③ 一起压。③ 里两个凹陷连在一起，P 把 Q 底下的表面也带低了。最右边的柱子对比 ③ 的能量：hydro 只能把 ① 和 ② 的能量叠起来（两段橙色），真实的能量（绿色）比它少约 14%。图里压头画成球，算例用的是两个平底。</figcaption></figure>
 <p>同一个块、两个压头 P、Q：① P 单独压；② Q 单独压；③ 一起压。三种情况里压头位置、压深都相同。</p>
 <ul>
 <li><strong>hydro++：</strong> 一起压时的重叠区就是两块单独的重叠区拼起来，场又不随对手变，所以能量只能相加：\(U^{\text{hydro}}_③=U^{\text{hydro}}_①+U^{\text{hydro}}_②\)。</li>
@@ -301,7 +305,7 @@ html.annot-on #annot-capture { display: block; }
 <p>\[\Omega_③=\Omega_①\cup\Omega_②,\qquad \Omega_①\cap\Omega_②=\varnothing.\]</p>
 <p>场固定在物体上，重叠区里每一点的 \(e\) 在 ③ 与在 ①（或 ②）中相同。积分区域拆成两块：</p>
 <p>\[U^{\text{hydro}}_③=\int_{\Omega_①}e\,dV+\int_{\Omega_②}e\,dV=U^{\text{hydro}}_①+U^{\text{hydro}}_②.\]</p></details>
-<details><summary>推导：平底的 c</summary><p>条件：表面一点施力 \(F\)，距离 \(r\) 处下沉 \(F/(\pi E^*r)\)（\(E^*\) 是有效硬度）；单个半径 \(a\) 的平底，力与压深的关系是 \(F_1=2E^*a\,\delta\)。</p>
+<details><summary>推导：平底的 c</summary><p><span class="note-cond">条件：表面一点施力 \(F\)，距离 \(r\) 处下沉 \(F/(\pi E^*r)\)（\(E^*\) 是有效硬度）；单个半径 \(a\) 的平底，力与压深的关系是 \(F_1=2E^*a\,\delta\)。</span></p>
 <ol>
 <li>
 <p>力为 \(F\) 时，平底自己要压的深度：</p>
@@ -353,9 +357,9 @@ html.annot-on #annot-capture { display: block; }
 </ol></details>
 <h3 id="w2-3">做不到的第二件事：没见过的物体组合</h3>
 
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_15_memorize.png" width="2005" height="881" style="width:956px;max-width:100%;height:auto" alt="左边是每个构型的相对误差，纵轴是对数：蓝点是见过的组合，最大约 0.001%；红点是没见过的组合，最大约 8%，大了三个多数量级。右边是换三个不同的初始值各拟合一次：灰柱（挑模型用的配对）三次几乎一样，红柱（没见过的组合）却从 8% 变到 14%。换个初始值结果就变，说明数据定不住这些组合的能量。" loading="lazy"><figcaption class="small">左边是每个构型的相对误差，纵轴是对数：蓝点是见过的组合，最大约 0.001%；红点是没见过的组合，最大约 8%，大了三个多数量级。右边是换三个不同的初始值各拟合一次：灰柱（挑模型用的配对）三次几乎一样，红柱（没见过的组合）却从 8% 变到 14%。换个初始值结果就变，说明数据定不住这些组合的能量。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_15_memorize.png" width="2005" height="881" style="width:956px;max-width:100%;height:auto" alt="左边是每个构型的相对误差，纵轴是对数：蓝点是见过的组合，最大约 0.001%；红点是没见过的组合，最大约 8%，大了三个多数量级。右边是换三个不同的初始值各拟合一次：灰柱（挑模型用的配对）三次几乎一样，红柱（没见过的组合）却从 8% 变到 14%。换个初始值结果就变，说明数据定不住这些组合的能量。" loading="lazy"><figcaption class="small">左边是每个构型的相对误差，纵轴是对数：蓝点是见过的组合，最大约 0.001%；红点是没见过的组合，最大约 8%，大了三个多数量级。右边是换三个不同的初始值各拟合一次：灰柱（挑模型用的配对）三次几乎一样，红柱（没见过的组合）却从 8% 变到 14%。换个初始值结果就变，说明数据定不住这些组合的能量。</figcaption></figure>
 <p>15 个形状、硬度各不相同的物体，两两配对互压，答案用解析公式算。拿其中 68 对拟合每个物体的场、10 对用来挑模型，再测另外 24 对：测试里每个物体都见过，只是这种组合没见过。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_08_pair_table.png" width="1000" height="940" style="width:447px;max-width:100%;height:auto" alt="每个格子是一对物体，行是压头，列是块；每种形状里的三个格子从左到右（从上到下）是杨氏模量 1、2、4 × 10⁵。绿格是拟合用的 68 对，灰格是挑模型用的 10 对，红格是测试的 24 对。每个红格里的两个物体都在别的绿格里出现过：测试只考新的组合，不考新的物体。幂律是剖面高度按到中心距离的某次方升高的凸起。" loading="lazy"><figcaption class="small">每个格子是一对物体，行是压头，列是块；每种形状里的三个格子从左到右（从上到下）是杨氏模量 1、2、4 × 10⁵。绿格是拟合用的 68 对，灰格是挑模型用的 10 对，红格是测试的 24 对。每个红格里的两个物体都在别的绿格里出现过：测试只考新的组合，不考新的物体。幂律是剖面高度按到中心距离的某次方升高的凸起。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_08_pair_table.png" width="1000" height="940" style="width:447px;max-width:100%;height:auto" alt="每个格子是一对物体，行是压头，列是块；每种形状里的三个格子从左到右（从上到下）是杨氏模量 1、2、4 × 10⁵。绿格是拟合用的 68 对，灰格是挑模型用的 10 对，红格是测试的 24 对。每个红格里的两个物体都在别的绿格里出现过：测试只考新的组合，不考新的物体。幂律是剖面高度按到中心距离的某次方升高的凸起。" loading="lazy"><figcaption class="small">每个格子是一对物体，行是压头，列是块；每种形状里的三个格子从左到右（从上到下）是杨氏模量 1、2、4 × 10⁵。绿格是拟合用的 68 对，灰格是挑模型用的 10 对，红格是测试的 24 对。每个红格里的两个物体都在别的绿格里出现过：测试只考新的组合，不考新的物体。幂律是剖面高度按到中心距离的某次方升高的凸起。</figcaption></figure>
 <ul>
 <li>见过的组合：误差约 0.001%，几乎完全背下来了。</li>
 <li>没见过的组合：最大误差 8%–14%，而且换个初始值重新拟合，这个数就变，说明数据定不住这些组合的能量。</li>
@@ -372,7 +376,7 @@ html.annot-on #annot-capture { display: block; }
 <p>按上面两条要求搭：先用解析公式算能量的主体（下文称<strong>骨架</strong>），网络只修骨架和真实之间剩下的一点。</p>
 <h3 id="w3-1">两个软体 = 一个刚体压一块软平面</h3>
 
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_fig02_two_soft_equals_rigid_flat.png" width="2023" height="991" style="width:857px;max-width:100%;height:auto" alt="左边是两个软体在一点碰上：灰色虚线是公共切面，\(f_A\)、\(f_B\) 是两个表面在同一位置各自弯离切面的高度，两侧的软度分别是 \(1/E&#x27;_A\)、\(1/E&#x27;_B\)。右边是等价的问题：一个刚体压一块软平面，刚体的形状是两段高度相加的缝隙 \(h=f_A+f_B\)，软平面的软度是两侧软度之和 \(1/E^*\)。" loading="lazy"><figcaption class="small">左边是两个软体在一点碰上：灰色虚线是公共切面，\(f_A\)、\(f_B\) 是两个表面在同一位置各自弯离切面的高度，两侧的软度分别是 \(1/E&#x27;_A\)、\(1/E&#x27;_B\)。右边是等价的问题：一个刚体压一块软平面，刚体的形状是两段高度相加的缝隙 \(h=f_A+f_B\)，软平面的软度是两侧软度之和 \(1/E^*\)。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_fig02_two_soft_equals_rigid_flat.png" width="2023" height="991" style="width:857px;max-width:100%;height:auto" alt="左边是两个软体在一点碰上：灰色虚线是公共切面，\(f_A\)、\(f_B\) 是两个表面在同一位置各自弯离切面的高度，两侧的软度分别是 \(1/E&#x27;_A\)、\(1/E&#x27;_B\)。右边是等价的问题：一个刚体压一块软平面，刚体的形状是两段高度相加的缝隙 \(h=f_A+f_B\)，软平面的软度是两侧软度之和 \(1/E^*\)。" loading="lazy"><figcaption class="small">左边是两个软体在一点碰上：灰色虚线是公共切面，\(f_A\)、\(f_B\) 是两个表面在同一位置各自弯离切面的高度，两侧的软度分别是 \(1/E&#x27;_A\)、\(1/E&#x27;_B\)。右边是等价的问题：一个刚体压一块软平面，刚体的形状是两段高度相加的缝隙 \(h=f_A+f_B\)，软平面的软度是两侧软度之和 \(1/E^*\)。</figcaption></figure>
 <p>当接触区比物体小得多、变形小、无摩擦时，两个软体相碰，在数学上等价于：</p>
 <ul>
 <li>一个刚体，形状是两表面之间的缝隙 \(h=f_A+f_B\)（两个表面各自弯离公共切平面的高度之和）；</li>
@@ -390,7 +394,7 @@ html.annot-on #annot-capture { display: block; }
 <p>在一点按一下，周围都跟着陷，陷的量与距离成反比；各处的下陷直接相加，就是这个积分。两侧的积分一样，只差系数 \(1/E_i&#x27;\)（软度）。</p>
 </li>
 <li>
-<p><strong>贴合条件：</strong> 两物体远处推近 \(\delta\)（压深）。不变形时每处会穿入 \(\delta-h\)，实际两侧各凹一点，合起来正好让出来：</p>
+<p><strong>贴合<span class="note-cond">条件：</strong> 两物体远处推近 \(\delta\)（压深）。不变形时每处会穿入 \(\delta-h\)，实际两侧各凹一点，合起来正好让出来：</span></p>
 <p>\[u_A(\mathbf x)+u_B(\mathbf x)=\delta-h(\mathbf x).\]</p>
 </li>
 <li>
@@ -407,7 +411,7 @@ html.annot-on #annot-capture { display: block; }
 </ol></details>
 <h3 id="w3-2">降维法：三维接触变成一排独立弹簧</h3>
 
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_fig04_mdr_springs.png" width="2205" height="1021" style="width:907px;max-width:100%;height:auto" alt="左边是三维问题：形状为缝隙 \(h(r)\) 的刚体压软平面，平面上各点互相牵连。右边换成一维：形状为等效轮廓 \(g\) 的刚体压一排互不相干的弹簧，球的情形 \(g(x)=x^2/R\)。红色箭头是压深，蓝色弹簧被压到，灰色弹簧没碰到；红色点线是接触边缘 \(a\)，那里轮廓刚好下到压深。" loading="lazy"><figcaption class="small">左边是三维问题：形状为缝隙 \(h(r)\) 的刚体压软平面，平面上各点互相牵连。右边换成一维：形状为等效轮廓 \(g\) 的刚体压一排互不相干的弹簧，球的情形 \(g(x)=x^2/R\)。红色箭头是压深，蓝色弹簧被压到，灰色弹簧没碰到；红色点线是接触边缘 \(a\)，那里轮廓刚好下到压深。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_fig04_mdr_springs.png" width="2205" height="1021" style="width:907px;max-width:100%;height:auto" alt="左边是三维问题：形状为缝隙 \(h(r)\) 的刚体压软平面，平面上各点互相牵连。右边换成一维：形状为等效轮廓 \(g\) 的刚体压一排互不相干的弹簧，球的情形 \(g(x)=x^2/R\)。红色箭头是压深，蓝色弹簧被压到，灰色弹簧没碰到；红色点线是接触边缘 \(a\)，那里轮廓刚好下到压深。" loading="lazy"><figcaption class="small">左边是三维问题：形状为缝隙 \(h(r)\) 的刚体压软平面，平面上各点互相牵连。右边换成一维：形状为等效轮廓 \(g\) 的刚体压一排互不相干的弹簧，球的情形 \(g(x)=x^2/R\)。红色箭头是压深，蓝色弹簧被压到，灰色弹簧没碰到；红色点线是接触边缘 \(a\)，那里轮廓刚好下到压深。</figcaption></figure>
 <p>三维里每一点的下沉都受所有点的压力影响，直接解很麻烦。Popov 的降维法证明，对轴对称的缝隙 \(h(r)\)（绕接触中心转一圈形状不变，只随离中心的距离 \(r\) 变），先换算出一条一维的<strong>等效轮廓</strong></p>
 <p>\[\color{#c0392b}{g(x)=|x|\int_0^{|x|}\frac{h&#x27;(r)}{\sqrt{x^2-r^2}}\,dr,}\]</p>
 <p>再用形状为 \(g\) 的刚体去压一排互不相干的弹簧（每单位长度刚度 \(E^*\)），得到的力和能量与三维精确解完全相同：</p>
@@ -473,7 +477,7 @@ html.annot-on #annot-capture { display: block; }
 <h3 id="w3-3">不轴对称时：椭圆接触</h3>
 
 <p>如果接触点上两个方向弯曲程度不同（比如球压在游泳圈内圈：沿管子方向凸，沿圆环方向凹），缝隙就不是轴对称的，接触区是椭圆，降维法不能直接用。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_10_ring_ellipse.png" width="2112" height="874" style="width:1015px;max-width:100%;height:auto" alt="左边是灰色刚球放在环面中间的孔里，贴着内圈；环面只画了后半个，切开的截面是两个深蓝的圆。过接触点有两条线：红线沿管子方向，是截面圆的一段，表面朝球凸出来；绿线沿圆环方向，是内圈那一圈，表面朝球凹进去。两个方向弯曲程度不同。右边是从上往下看的接触区：实际接触区是红色的扁椭圆，蓝色虚线是面积相同的等效圆。骨架先按这个圆用降维法算，再乘只看椭圆扁度的因子 \(F_U\) 补上两者的差别。" loading="lazy"><figcaption class="small">左边是灰色刚球放在环面中间的孔里，贴着内圈；环面只画了后半个，切开的截面是两个深蓝的圆。过接触点有两条线：红线沿管子方向，是截面圆的一段，表面朝球凸出来；绿线沿圆环方向，是内圈那一圈，表面朝球凹进去。两个方向弯曲程度不同。右边是从上往下看的接触区：实际接触区是红色的扁椭圆，蓝色虚线是面积相同的等效圆。骨架先按这个圆用降维法算，再乘只看椭圆扁度的因子 \(F_U\) 补上两者的差别。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_10_ring_ellipse.png" width="2112" height="874" style="width:1015px;max-width:100%;height:auto" alt="左边是灰色刚球放在环面中间的孔里，贴着内圈；环面只画了后半个，切开的截面是两个深蓝的圆。过接触点有两条线：红线沿管子方向，是截面圆的一段，表面朝球凸出来；绿线沿圆环方向，是内圈那一圈，表面朝球凹进去。两个方向弯曲程度不同。右边是从上往下看的接触区：实际接触区是红色的扁椭圆，蓝色虚线是面积相同的等效圆。骨架先按这个圆用降维法算，再乘只看椭圆扁度的因子 \(F_U\) 补上两者的差别。" loading="lazy"><figcaption class="small">左边是灰色刚球放在环面中间的孔里，贴着内圈；环面只画了后半个，切开的截面是两个深蓝的圆。过接触点有两条线：红线沿管子方向，是截面圆的一段，表面朝球凸出来；绿线沿圆环方向，是内圈那一圈，表面朝球凹进去。两个方向弯曲程度不同。右边是从上往下看的接触区：实际接触区是红色的扁椭圆，蓝色虚线是面积相同的等效圆。骨架先按这个圆用降维法算，再乘只看椭圆扁度的因子 \(F_U\) 补上两者的差别。</figcaption></figure>
 <p>这种情况 Hertz 有精确解（椭圆 Hertz）。骨架的做法是：先取一个面积相同的等效圆，用降维法算；再乘一个只取决于「椭圆有多扁」的精确因子 \(F_U\)，补上椭圆和圆的差别。圆形时这个因子等于 1，所以不需要分圆和椭圆两套算法。如果不乘这个因子、直接把椭圆当圆算，会少算能量：数据里最扁的构型（环面内圈，两个方向的曲率差 3 倍）少算 2.4%。</p>
 <p>\[\color{#c0392b}{R_e=\frac{1}{\sqrt{c_1c_2}},\qquad F_U=\frac{U_{\text{椭圆 Hertz}}}{\tfrac{8}{15}E^*\sqrt{R_e}\,\delta^{5/2}}.}\]</p>
 <p>\(c_1\)、\(c_2\) 是两个主方向上的合成曲率（同一方向上两侧的曲率相加），\(R_e\) 是等效圆的半径。\(F_U\) 是椭圆 Hertz 的精确能量除以按这个等效圆算的 Hertz 能量；它只取决于 \(c_1/c_2\)，和压深、硬度都无关。骨架就是把等效圆的降维法能量乘上 \(F_U\)。</p>
@@ -499,11 +503,11 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_12_soft_vs_rigid_cap.png" width="2294" height="885" style="width:1089px;max-width:100%;height:auto" alt="两幅都是过接触中心的剖面，红线是受接触力的地方。左边压头（灰）几乎刚、块（浅蓝）软：凹下去的是块，压头底部仍是圆弧。右边压头（浅橙）软、块（深蓝）硬：压头底部被压平，块几乎不动。" loading="lazy"><figcaption class="small">两幅都是过接触中心的剖面，红线是受接触力的地方。左边压头（灰）几乎刚、块（浅蓝）软：凹下去的是块，压头底部仍是圆弧。右边压头（浅橙）软、块（深蓝）硬：压头底部被压平，块几乎不动。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_12_soft_vs_rigid_cap.png" width="2294" height="885" style="width:1089px;max-width:100%;height:auto" alt="两幅都是过接触中心的剖面，红线是受接触力的地方。左边压头（灰）几乎刚、块（浅蓝）软：凹下去的是块，压头底部仍是圆弧。右边压头（浅橙）软、块（深蓝）硬：压头底部被压平，块几乎不动。" loading="lazy"><figcaption class="small">两幅都是过接触中心的剖面，红线是受接触力的地方。左边压头（灰）几乎刚、块（浅蓝）软：凹下去的是块，压头底部仍是圆弧。右边压头（浅橙）软、块（深蓝）硬：压头底部被压平，块几乎不动。</figcaption></figure>
 <p>压头一软，被压扁的变成本来就弯的那一侧，公式的「变形小」前提就不太成立，偏了 1%–2%。而合成硬度相同时，软的是弯的一侧还是平的一侧，结果不一样，所以网络要分别知道两侧各自的软硬和弯曲。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_09_arch_v1.png" width="1981" height="899" style="width:925px;max-width:100%;height:auto" alt="现在的模型怎么算能量。左上，缝隙 \(h\) 和合成硬度 \(E^*\) 经降维法给出等效轮廓 \(g\)，椭圆时乘扁度因子。左下，两侧各自的曲率占比、软度占比、泊松比、到边缘的距离，加上位置和扁度，送进小网络。网络给轮廓每个位置的斜率乘一个正数，得到修正轮廓 \(G\)，压一排弹簧得到这一处的能量。右下的红色双箭头表示几处接触之间按 1/距离 互相把表面带下去；几处加起来是总能量，力是总能量对位置的导数。" loading="lazy"><figcaption class="small">现在的模型怎么算能量。左上，缝隙 \(h\) 和合成硬度 \(E^*\) 经降维法给出等效轮廓 \(g\)，椭圆时乘扁度因子。左下，两侧各自的曲率占比、软度占比、泊松比、到边缘的距离，加上位置和扁度，送进小网络。网络给轮廓每个位置的斜率乘一个正数，得到修正轮廓 \(G\)，压一排弹簧得到这一处的能量。右下的红色双箭头表示几处接触之间按 1/距离 互相把表面带下去；几处加起来是总能量，力是总能量对位置的导数。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_09_arch_v1.png" width="1981" height="899" style="width:925px;max-width:100%;height:auto" alt="现在的模型怎么算能量。左上，缝隙 \(h\) 和合成硬度 \(E^*\) 经降维法给出等效轮廓 \(g\)，椭圆时乘扁度因子。左下，两侧各自的曲率占比、软度占比、泊松比、到边缘的距离，加上位置和扁度，送进小网络。网络给轮廓每个位置的斜率乘一个正数，得到修正轮廓 \(G\)，压一排弹簧得到这一处的能量。右下的红色双箭头表示几处接触之间按 1/距离 互相把表面带下去；几处加起来是总能量，力是总能量对位置的导数。" loading="lazy"><figcaption class="small">现在的模型怎么算能量。左上，缝隙 \(h\) 和合成硬度 \(E^*\) 经降维法给出等效轮廓 \(g\)，椭圆时乘扁度因子。左下，两侧各自的曲率占比、软度占比、泊松比、到边缘的距离，加上位置和扁度，送进小网络。网络给轮廓每个位置的斜率乘一个正数，得到修正轮廓 \(G\)，压一排弹簧得到这一处的能量。右下的红色双箭头表示几处接触之间按 1/距离 互相把表面带下去；几处加起来是总能量，力是总能量对位置的导数。</figcaption></figure>
 <p><strong>举个例子：软压头压硬一些的块。</strong> 下面是训练数据里真实的一行，看网络每个输入具体取什么值。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_17_input_example.png" width="1898" height="881" style="width:905px;max-width:100%;height:auto" alt="左边是过接触中心的剖面，按真实比例画。上面浅橙色是软压头，底面是半径 \(R=1\) 的球面：红箭头从球心指到球面，灰色虚线是这个球面的延长；球面只到离中轴 \(l=0.6\) 的地方，再往外压头底面是平的。下面浅蓝色是硬一些的块，看成无限大。两侧各自标了杨氏模量 \(E\)、泊松比 \(\nu\) 和软度占比 \(\sigma\)，红色短线是接触区。右边把接触区横向放大（竖直方向是示意）：位置 \(t\) 从中心 0 量到接触边缘 \(a=0.111\)，网络在这条线上的每个位置各算一次，图上标出下表用到的 \(t=0\)、\(a/2\)、\(a\) 三处。" loading="lazy"><figcaption class="small">左边是过接触中心的剖面，按真实比例画。上面浅橙色是软压头，底面是半径 \(R=1\) 的球面：红箭头从球心指到球面，灰色虚线是这个球面的延长；球面只到离中轴 \(l=0.6\) 的地方，再往外压头底面是平的。下面浅蓝色是硬一些的块，看成无限大。两侧各自标了杨氏模量 \(E\)、泊松比 \(\nu\) 和软度占比 \(\sigma\)，红色短线是接触区。右边把接触区横向放大（竖直方向是示意）：位置 \(t\) 从中心 0 量到接触边缘 \(a=0.111\)，网络在这条线上的每个位置各算一次，图上标出下表用到的 \(t=0\)、\(a/2\)、\(a\) 三处。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_17_input_example.png" width="1898" height="881" style="width:905px;max-width:100%;height:auto" alt="左边是过接触中心的剖面，按真实比例画。上面浅橙色是软压头，底面是半径 \(R=1\) 的球面：红箭头从球心指到球面，灰色虚线是这个球面的延长；球面只到离中轴 \(l=0.6\) 的地方，再往外压头底面是平的。下面浅蓝色是硬一些的块，看成无限大。两侧各自标了杨氏模量 \(E\)、泊松比 \(\nu\) 和软度占比 \(\sigma\)，红色短线是接触区。右边把接触区横向放大（竖直方向是示意）：位置 \(t\) 从中心 0 量到接触边缘 \(a=0.111\)，网络在这条线上的每个位置各算一次，图上标出下表用到的 \(t=0\)、\(a/2\)、\(a\) 三处。" loading="lazy"><figcaption class="small">左边是过接触中心的剖面，按真实比例画。上面浅橙色是软压头，底面是半径 \(R=1\) 的球面：红箭头从球心指到球面，灰色虚线是这个球面的延长；球面只到离中轴 \(l=0.6\) 的地方，再往外压头底面是平的。下面浅蓝色是硬一些的块，看成无限大。两侧各自标了杨氏模量 \(E\)、泊松比 \(\nu\) 和软度占比 \(\sigma\)，红色短线是接触区。右边把接触区横向放大（竖直方向是示意）：位置 \(t\) 从中心 0 量到接触边缘 \(a=0.111\)，网络在这条线上的每个位置各算一次，图上标出下表用到的 \(t=0\)、\(a/2\)、\(a\) 三处。</figcaption></figure>
 <ul>
 <li>压头底面是半径 \(R=1\) 的球冠，球面到离中轴 \(l=0.6\) 处为止；块的上表面是平的，块看成无限大。</li>
 <li>压头 \(E=10^5\)，块 \(E=10^6\)，泊松比都是 0.3。压深 0.013，这时接触半径 \(a=0.111\)。</li>
@@ -563,14 +567,14 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_18_network_neurons.png" width="1404" height="822" style="width:717px;max-width:100%;height:auto" alt="左边一列是 12 个输入，旁边写着这一行在 \(t=a/2\) 处的取值：前两个是两侧共用的位置和扁度，接着是压头一侧的 5 个，最后是块一侧的 5 个。中间两列各 16 个神经元，每个神经元把上一层的全部输出加权求和、再过一次 tanh，灰线表示相邻两层之间全部相连；最右边是唯一的输出 \(\psi\)。底下蓝字是每两层之间的参数个数（权重加偏置），一共 497 个。右上框：把压头和块的两组输入对调再算一遍，两次取平均。右下框：轮廓斜率乘的是 \(e^{\psi(t)-\psi(0)}\)，所以中心处恰好是 1；这一行在 \(a/2\) 处乘数是 1.043。" loading="lazy"><figcaption class="small">左边一列是 12 个输入，旁边写着这一行在 \(t=a/2\) 处的取值：前两个是两侧共用的位置和扁度，接着是压头一侧的 5 个，最后是块一侧的 5 个。中间两列各 16 个神经元，每个神经元把上一层的全部输出加权求和、再过一次 tanh，灰线表示相邻两层之间全部相连；最右边是唯一的输出 \(\psi\)。底下蓝字是每两层之间的参数个数（权重加偏置），一共 497 个。右上框：把压头和块的两组输入对调再算一遍，两次取平均。右下框：轮廓斜率乘的是 \(e^{\psi(t)-\psi(0)}\)，所以中心处恰好是 1；这一行在 \(a/2\) 处乘数是 1.043。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_18_network_neurons.png" width="1404" height="822" style="width:717px;max-width:100%;height:auto" alt="左边一列是 12 个输入，旁边写着这一行在 \(t=a/2\) 处的取值：前两个是两侧共用的位置和扁度，接着是压头一侧的 5 个，最后是块一侧的 5 个。中间两列各 16 个神经元，每个神经元把上一层的全部输出加权求和、再过一次 tanh，灰线表示相邻两层之间全部相连；最右边是唯一的输出 \(\psi\)。底下蓝字是每两层之间的参数个数（权重加偏置），一共 497 个。右上框：把压头和块的两组输入对调再算一遍，两次取平均。右下框：轮廓斜率乘的是 \(e^{\psi(t)-\psi(0)}\)，所以中心处恰好是 1；这一行在 \(a/2\) 处乘数是 1.043。" loading="lazy"><figcaption class="small">左边一列是 12 个输入，旁边写着这一行在 \(t=a/2\) 处的取值：前两个是两侧共用的位置和扁度，接着是压头一侧的 5 个，最后是块一侧的 5 个。中间两列各 16 个神经元，每个神经元把上一层的全部输出加权求和、再过一次 tanh，灰线表示相邻两层之间全部相连；最右边是唯一的输出 \(\psi\)。底下蓝字是每两层之间的参数个数（权重加偏置），一共 497 个。右上框：把压头和块的两组输入对调再算一遍，两次取平均。右下框：轮廓斜率乘的是 \(e^{\psi(t)-\psi(0)}\)，所以中心处恰好是 1；这一行在 \(a/2\) 处乘数是 1.043。</figcaption></figure>
 <ul>
 <li>两组输入对调再算一遍取平均，所以哪一侧叫「压头」、哪一侧叫「块」，结果都一样。</li>
 <li>两个主方向目前是按弯曲大小排序、没有对称化：两侧软硬不同、合起来又接近圆的接触（比如十字交叉的两根杆），在两个方向弯曲程度相同的那一点，能量会跳 0.73%。下一版二维网络把输入改成两个方向对调后不变的形式来解决。</li>
 <li>这一行里斜率乘数从中心的 1，到 \(a/2\) 处 1.043，再到边缘 1.078：外圈调陡了，正是下面说的「压头软时外圈调陡、能量降下来」。</li>
 </ul>
 <p><strong>网络的做法：</strong> 在等效轮廓 \(g\) 的每个位置上，给它的斜率乘一个接近 1 的正数。比如压头软、自己会被压扁，网络就把轮廓外圈调陡一点，接触区变窄，能量随之降下来。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_01_profile_correction.png" width="1113" height="965" style="width:484px;max-width:100%;height:auto" alt="降维法那排弹簧上的两种轮廓。黑色虚线是公式给的 \(g=x^2/R\)，接触边缘在灰色的 \(a\)；灰色实心压头是网络把外圈斜率调大后的轮廓，外圈更陡，同样的压深下接触边缘收到红色的 \(a&#x27;\)。蓝色是被压到的弹簧，灰色是没碰到的；轮廓变陡后被压到的弹簧变少、每根压得更浅，能量变小。修正的幅度为了看清放大画了。" loading="lazy"><figcaption class="small">降维法那排弹簧上的两种轮廓。黑色虚线是公式给的 \(g=x^2/R\)，接触边缘在灰色的 \(a\)；灰色实心压头是网络把外圈斜率调大后的轮廓，外圈更陡，同样的压深下接触边缘收到红色的 \(a&#x27;\)。蓝色是被压到的弹簧，灰色是没碰到的；轮廓变陡后被压到的弹簧变少、每根压得更浅，能量变小。修正的幅度为了看清放大画了。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_01_profile_correction.png" width="1113" height="965" style="width:484px;max-width:100%;height:auto" alt="降维法那排弹簧上的两种轮廓。黑色虚线是公式给的 \(g=x^2/R\)，接触边缘在灰色的 \(a\)；灰色实心压头是网络把外圈斜率调大后的轮廓，外圈更陡，同样的压深下接触边缘收到红色的 \(a&#x27;\)。蓝色是被压到的弹簧，灰色是没碰到的；轮廓变陡后被压到的弹簧变少、每根压得更浅，能量变小。修正的幅度为了看清放大画了。" loading="lazy"><figcaption class="small">降维法那排弹簧上的两种轮廓。黑色虚线是公式给的 \(g=x^2/R\)，接触边缘在灰色的 \(a\)；灰色实心压头是网络把外圈斜率调大后的轮廓，外圈更陡，同样的压深下接触边缘收到红色的 \(a&#x27;\)。蓝色是被压到的弹簧，灰色是没碰到的；轮廓变陡后被压到的弹簧变少、每根压得更浅，能量变小。修正的幅度为了看清放大画了。</figcaption></figure>
 <p><strong>框图里每个箭头的公式</strong>（缝隙、合成硬度到等效轮廓，见第 3.1、3.2 节和上面的椭圆因子；这里接着往下写）：</p>
 <p><strong>网络的输入。</strong> 每一侧 \(s\)（压头、块各一组）：</p>
 <p>\[\color{#c0392b}{\Big(\frac{10\,t}{R_e},\ \ e=\ln\frac{c_{\max}}{c_{\min}}\Big),\qquad\Big(\frac{c_{s,1}}{c_1},\ \frac{c_{s,2}}{c_2},\ \ \sigma_s=\frac{(1-\nu_s^2)/E_s}{1/E^*},\ \ \nu_s,\ \ \frac{t}{l_s}\Big).}\]</p>
@@ -599,7 +603,7 @@ html.annot-on #annot-capture { display: block; }
 <p><strong>接触之间的相互影响（第二条要求）：</strong> 每处接触的压深 = 自己的力压出来的 + 其他接触的力把表面带下去的：</p>
 <p>\[\color{#c0392b}{\delta_i=\delta_{e,i}(F_i)+\sum_{j\ne i}\frac{F_j}{\pi E^*\,r_{ij}},}\]</p>
 <p>\(r_{ij}\) 是两处接触的中心距。这一项不经过网络，就是第 2.2 节推 \(c\) 用的同一个式子。hydro++ 做不到的「一起压要打折」，在这里是结构自带的。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_core_w34_5.2_d.png" width="1330" height="717" style="width:572px;max-width:100%;height:auto" alt="剖面上两处接触：左边 \(j\) 区压得深，右边 \(i\) 区压得浅，两处中心相距 \(r_{ij}\)。浅灰水平虚线是原来的表面；深灰虚线是只有 \(j\) 区的力 \(F_j\) 时表面的下沉 \(u_j(r)=F_j/(\pi E^*r)\)，随距离变小，到 \(i\) 区还剩绿色那一段 \(u_j(r_{ij})\)。\(i\) 区的总压深 \(\delta_i\) 分成两段：绿色是被 \(j\) 带下去的，蓝色是 \(i\) 区自己的力 \(F_i\) 压出来的 \(\delta_{e,i}(F_i)\)。" loading="lazy"><figcaption class="small">剖面上两处接触：左边 \(j\) 区压得深，右边 \(i\) 区压得浅，两处中心相距 \(r_{ij}\)。浅灰水平虚线是原来的表面；深灰虚线是只有 \(j\) 区的力 \(F_j\) 时表面的下沉 \(u_j(r)=F_j/(\pi E^*r)\)，随距离变小，到 \(i\) 区还剩绿色那一段 \(u_j(r_{ij})\)。\(i\) 区的总压深 \(\delta_i\) 分成两段：绿色是被 \(j\) 带下去的，蓝色是 \(i\) 区自己的力 \(F_i\) 压出来的 \(\delta_{e,i}(F_i)\)。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_core_w34_5.2_d.png" width="1330" height="717" style="width:572px;max-width:100%;height:auto" alt="剖面上两处接触：左边 \(j\) 区压得深，右边 \(i\) 区压得浅，两处中心相距 \(r_{ij}\)。浅灰水平虚线是原来的表面；深灰虚线是只有 \(j\) 区的力 \(F_j\) 时表面的下沉 \(u_j(r)=F_j/(\pi E^*r)\)，随距离变小，到 \(i\) 区还剩绿色那一段 \(u_j(r_{ij})\)。\(i\) 区的总压深 \(\delta_i\) 分成两段：绿色是被 \(j\) 带下去的，蓝色是 \(i\) 区自己的力 \(F_i\) 压出来的 \(\delta_{e,i}(F_i)\)。" loading="lazy"><figcaption class="small">剖面上两处接触：左边 \(j\) 区压得深，右边 \(i\) 区压得浅，两处中心相距 \(r_{ij}\)。浅灰水平虚线是原来的表面；深灰虚线是只有 \(j\) 区的力 \(F_j\) 时表面的下沉 \(u_j(r)=F_j/(\pi E^*r)\)，随距离变小，到 \(i\) 区还剩绿色那一段 \(u_j(r_{ij})\)。\(i\) 区的总压深 \(\delta_i\) 分成两段：绿色是被 \(j\) 带下去的，蓝色是 \(i\) 区自己的力 \(F_i\) 压出来的 \(\delta_{e,i}(F_i)\)。</figcaption></figure>
 <h3 id="w3-5">结果</h3>
 
 <p>刚球压平块、软硬不同的压头压块、刚球压曲面块三类，共 68 个标签。检验方法是<strong>留一法</strong>：每次拿掉一个构型，用其余的训练，再预测拿掉的那个。为了看网络到底多学到了什么，同样的检验下也比了只用骨架、以及骨架乘一个 2 参数简单公式：</p>
@@ -644,11 +648,11 @@ html.annot-on #annot-capture { display: block; }
 <h3 id="w4-1">现在的模型管不到的三种情况</h3>
 
 <p><strong>薄层。</strong> 压一层放在硬底座上的薄软层，比压一大块软材料硬得多。现在的模型里没有层厚这个量，算不出来。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_11_thin_layer_section.png" width="1510" height="885" style="width:717px;max-width:100%;height:auto" alt="meeting_11_thin_layer_section"></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_11_thin_layer_section.png" width="1510" height="885" style="width:717px;max-width:100%;height:auto" alt="meeting_11_thin_layer_section"></figure>
 <p><strong>斜着压。</strong> 模型只记得最深处压了多深，不知道哪一边深。能量在「不倾斜」处出现一个尖角，会算出一个本不存在的转动力。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_03_tilt.png" width="1865" height="897" style="width:873px;max-width:100%;height:auto" alt="meeting_03_tilt"></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_03_tilt.png" width="1865" height="897" style="width:873px;max-width:100%;height:auto" alt="meeting_03_tilt"></figure>
 <p><strong>两块接触连成一片。</strong> 分开时按「两块」算，连上以后按「一块」算，切换的那一下能量跳 4%–7%。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_13_merge_steps.png" width="1390" height="1120" style="width:662px;max-width:100%;height:auto" alt="meeting_13_merge_steps"></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_13_merge_steps.png" width="1390" height="1120" style="width:662px;max-width:100%;height:auto" alt="meeting_13_merge_steps"></figure>
 <p>三种情况的原因相同：现在的模型把接触压成一条线来算，层厚、哪边深、有几块，这些信息在压成线的时候就丢了。所以下一步改成在接触面上算。</p>
 <h3 id="w4-2">新方法：接触面上的一床弹簧</h3>
 
@@ -660,9 +664,9 @@ html.annot-on #annot-capture { display: block; }
 <p><strong>牵连规则 \(C\) 从哪来。</strong> 它由三部分相加：</p>
 <p>\[\color{#c0392b}{C_{ij}=C^A_{ij}+C^B_{ij}+c_g.}\]</p>
 <p>\(C^A\)、\(C^B\) 是两侧各自的局部部分：按一格，附近的格子跟着陷多少。这有现成的弹性力学公式，不用学，层厚是公式里的参数：</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_14_kernel_cells.png" width="1739" height="451" style="width:825px;max-width:100%;height:auto" alt="meeting_14_kernel_cells"></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_14_kernel_cells.png" width="1739" height="451" style="width:825px;max-width:100%;height:auto" alt="meeting_14_kernel_cells"></figure>
 <p>薄层只有被按的那一格陷；厚物体周围都跟着陷，离得越远陷得越少；中等厚度近处像厚物体，远处被底座顶住不动。以前厚物体的公式（Hertz）和薄层公式在中间厚度都差约 30%，这里中间也是精确的。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_04_layer_transition.png" width="1250" height="883" style="width:595px;max-width:100%;height:auto" alt="meeting_04_layer_transition"></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_04_layer_transition.png" width="1250" height="883" style="width:595px;max-width:100%;height:auto" alt="meeting_04_layer_transition"></figure>
 <p>两侧相加意味着软压软和刚压软是同一个式子：缝隙本来就是两个表面之间的距离，软度两侧相加，刚的一侧那一份为 0。</p>
 <p>\(c_g\) 是整体部分，对所有格子对都一样：有限大的物体除了局部凹陷，整个物体还会被压短一点，所有格子一起下沉。同样压一下，细长的杆比矮胖的圆柱被压短得多。它只取决于物体自己的形状，每种物体用有限元预先算好。粗模型不会重复提供这一部分：仿射体（ABD）的刚度是一个惩罚系数，Genesis 默认值比我们的软材料硬几千倍，几乎不发生整体压缩，所以整体柔度全部由 \(c_g\) 给出。</p>
 <h3 id="w4-3">网络做什么</h3>
@@ -683,7 +687,7 @@ html.annot-on #annot-capture { display: block; }
 <li>输出能量 \(U\) 和力，交给 IPC 的牛顿法。</li>
 </ol>
 <p>只有第 3 步是学的，其余都是几何和公式。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_29_gapmap_pipeline.png" width="1656" height="466" style="width:792px;max-width:100%;height:auto" alt="meeting_29_gapmap_pipeline"></figure></section>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_29_gapmap_pipeline.png" width="1656" height="466" style="width:792px;max-width:100%;height:auto" alt="meeting_29_gapmap_pipeline"></figure></section>
 <section id="w5"><h2>验证到哪：式子能否退回已知的解析结果</h2>
 <p>不加网络（\(m_i=1\)）时，式子是纯线弹性的，换不同的牵连规则和形状，它应该给出下面这些已知结果。每一步通过才做下一步。</p>
 <div class="tablewrap"><table>
@@ -748,10 +752,10 @@ html.annot-on #annot-capture { display: block; }
 </tbody>
 </table></div>
 <p>（\(R\) 是球半径，\(\delta\) 是压深，\(t\) 是层厚，\(a\) 是压头半径，\(r\) 是两球间距，\(F_1,F_2\) 是两块的力。）</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_23_fullgap_convergence.png" width="1245" height="861" style="width:607px;max-width:100%;height:auto" alt="刚球压平面，格子越密误差越小" loading="lazy"><figcaption class="small">刚球压平面，格子越密误差越小</figcaption></figure>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_22_fullgap_merge.png" width="1155" height="726" style="width:530px;max-width:100%;height:auto" alt="两块合并时能量连续" loading="lazy"><figcaption class="small">两块合并时能量连续</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_23_fullgap_convergence.png" width="1245" height="861" style="width:607px;max-width:100%;height:auto" alt="刚球压平面，格子越密误差越小" loading="lazy"><figcaption class="small">刚球压平面，格子越密误差越小</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_22_fullgap_merge.png" width="1155" height="726" style="width:530px;max-width:100%;height:auto" alt="两块合并时能量连续" loading="lazy"><figcaption class="small">两块合并时能量连续</figcaption></figure>
 <p><strong>发现的问题：尖边。</strong> 平底压头的边缘，压力理论上是无穷大，格子要很细才算得准：压头直径上要约 91 格，误差才到 0.5%。真实物体的边都有一点圆角，所以打算把尖边当成很小的圆角处理。</p>
-<figure style="margin:12px 0"><img src="assets/w34_meeting/images/w34_meeting_26_fullgap_flat_edge.png" width="1270" height="855" style="width:624px;max-width:100%;height:auto" alt="meeting_26_fullgap_flat_edge"></figure>
+<figure style="margin:12px 0"><img src="assets/images/w34_meeting_26_fullgap_flat_edge.png" width="1270" height="855" style="width:624px;max-width:100%;height:auto" alt="meeting_26_fullgap_flat_edge"></figure>
 <p><strong>还没做的：</strong> 斜着压得很浅时的月牙形接触（在算）；网络训练。</p></section>
 <section id="w6"><h2>想讨论的</h2>
 <ul>
@@ -829,10 +833,10 @@ html.annot-on #annot-capture { display: block; }
     penWidth: 2.4, hlWidth: 16, eraseRadius: 12, undoLimit: 60,
     colors: { red: '#d62828', blue: '#1f5fbf', black: '#1d232b', yellow: '#ffd400' },
   };
-  const PAGE_NAME = "week3_4_meeting.html";   // 组会版用新的笔记键（旧笔记在 archive/week3_4_notes/）
+  const PAGE_NAME = location.pathname.split('/').pop() || 'index.html';
   // 页面版本号（build_site 嵌入；快照页是笔当初画的那一版的版本号）：笔画下时记进 drawn.page，保存时记进 savedOn
   const PAGE_VERSION = typeof window.NIPC_PAGE === 'string' ? window.NIPC_PAGE : '';
-  const STORE_KEY = 'nipc-notes:' + location.pathname.replace(/[^/]*$/, '') + PAGE_NAME;
+  const STORE_KEY = 'nipc-notes:' + location.pathname;
   const UI_KEY = 'nipc-notes-ui';
   const SVGNS = 'http://www.w3.org/2000/svg';
   const TEXT_BLOCK_SEL = 'p, li, figcaption, blockquote, pre, summary, dt, dd, td, th, h1, h2, h3, h4, h5, h6, .lead, div';
