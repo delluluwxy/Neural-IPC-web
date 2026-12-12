@@ -244,7 +244,7 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "a6e9aa0c2aba";</script>
+<script>window.NIPC_PAGE = "209731acea5b";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
@@ -692,34 +692,62 @@ html.annot-on #annot-capture { display: block; }
 </table></div>
 <p>基线本身在第 7 个目标跑满 450 步没有收敛，所以以上对比都只到第 6 个目标（Hessian 一行是单独从第 7 个目标的存档起跑）。</p>
 <p><strong>Newton 正则项在 \(\kappa\) 很大时是否变成隐式阻尼：</strong> 正则系数缩小 100 倍（1e-10 改为 1e-12），从同一存档单跑第 7 个目标两次，分别 355 步和 383 步，终点总势能与 psd 的相对差 3.0e-7 和 1.4e-5。psd 是 383 步，同一方式重复跑的波动为 15–67 步，所以步数没有超出波动的下降，在第 7 个目标上正则项不是步数多的原因。第 7 个目标还在推进段，\(\kappa\) 为 \(8.4\times10^{7}\)（上限 \(8.4\times10^{9}\)）；\(\kappa\) 更大的后续阶梯还没有单独测。</p>
-<p><strong>接触项换成 Gauss-Newton Hessian 并解析过滤（GIPC 的做法）：</strong> 每个接触对的势垒 Hessian 只保留沿距离方向的 Gauss-Newton 部分，3×3 中间块的负特征值直接截掉，不做 12×12 特征分解；材料项仍用 psd。先逐对核对：与 ipctk 的 Gauss-Newton 二次型相对差 1.6e-9；整体组装与逐对求和相对差 1.2e-15（边-边对要乘 mollifier 系数，不乘时能量差 22 倍）。从同一存档单跑第 7 个目标两次：</p>
+<p><strong>接触项换成 Gauss-Newton Hessian（GIPC 的做法）：</strong> 每个接触对的势垒 Hessian 换成 GIPC 的秩一块 \(\lambda_0\,c\,c^\top\)（\(c = \nabla D/(2 d \hat d)\)）。\(\lambda_0\) 按 GIPC 官方代码的公式计算，距离很小时同样用官方的阈值截断；这个块天然半正定，不需要做 12×12 特征分解。带 mollifier 的近平行边-边对仍用 ipctk 原来的过滤 Hessian；材料项仍用 psd；能量和梯度不变。测试：与按 ipctk 逐对距离梯度独立组装的矩阵相对差在 1e-8 以内，整体半正定，梯度与 psd 逐位相同。</p>
+<p>速度：第一版是 Python 逐个接触对循环，每步 3.0–4.0 s。在第 7 个目标的起点（3213 对）计时，组装一次要 0.262 s，其中 0.229 s 花在每一对都把整张表面数组传进 ipctk 上；ipctk 自己组装 psd 的 Hessian 只要 0.011 s。改成每对只取自己的顶点后，结果逐位不变，每步降到 0.90–0.93 s（psd 0.69–0.83 s）。</p>
+<p>在同一张卡上交替各跑两次，从同一存档解第 7 个目标，都按严格判据（Newton 步长 ≤ 1e-6·l）收敛：</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
 <th></th>
 <th>Newton 步数</th>
-<th>终点总势能与 psd 的相对差</th>
+<th>墙钟</th>
+<th>每步</th>
+<th>终点总势能 Π</th>
+<th>与 psd 第一次的相对差</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>psd</td>
-<td>383</td>
+<td>psd 第一次</td>
+<td>401</td>
+<td>280.7 s</td>
+<td>0.700 s</td>
+<td>72231.444</td>
 <td>—</td>
 </tr>
 <tr>
 <td>Gauss-Newton 第一次</td>
-<td>283</td>
-<td>−7.3e-5</td>
+<td>177</td>
+<td>159.7 s</td>
+<td>0.902 s</td>
+<td>72184.846</td>
+<td>−6.5e-4</td>
+</tr>
+<tr>
+<td>psd 第二次</td>
+<td>480</td>
+<td>331.3 s</td>
+<td>0.690 s</td>
+<td>72227.011</td>
+<td>−6.1e-5</td>
 </tr>
 <tr>
 <td>Gauss-Newton 第二次</td>
-<td>237</td>
-<td>−9.3e-6</td>
+<td>154</td>
+<td>143.1 s</td>
+<td>0.929 s</td>
+<td>72190.014</td>
+<td>−5.7e-4</td>
 </tr>
 </tbody>
 </table></div>
-<p>两次分别少 100 步和 146 步，都超出 psd 重复跑的波动（15–67 步）；终点能量都比 psd 略低，相对差在 1e-4 以内。墙钟时间目前反而更长（每步 3.0–4.0 s，psd 0.8–0.9 s），因为实验实现是 Python 里逐个接触对循环（约 4300 对），而 psd 的 Hessian 在 ipctk 的 C++ 里一次组装；要改成批量组装后，在同一张卡上交替计时才能比较速度。</p>
+<p>Gauss-Newton 的步数少 60%，墙钟少 49%，但两种方法停在了不同的平衡构型上：</p>
+<ul>
+<li>终点总势能 Gauss-Newton 低 37.0–46.6（两两相减），相对差 −5.7e-4 到 −6.5e-4，超过「同一个解」要求的 1e-4。</li>
+<li>两者终点的顶点位移最大差 0.047–0.056；psd 自己两次之间只差 0.010。</li>
+<li>两种方法停下时投影梯度在同一量级，都不是中途卡住。</li>
+</ul>
+<p>所以这不能算作「同一个解算得更快」。哪个构型是标签应该用的，要先测 psd 从 Gauss-Newton 的终点出发会不会停在原地，这一项还没做。</p>
 <p><strong>判停阈值放宽：</strong> 在已有的 or029 完整日志上回放最后一级 \(\hat d\) 阶梯（共 1298 步），看每个阈值第一次满足时的步数和那时的总势能。</p>
 <div class="tablewrap"><table>
 <thead>
