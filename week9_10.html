@@ -244,7 +244,7 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "6a1501c614c0";</script>
+<script>window.NIPC_PAGE = "9472cfc27452";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
@@ -727,8 +727,8 @@ html.annot-on #annot-capture { display: block; }
 <li>只加密接触区，能量 268.18，和全身加密只差 0.12%，四面体数和显存都不到全身加密的一半。</li>
 </ul>
 </li>
-<li>接触区内单元尺寸 0.12 / 0.08 / 0.06 三级，能量 268.18 / 264.41 / 262.72，实测收敛阶数 1.30，外推极限 258.98。0.06 还差 1.44%，原来的 0.08 标签差 11.0%。要到 1%，接触区单元要细到 0.045 左右，局部加密下显存够用。</li>
-<li>这个极限是表面固定 0.08 时的结果；表面再加密会改多少，还没有测。</li>
+<li>接触区内单元尺寸 0.12 / 0.08 / 0.06 / 0.045 四级，能量 268.18 / 264.41 / 262.72 / 261.05，每级降 3.77 / 1.69 / 1.67。后两级尺寸缩小的比例相同，降幅却几乎一样，说明还没进入可以外推的范围，现在给不出收敛极限和误差。原来的 0.08 标签（287.43）比最细的 0.045 高 10.1%。</li>
+<li>可能的原因：接触区变细时，外面逐层放粗的部分也跟着变细，所以这不是只改接触区的单一序列。下一步把外面的部分固定住，只改接触区，重新测。表面固定 0.08，表面再加密会改多少还没有测。</li>
 </ul>
 </li>
 </ul>
