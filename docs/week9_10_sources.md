@@ -93,3 +93,14 @@
 | 龙撞兔病因为 QP 活动集（IoU 0.253；同 C 同 w 真实接触集 cos 0.770 对 0.225；逐步 0.57–0.80 对 0.16–0.33；兔 0.976；负压格 22.8%；格数 3181–3572 / 4745–4944） | T/impl_3853_1210/plan_3853_o2a_gate_1210.md 01:58 节（4f359d45，作业 fault_a_active_set_split_dragon_true_gap，§4521） |
 | 极浅压 12 格两级网格 Richardson（全部不入选，6.4%–36.6%，结论「未判」）；兔压龙 1/100 接触对 9 / 48；兔压兔 1/100 0.08 对 0.065 差 0.063% | outputs/week10_1208/a0_bgroup_c1e-7_1211/richardson_e005.tsv（outputs/tasks/richardson_bgroup_e005_86aba5f3_1211.py，p = 2 假设）；接触对 outputs/tasks/compare_levels_or004_86aba5f3_1211.py；兔压兔 verify_c/network_correction_data_1130/refine_e0065_depth_curve/grid_error_vs_depth.tsv；规则 outputs/tasks/a0_shallow_coverage_spec_1205.md §3 :196-203、§4 :234；名称 or002 鸭压兔（一）、or004 兔压龙（一）、or008 鸭压龙、or012 龙压兔（二）；审 Gemini §4910、§4919 |
 | 极浅压三级网格实测阶数 0.91；U 287.43 / 276.85 / 273.21；外推偏差 11.8%（0.08）、6.3%（0.04）；1% 需 h 0.0053、四面体 430 倍 | outputs/tasks/order_e004_86aba5f3_1211.py；e0.04 格 outputs/week10_1208/a0_bgroup_c1e-7_1211/or002_ax10_f1-50_e004（19:07 rc 0）；e0.04 网格四面体 1038531 + 1477994；审 Gemini §4923 |
+
+## 第五部分 动态矩阵、刚体表、GN 续跑（12-12 22:30，按审核 b51305ae 补；正文已去掉路径、提交号、票号、json 字段名，出处只留这里）
+
+| 页面内容 | 出处 |
+|---|---|
+| 动态矩阵 15 格表（取数 22:21，新增 or029 刚体一行）；前 3 格在主代码 612a243，其余 12 格在批次冻结副本 75273fd（计算代码同为 612a243）；网络权重为 12-02 的 week9_1201/final/rel_energy_median3_ckpt_1202/ckpt_mlp64.pt | outputs/week10_1208/web_tables_f3825ff5_1212/dynamic_matrix_3887_finished_cells_2221.tsv；队列 #3887 |
+| 刚体表（4 格，旋转误差）：主代码 612a243，网络权重为 lopo_feature_ab_3852_1210/variant_c_r2/ckpt_mlp64.pt；刚度 ×100 骨架 + 网络旋转误差 8.93（矩阵）对 8.10（刚体表）；越界 57/57、×10 为 18/61；旧代码 cdd818b / 130b781 对照相差不超过 0.03% | outputs/week10_1208/rigid_baseline_3852_612a243_1212 四个 out/summary.json（network_range_guard 状态 failed）；参考解判停口径 #3890；压深指标 #3974 |
+| 矩阵 6 格区域检测失败：已核到 or029_long_horizon 第 623 步（#3955）、or029_speed5 第 242 步（replay_zone_prep_or029_speed5_step242_75273fd）、or003_baseline 第 81 步（replay_zone_prep_or003_baseline_step81_75273fd）；其余 3 格格名没在 claude_todo.md 与 exchange_20261212.md 里查到 | sandbox/docs/claude_todo.md #3955 / #3887 条；outputs/week10_1208/dynamic_stress_matrix_1210 |
+| GN 续跑与 psd 终点（|Pg| 为容限 1227–5066 倍；0.0897 / 3.17 倍；ΔΠ 46.09；6.39e-4）；步数、墙钟合计 62.4% / 50.5%、逐对 55.9–67.9% / 43.1–56.8% 为本页复算 | outputs/tasks/tmp_plan_3972_psd_from_gn_endpoint_1212.md（723462d）；gn_wallclock_ab_strict_bebebec_1211 |
+| 提速 ABBA：骨架 + 网络 新/旧 0.356，221.8 / 238.2 对 82.0 / 81.6 ms；入口 2f9fd91 | outputs/week10_1208/idle_core_abba_3924_24d0af1_vs_1584c46_1212/r2b/verdict.txt；对照主代码 24d0af1 |
+| 提交号对应（正文已去掉）：骨架端到端 7ddb140；Hydro 层厚 3e58fbc、7cab1ec；探针 3fae9c8；逐段计时 9cfdb72；提速对照旧 eada74e / 6e79a4f 对新 744ebfa；回放曲率 358b7a0；逐折续跑 73f30fb；一致求解 12 个物体能量比来自 union_energy_readout_diag10_pairs_recheck_1211.json | 对应页面各节 |
