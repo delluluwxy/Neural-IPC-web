@@ -244,7 +244,7 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "ac0d38eefd0c";</script>
+<script>window.NIPC_PAGE = "426f2d51ee38";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
@@ -291,7 +291,7 @@ html.annot-on #annot-capture { display: block; }
 </ul>
 <p><strong>二、速度对对比方法：骨架每步在线耗时快过所有对比方法，预计算与同类方法同量级。</strong></p>
 <ul>
-<li>已完成两项提速（见「每步计算：标准流程与我们加的方法」）：QP 内层共轭梯度总步数 25715 → 6566，QP 段墙钟 21.9/22.2 s → 8.2/12.6 s；跨接触区耦合块单体 178.6 → 1.98 ms（改前它在兔正撞兔有接触的帧里占每步耗时的 22%）。还在做：当前主代码上各阶段的耗时与瓶颈；与各对比方法的同卡计时。</li>
+<li>已完成的提速（见「每步计算：标准流程与我们加的方法」）：QP 内层共轭梯度总步数 25715 → 6566，QP 段墙钟 21.9/22.2 s → 8.2/12.6 s。各阶段耗时见「各阶段耗时与瓶颈」（龙压兔还在测）。还在做：与各对比方法的同卡计时。</li>
 </ul>
 <p><strong>三、速度对全网格 IPC 及其加速版：远快于它们。</strong></p>
 <ul>
@@ -316,7 +316,7 @@ html.annot-on #annot-capture { display: block; }
 <h3 id="w2-3">第三条：方法整体提速，求解 IPC（高斯牛顿）</h3>
 
 <ul>
-<li><strong>结果：</strong> 在线端两项提速：QP 内层共轭梯度（求解对称正定线性方程组的迭代法；对称正定指矩阵对称，且对任意非零向量 \(x\) 都有 \(x^{\top}Cx&gt;0\)，即这个二次型代表的能量恒为正）的预条件（先乘一个近似逆矩阵，让迭代更快收敛）由只用对角线换成每个接触区一块循环矩阵，正撞场景 140 步、85 次求解，总步数 25715 → 6566；跨接触区耦合块合成一份 GPU 实现，最大块 4725×4724，单体 178.6 → 1.98 ms，两体 270.6 → 3.78 ms。</li>
+<li><strong>结果：</strong> 在线端提速：QP 内层共轭梯度（求解对称正定线性方程组的迭代法；对称正定指矩阵对称，且对任意非零向量 \(x\) 都有 \(x^{\top}Cx&gt;0\)，即这个二次型代表的能量恒为正）的预条件（先乘一个近似逆矩阵，让迭代更快收敛）由只用对角线换成每个接触区一块循环矩阵，正撞场景 140 步、85 次求解，总步数 25715 → 6566。</li>
 <li><strong>还在做：</strong> 标签端（全网格 IPC 求标准答案）的提速，包括高斯牛顿近似；GIPC、Stiff-GIPC 官方代码计时；骨架与全网格 IPC 的同卡计时。</li>
 </ul>
 <h3 id="w2-4">第四条：不带细长部分的形状是否准确率更高</h3>
@@ -729,7 +729,7 @@ html.annot-on #annot-capture { display: block; }
 <p>\[K_{ab}=\frac{I_{ab}}{\pi h^2}\sum_{\text{共享物体}}\frac{f_a f_b}{E^*},\qquad I_{ab}=\int_a\!\!\int_b\frac{\mathrm{d}y\,\mathrm{d}x}{\lvert x-y\rvert}\]</p>
 <p>符号：\(a\)、\(b\) 分别是两个区里的一个格；\(I_{ab}\) 是在这两个格（三维空间中的两个小方格，可以不共面、格距不同）上对 \(1/\lvert x-y\rvert\) 的二重积分；\(h\) 为参考格距；\(f_a\)、\(f_b\) 为格的面积换算因子；\(E^*=E/(1-\nu^2)\) 为物体的等效模量（刚体为无穷大，贡献为 0）。</p>
 <p>整式的意思：\(1/\lvert x-y\rvert\) 是半空间表面上一点受单位力时另一点的下沉（Boussinesq 解，差一个常数），对两个格各自平均就得到格对格的柔度。区内块和跨区块用同一个积分，两类块口径一致；这种格对格矩阵对称正定（Pechstein 2013，定理 3.40），QP 有唯一解。</p>
-<p><strong>优化与结果：</strong> 原来 CPU 与 GPU 各有一份实现，合成一份 GPU 实现。改前，兔正撞兔有接触的帧里这一块占每步耗时的 22%（595.7 ms/步）。最大块 4725×4724：单体 178.6 → 1.98 ms，两体 270.6 → 3.78 ms，与原 CPU 实现逐位相同；比原 GPU 实现慢 0.6 ms（1.36 → 1.98 ms），换来两份合一且与 CPU 逐位一致。</p>
+<p><strong>优化与结果：</strong> 原来 CPU 与 GPU 各有一份实现，合成一份 GPU 实现。改用精确二重积分后这一块的计算量变大：当前主代码上，兔正撞兔有跨区块的 26 步里每步中位 0.78 s，占全程平均每步耗时的 37%，是这个场景最大的一项（见「各阶段耗时与瓶颈」）。还在做：只取块的少量行列的低秩近似（ACA）代替整块计算，秩、显存和速度还在验证。</p>
 <figure style="margin:12px 0"><img src="assets/images/fig_cross_zone_block.png" width="1600" height="921" style="width:554px;max-width:100%;height:auto" alt="示意图：两个朝向、格距不同的接触区，格 \(a\) 与格 \(b\) 之间的耦合由 \(1/\lvert x-y\rvert\) 在两格上的积分给出，组成一个稠密块。" loading="lazy"><figcaption>示意图：两个朝向、格距不同的接触区，格 \(a\) 与格 \(b\) 之间的耦合由 \(1/\lvert x-y\rvert\) 在两格上的积分给出，组成一个稠密块。</figcaption></figure>
 <h3 id="w7-4">四、接触格跟着物体转</h3>
 
@@ -748,7 +748,59 @@ html.annot-on #annot-capture { display: block; }
 </ul>
 <h3 id="w7-6">各阶段耗时与瓶颈</h3>
 
-<p>还在做：在当前主代码上对鸭压兔、兔正撞兔、龙压兔三个场景逐阶段计时（接触区准备、柔度算子、QP、网络修正），同一块卡跑两次，两次相差不超过 10% 才采用；标签端（全网格 IPC）每个 Newton 步的分段计时；与对比方法、全网格 FEM-IPC 的同卡计时。</p>
+<p><strong>测法：</strong> 当前主代码，主方法（骨架加网络修正）。每个场景独占一块 GPU，同一场景新开进程跑两次（R1、R2），绑 8 个空闲 CPU 核，去掉前 5 步预热，取全程平均每步耗时；两次相差超过 10% 的项不采用。表中是 R1/R2 两个数（毫秒/步），括号内是两次平均占每步合计的比例。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>鸭压兔</th>
+<th>兔正撞兔</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每步合计</td>
+<td>164.1/161.5</td>
+<td>392.5/365.4</td>
+</tr>
+<tr>
+<td>接触区准备</td>
+<td>115.4/112.6（70%）</td>
+<td>148.0/151.8（40%）</td>
+</tr>
+<tr>
+<td>其中找接触种子</td>
+<td>85.7/83.6（52%）</td>
+<td>104.2/101.9（27%）</td>
+</tr>
+<tr>
+<td>其中量接触区间隙</td>
+<td>17.07/17.12（10.5%）</td>
+<td>两次相差 21%，不采用</td>
+</tr>
+<tr>
+<td>跨接触区耦合块</td>
+<td>没有出现</td>
+<td>139.8/138.3（37%）</td>
+</tr>
+<tr>
+<td>QP</td>
+<td>29.84/29.96（18%）</td>
+<td>61.0/59.9（16%）</td>
+</tr>
+<tr>
+<td>网络修正</td>
+<td>2.28/2.32（1.4%）</td>
+<td>1.97/1.94（0.5%）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>瓶颈：</strong></p>
+<ul>
+<li>鸭压兔：接触区准备占 70%，其中找接触种子（每个表面顶点到对方表面的距离和内外判断，在 CPU 上做）占 52%，是最大的一项。</li>
+<li>兔正撞兔：接触区准备（40%）和跨接触区耦合块（37%）两项最大；跨接触区耦合块只在 26 步出现，出现时每步中位 0.78 s。QP 占 16%，网络修正不到 1%。</li>
+</ul>
+<p>还在做：龙压兔；标签端（全网格 IPC）每个 Newton 步的分段计时；与对比方法、全网格 FEM-IPC 的同卡计时。</p>
 <p><strong>适用范围：</strong> 评测的对撞场景都是零重力，重力下的静置接触和三体以上堆叠不在范围内（三体静置作为只测不训的外推样本）。物体厚度与接触宽度之比约为 1 时粗模型的前提不成立，这类算例单独标注。</p></section>
 <section id="w8"><h2>下一步</h2>
 <ul>
