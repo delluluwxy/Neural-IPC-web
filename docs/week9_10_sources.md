@@ -98,8 +98,8 @@
 
 | 页面内容 | 出处 |
 |---|---|
-| 动态矩阵 16 格表（取数 22:47，新增 or029 刚体、or003 刚度 ×1000 两行）；前 3 格在主代码 612a243，其余 12 格在批次冻结副本 75273fd（计算代码同为 612a243）；网络权重为 12-02 的 week9_1201/final/rel_energy_median3_ckpt_1202/ckpt_mlp64.pt | outputs/week10_1208/web_tables_f3825ff5_1212/dynamic_matrix_3887_finished_cells_2247.tsv；队列 #3887 |
-| 刚体表（4 格，旋转误差）：主代码 612a243，网络权重为 lopo_feature_ab_3852_1210/variant_c_r2/ckpt_mlp64.pt；刚度 ×100 骨架 + 网络旋转误差 8.93（矩阵）对 8.10（刚体表）；越界 57/57、×10 为 18/61；旧代码 cdd818b / 130b781 对照相差不超过 0.03% | outputs/week10_1208/rigid_baseline_3852_612a243_1212 四个 out/summary.json（network_range_guard 状态 failed）；参考解判停口径 #3890；压深指标 #3974 |
+| 动态矩阵 17 格表（取数 22:58，新增 or029 刚体、or003 刚度 ×1000、or029 质量 ×10 三行）；前 3 格在待合入分支提交 612a243（不在 main），其余 14 格在批次冻结副本 75273fd（计算代码同为 612a243）；网络权重为 12-02 的 week9_1201/final/rel_energy_median3_ckpt_1202/ckpt_mlp64.pt | outputs/week10_1208/web_tables_f3825ff5_1212/dynamic_matrix_3887_finished_cells_2258.tsv；队列 #3887 |
+| 刚体表（4 格，旋转误差）：待合入分支提交 612a243，网络权重为 lopo_feature_ab_3852_1210/variant_c_r2/ckpt_mlp64.pt；刚度 ×100 骨架 + 网络旋转误差 8.93（矩阵）对 8.10（刚体表）；越界 57/57、×10 为 18/61；旧代码 cdd818b / 130b781 对照相差不超过 0.03% | outputs/week10_1208/rigid_baseline_3852_612a243_1212 四个 out/summary.json（network_range_guard 状态 failed）；参考解判停口径 #3890；压深指标 #3974 |
 | 矩阵 6 格区域检测失败：已核到 or029_long_horizon 第 623 步（#3955）、or029_speed5 第 242 步（replay_zone_prep_or029_speed5_step242_75273fd）、or003_baseline 第 81 步（replay_zone_prep_or003_baseline_step81_75273fd）；其余 3 格格名在待办队列与 12-12 交换记录里没查到 | 待办队列 #3955 / #3887 条；outputs/week10_1208/dynamic_stress_matrix_1210 |
 | GN 续跑与 psd 终点（|Pg| 为容限 1227–5066 倍；0.0897 / 3.17 倍；ΔΠ 46.09；6.39e-4）；步数、墙钟合计 62.4% / 50.5%、逐对 55.9–67.9% / 43.1–56.8% 为本页复算 | outputs/tasks/tmp_plan_3972_psd_from_gn_endpoint_1212.md（723462d）；gn_wallclock_ab_strict_bebebec_1211 |
 | 提速 ABBA：骨架 + 网络 新/旧 0.356，221.8 / 238.2 对 82.0 / 81.6 ms；入口 2f9fd91 | outputs/week10_1208/idle_core_abba_3924_24d0af1_vs_1584c46_1212/r2b/verdict.txt；对照主代码 24d0af1 |
