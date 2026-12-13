@@ -22,9 +22,9 @@ def week_summaries(demos, tests, gsweeps):
         "week9_10": ("统一压深等定义和标签求解的停机规则后，骨架误差按几何类型的分布与网络修正的效果；"
                      "训练集的构成（文献数据量与配比消融）；动态下局部形变和局部转动两处误差的来源；动态测试的设计。"),
         # 首页卡片摘要：与 week7.md、week5 (1).md 当前稿一致（主会话 11-22：只写有什么，不点名导师）
-        "week7_8": ("12 维 affine 锁下的大压深与软硬对调：骨架浅压时与标准答案差 −13% 到 +46%，深压出现偏小（材料非线性）和偏大（两片夹挤）两类失效；"
+        "week7_8": ("12 维 affine 锁下的大压深与软硬对调：骨架浅压时与标准答案差 −13% 到 +46%，深压误差较大（原因在 Week 9–10 中分离，局部转动为主）；"
                     "骨架乘一个只在深压打开的小网络修正，9 对复杂网格 220 个场景训练；接进两个 12 维 affine 物体的动力学，"
-                    "鸭撞兔、龙撞兔的峰值压缩误差 1.7%、1.6%，hydroelastic 4.2%、30.3%；薄鳍折弯超出 12 维 affine 的表达范围。"),
+                    "对鸭撞兔、龙撞兔两例做了动态对比；薄鳍折弯超出 12 维 affine 的表达范围。"),
         "week5": ("骨架两项（第一项把接触处当成半空间，第二项是每个物体预先算好的 80 个 mode）与标准答案的计算流程及推导；"
                   "浅压 edge case（12 维 affine 锁）：接触区够大的 18 个两物体互压算例里骨架 12 个基本对、5 个跨线、1 个整段偏离，"
                   "hydroelastic 18 个全部整段偏离；去掉第二项后直接比值升到 0.93–4.46；压平块 12 类里 6 类基本对、5 类跨线、棱整段偏离；"
@@ -59,7 +59,8 @@ def build_pages(demos, tests, hydro, hydro_more, gsweeps, hy):
     cards = "".join(f'<a class="weekcard" href="{wid}.html"><b>{esc(title)}</b>'
                     f'<span>{esc(" · ".join(n for _, n in toc[wid]))}</span><p>{esc(summary[wid])}</p></a>'
                     for wid, title, _ in WEEKS)
-    pages = {WEB / "index.html": page(f'<header class="top"><h1>{esc(PAGE_TITLE)}</h1></header>\n'
+    pages = {WEB / "index.html": page(f'<header class="top"><h1>{esc(PAGE_TITLE)}</h1>'
+                                      f'<p class="summary">各周页记录当周的代码与结论；方法与数字以最新一周为准。</p></header>\n'
                                       f'<nav class="weeks">{cards}</nav>', PAGE_TITLE, "index.html")}
     for wid, title, _ in WEEKS:   # 章节目录和各周链接由 html_parts.page 放在左栏和顶栏
         if wid in DRAFT_HEADED:   # 页首 = 讲稿导语第一行的加粗标题 + 导语其余部分（不另放摘要）
