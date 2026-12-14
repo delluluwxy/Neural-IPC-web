@@ -244,7 +244,7 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "19e540db655b";</script>
+<script>window.NIPC_PAGE = "ebef27320b37";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
@@ -884,7 +884,7 @@ html.annot-on #annot-capture { display: block; }
 </table></div>
 <ul>
 <li>占比是两次占每步合计比例的平均。<span style="color:#c0392b"><strong>鸭压兔每步最大的一项是接触区准备（约 70%），其中找接触种子约 52%；兔正撞兔最大的两项是跨接触区耦合块（约 37%）与接触区准备（约 40%），QP 约 16%，网络修正不到 1%。</strong></span></li>
-<li>还在做：骨架对 Hydro、Winkler、Hertz、Romero（相同设置下重测）、RigidFormer 与全网格 IPC 的同一张对比表（含动态的转动与仿射误差、压入峰值、全表面局部形变）；与各对比方法、全网格 FEM-IPC（libuipc）以及 GIPC、Stiff-GIPC 官方代码的同卡计时；龙压兔的分阶段耗时。</li>
+<li>还在做：骨架对 Hydro、Winkler、Hertz、Romero（相同设置下重测）、RigidFormer 与全网格 IPC 的同一张对比表（含动态的转动与仿射误差、压入峰值、全表面局部形变）；与各对比方法、全网格 FEM-IPC（libuipc）以及 GIPC、Stiff-GIPC 官方代码的同卡计时；龙压兔的分阶段耗时；标签端求解（全网格 IPC）每个 Newton 步内重复计算的去除，合入主代码后写同卡计时结果。</li>
 </ul></section>
 <section id="w9"><h2>问题与归因</h2>
 <ul>
