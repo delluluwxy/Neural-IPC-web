@@ -244,111 +244,301 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "426f2d51ee38";</script>
+<script>window.NIPC_PAGE = "ba00fca61410";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">N</span> Neural-IPC <span class="brand-separator">/</span> <span class="brand-note">研究记录</span></a><nav aria-label="各周页面"><a href="index.html">所有周</a><a href="week9_10.html" aria-current="page">Week 9–10</a><a href="week7_8.html">Week 7–8</a><a href="week5.html">Week 5–6</a><a href="week3_4.html">Week 3–4</a><a href="week2.html">Week 2</a><a href="week1.html">Week 1</a></nav></header>
 <div class="layout"><aside><details id="contents" open><summary>本页目录</summary><nav aria-label="章节目录"><a class="toc-level-2" href="#w1">1. 结论</a>
-<a class="toc-level-2" href="#w2">2. 上次 TODO 逐条进度</a>
-<a class="toc-level-3" href="#w2-1">2.1 第一条：局部旋转场（优先级低）</a>
-<a class="toc-level-3" href="#w2-2">2.2 第二条：刚体、Romero 对比、速度与正确率</a>
-<a class="toc-level-3" href="#w2-3">2.3 第三条：方法整体提速，求解 IPC（高斯牛顿）</a>
-<a class="toc-level-3" href="#w2-4">2.4 第四条：不带细长部分的形状是否准确率更高</a>
-<a class="toc-level-3" href="#w2-5">2.5 第五条：材料非线性（优先级低）</a>
-<a class="toc-level-3" href="#w2-6">2.6 第六条：分析数据集各轴需要多少数据</a>
-<a class="toc-level-2" href="#w3">3. 误差分布与网络修正</a>
-<a class="toc-level-3" href="#w3-1">3.1 统一的定义</a>
-<a class="toc-level-3" href="#w3-2">3.2 误差集中在哪里</a>
+<a class="toc-level-2" href="#w2">2. 问题定义</a>
+<a class="toc-level-2" href="#w3">3. Pipeline</a>
+<a class="toc-level-3" href="#w3-1">3.1 标准答案</a>
+<a class="toc-level-3" href="#w3-2">3.2 骨架与本期的四项优化</a>
 <a class="toc-level-3" href="#w3-3">3.3 网络修正</a>
-<a class="toc-level-2" href="#w4">4. 训练集的构成</a>
-<a class="toc-level-2" href="#w5">5. 局部大转动与共旋能量</a>
-<a class="toc-level-2" href="#w6">6. 动态测试</a>
-<a class="toc-level-3" href="#w6-1">6.1 动态测试的设计</a>
-<a class="toc-level-2" href="#w7">7. 每步计算：标准流程与我们加的方法</a>
-<a class="toc-level-3" href="#w7-1">7.1 一、接触格距随接触尺度自适应</a>
-<a class="toc-level-3" href="#w7-2">7.2 二、QP 内层的块循环预条件</a>
-<a class="toc-level-3" href="#w7-3">7.3 三、跨接触区耦合块：与区内共用同一个积分，整块在 GPU 上算</a>
-<a class="toc-level-3" href="#w7-4">7.4 四、接触格跟着物体转</a>
-<a class="toc-level-3" href="#w7-5">7.5 还在实验中、没有进主代码的</a>
-<a class="toc-level-3" href="#w7-6">7.6 各阶段耗时与瓶颈</a>
-<a class="toc-level-2" href="#w8">8. 下一步</a></nav></details></aside><main id="content"><div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div><article>
-<header class="top"><h1>Week 9–10：骨架误差的分布、网络修正、训练集与局部形变</h1></header>
-<div class="lead"><p>骨架是我们提出的粗模型：用 12 维仿射量（整体平移加一个线性变换）描述物体整体的运动，接触能量由半空间解（把物体当作无限大弹性半空间时的解析接触解）加 80 个表面模态（物体表面上描述局部凹陷的基函数）估计。标准答案指全网格 FEM（有限元）加 IPC（增量势能接触，用对数势垒保证不穿透的接触求解方法）求出的平衡解。</p>
-<p>样本分两类。参数化形状对由几何参数生成的规则形状组成；真实网格对由兔、鸭、龙等真实网格组成。</p>
-<p>对比方法有五个。Hydro 是 hydroelastic 接触模型，按穿透深度在接触面上分布压力。Winkler 是弹性地基模型，把物体表面当作一排互不相连的弹簧。Hertz 是两个光滑弹性球接触的经典解析解，要求接触半径远小于曲率半径。Romero 指 Romero 等 2023 年（SIGGRAPH Asia）的神经接触形变模型。RigidFormer 是从点云学习刚体运动的神经网络方法，我们用它的官方预训练模型。</p>
-<p>这两周做了四件事：在统一定义的代码上测骨架与网络修正的误差分布；按文献和消融确定训练集的构成；分析局部转动对能量的影响；设计动态测试；在每步计算里加入四项新方法（接触格距随接触尺度自适应、QP 内层的块循环预条件、跨接触区耦合块与区内共用积分并整块上 GPU、接触格跟着物体转）。本页的数都能在当前主代码（12 月 13 日版本）上复现。没做完的写作「还在做」。</p></div>
+<a class="toc-level-3" href="#w3-4">3.4 训练集</a>
+<a class="toc-level-3" href="#w3-5">3.5 接入动力学与动态测试设计</a>
+<a class="toc-level-2" href="#w4">4. 骨架误差的分布</a>
+<a class="toc-level-3" href="#w4-1">4.1 分情况看成因</a>
+<a class="toc-level-2" href="#w5">5. 网络修正与常数倍率的对比</a>
+<a class="toc-level-2" href="#w6">6. 训练集需要多少数据</a>
+<a class="toc-level-2" href="#w7">7. 局部大转动与共旋能量</a>
+<a class="toc-level-2" href="#w8">8. 与 baseline 对比</a>
+<a class="toc-level-2" href="#w9">9. 问题与归因</a>
+<a class="toc-level-2" href="#w10">10. 下一步</a></nav></details></aside><main id="content"><div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div><article>
+<header class="top"><h1>Week 9–10：骨架误差的分布、网络修正、训练集与骨架的四项优化</h1></header>
+<div class="lead"><p>本阶段做了四件事：测骨架在各类几何上的误差分布；用小网络修正骨架误差，并与乘一个常数对比；按同类工作的数据量和我们的消融确定训练集的规模与配比；给骨架每步的计算加了四项优化。</p></div>
 <section id="w1"><h2>结论</h2>
-<p>要验证的是三件事，下面按这三件事写到目前的状态。</p>
-<p><strong>一、精度：能量、静态、动态、12 维状态、局部形变各项都用领域通用的指标，目标是优于所有对比方法、与全网格 IPC 接近。</strong></p>
 <ul>
-<li><strong>网络修正有效：</strong> 网络修正是一个小神经网络，输出一个倍率乘到骨架能量上（见「网络修正」）。参数化形状对中位误差 46.0% 降到 16.5%，164 个样本中 141 个比只用骨架准；真实网格对中位 32.2% 降到 29.5%，收益主要在尾部（第 90 百分位 296.9% 降到 100.3%）。第 90 百分位指把误差从小到大排，90% 的样本不超过的那个值。</li>
-<li><strong>骨架误差集中在薄板弯曲和多接触片几何上：</strong> 这两类为 107.7%–650.1%，其余几何为 8.6%–59.0%。</li>
-<li><strong>局部转动会让线弹性能量虚高：</strong> 线弹性把局部转动算成应变能，虚高随转角的四次方增长（推导见「局部大转动与共旋能量」）。还在做：在 12 个真实网格物体上测实际比值；把共旋能量（先扣除每个四面体的局部转动，再用线弹性算拉伸部分的能量）接入骨架。</li>
-<li><strong>Hertz 的适用范围：</strong> 接触半径超过曲率半径的鸭压兔上误差 378.9%，前提成立的三个正撞场景为 18.5%–18.6%。</li>
-<li><strong>切向位移、共旋能量还在实验分支上，没有进主代码</strong>（见「还在实验中、没有进主代码的」）。</li>
-<li>还在做：各项指标对 Hydro、Winkler、Hertz、Romero、RigidFormer 与全网格 IPC 的同一张对比表（含动态的转动与仿射误差、压入峰值、全表面局部形变），以及 37 个动态测试算例的结果。</li>
+<li><span style="color:#c0392b"><strong>骨架误差集中在薄板弯曲和多接触片两类几何上</strong></span>：这两类为 107.7%–650.1%，其余几何为 8.6%–59.0%。薄片折弯既不在 12 维仿射里，也不在表面模态里，是当前方法的边界。</li>
+<li><span style="color:#c0392b"><strong>网络修正明显好于乘常数</strong></span>：留一形状对测试，参数化形状对的中位误差由 46.0% 降到 16.5%，事后选出的最优常数只到 24.6%；</li>
+<li><strong>真实网格对上，网络主要压低尾部</strong>：中位误差 32.2% → 29.5%，第 90 百分位 296.9% → 100.3%。</li>
+<li><strong>训练集规模在同类工作的范围内</strong>：静态标签上限 510 条，同类用高代价 3D 求解器做标签的工作为 25–1000 条。消融显示参数化形状对已到平台、真实网格对还没到，所以真实网格对由 11 对扩到 22 对。</li>
+<li><span style="color:#c0392b"><strong>QP 内层的块循环预条件把共轭梯度总步数从 25715 降到 6566</strong></span>，QP 段墙钟 21.9/22.2 s → 8.2/12.6 s（兔正撞兔，同卡交替两轮）。</li>
 </ul>
-<p><strong>二、速度对对比方法：骨架每步在线耗时快过所有对比方法，预计算与同类方法同量级。</strong></p>
+<p>该结果有三点保留。第一，<strong>真实网格对上网络对中位误差只改善 2.7 个百分点</strong>，有网络读数的 13 个端到端算例里有 4 个网络比骨架差 5.4–27.7 个百分点。第二，<strong>局部大转动让线弹性能量虚高</strong>：12 个真实网格物体里 5 个虚高 2.6–29.7 倍，共旋能量都在 3.3% 以内；共旋能量接入骨架还在做。第三，<strong>动态 37 个算例和与各对比方法、全网格 IPC 的同卡速度还在做</strong>。</p></section>
+<section id="w2"><h2>问题定义</h2>
 <ul>
-<li>已完成的提速（见「每步计算：标准流程与我们加的方法」）：QP 内层共轭梯度总步数 25715 → 6566，QP 段墙钟 21.9/22.2 s → 8.2/12.6 s。各阶段耗时见「各阶段耗时与瓶颈」（龙压兔还在测）。还在做：与各对比方法的同卡计时。</li>
+<li>要算的量不变：两个粗物体的接触能量 \(U=E_{\text{fine}}-E_{\text{coarse}}\)，即细网格在 12 维状态锁定、其余自由度放松、IPC 保证不穿透时的平衡弹性能，减去粗模型自身的弹性能。定义与推导见 <a href="week7_8.html">Week 7–8「问题定义」</a>。</li>
+<li><strong>本期把每个量统一成一种定义，训练端与部署端用同一份代码</strong>：<ul>
+<li>压深是两物体相互压入的深度，训练和部署调用同一个函数；</li>
+<li>标签求解用 IPC 官方的停机规则：Newton 方向（牛顿法每步的更新量）的无穷范数小于阈值才算收敛；</li>
+<li>同一对物体、同一材料只用一套表面模态。</li>
 </ul>
-<p><strong>三、速度对全网格 IPC 及其加速版：远快于它们。</strong></p>
-<ul>
-<li>还在做：与全网格 FEM-IPC（libuipc，IPC 的开源 GPU 实现）的同卡计时；GIPC、Stiff-GIPC 两个 IPC 加速实现用官方代码计时。</li>
+</li>
+<li><strong>样本分两类</strong>：参数化形状对由几何参数生成的规则形状组成（12 对）；真实网格对由兔、鸭、龙等真实网格组成（11 对）。</li>
+<li><strong>对比方法</strong>：<ul>
+<li>Hydro：hydroelastic 接触，按穿透深度在接触面上分布压力；</li>
+<li>Winkler：弹性地基，把表面当作一排互不相连的弹簧；</li>
+<li>Hertz：两个光滑弹性球接触的解析解，要求接触半径远小于曲率半径；</li>
+<li>Romero：Romero 等（SIGGRAPH Asia 2023）的神经接触形变模型；</li>
+<li>RigidFormer：从点云学习刚体运动的神经网络，用官方预训练模型。</li>
 </ul>
-<p><strong>训练集：</strong> 按文献量级和消融结果来造：参数化形状对已到平台（再增加数据误差不再下降），保持 12 对；真实网格对未到平台，由 11 对扩到 22 对。</p></section>
-<section id="w2"><h2>上次 TODO 逐条进度</h2>
-<p>导师上次提了六条。每条写：结果（做完的）和还在做的。结果里的数在后文各节有出处。</p>
-<h3 id="w2-1">第一条：局部旋转场（优先级低）</h3>
-
-<ul>
-<li><strong>做法：</strong> 取标准答案的平衡形变梯度，用三种本构（应力与形变的关系）分别积分弹性能，比较线弹性、共旋线弹性与标准答案所用材料的能量比。</li>
-<li><strong>结果：</strong> 推导得出，一个四面体只有纯局部转动时，线弹性能量密度约为 \(\tfrac12(\mu+\lambda)\theta^4\)，共旋为零。</li>
-<li><strong>还在做：</strong> 在 6 对真实网格的 12 个物体上逐四面体算这组比值；骨架接入共旋能量后给出能量比。</li>
-</ul>
-<h3 id="w2-2">第二条：刚体、Romero 对比、速度与正确率</h3>
-
-<ul>
-<li><strong>结果：</strong> Hertz 在鸭压兔上误差 378.9%，三个前提成立的正撞场景为 18.5%–18.6%。设计了 37 个动态算例，刚度比一轴含刚体档。</li>
-<li><strong>还在做：</strong> 骨架对 Hydro、Winkler、Hertz、Romero、RigidFormer 与全网格 IPC 的同一张对比表（Romero 在相同设置下重测，RigidFormer 出结果）；37 个动态算例（含刚体与高刚度碰撞）；同卡速度。</li>
-</ul>
-<h3 id="w2-3">第三条：方法整体提速，求解 IPC（高斯牛顿）</h3>
-
-<ul>
-<li><strong>结果：</strong> 在线端提速：QP 内层共轭梯度（求解对称正定线性方程组的迭代法；对称正定指矩阵对称，且对任意非零向量 \(x\) 都有 \(x^{\top}Cx&gt;0\)，即这个二次型代表的能量恒为正）的预条件（先乘一个近似逆矩阵，让迭代更快收敛）由只用对角线换成每个接触区一块循环矩阵，正撞场景 140 步、85 次求解，总步数 25715 → 6566。</li>
-<li><strong>还在做：</strong> 标签端（全网格 IPC 求标准答案）的提速，包括高斯牛顿近似；GIPC、Stiff-GIPC 官方代码计时；骨架与全网格 IPC 的同卡计时。</li>
-</ul>
-<h3 id="w2-4">第四条：不带细长部分的形状是否准确率更高</h3>
-
-<ul>
-<li><strong>结果：</strong> 14 个只用骨架的端到端算例按几何类别分层（见「误差集中在哪里」）：薄板弯曲、多接触片误差最大，为 107.7%–650.1%，其余几何为 8.6%–59.0%。薄片折弯不在粗模型的自由度里，是当前方法的边界。</li>
-<li><strong>还在做：</strong> 同一物体去掉细长部分后重测的直接对照；多接触片误差的原因。</li>
-</ul>
-<h3 id="w2-5">第五条：材料非线性（优先级低）</h3>
-
-<ul>
-<li><strong>结果：</strong> 配额里加了材料与本构一轴：泊松比 0.45、0.49 与 Gent 超弹性模型，4 个对，压深三档，共 36 条；动态测试里泊松比取 0.3、0.45、0.49 三档。</li>
-<li><strong>还在做：</strong> 生产这 36 条标签，单独测材料非线性对骨架误差的贡献。</li>
-</ul>
-<h3 id="w2-6">第六条：分析数据集各轴需要多少数据</h3>
-
-<ul>
-<li><strong>结果：</strong> 逐篇核对 12 篇论文，同类高代价工作的标签数为 25–1000 条。消融里参数化形状对增加到全部后不再改善，但不能替代真实网格对；真实网格对从一半加到全部时误差仍在下降。所以参数化形状对保持 12 对，真实网格对由 11 对扩到 22 对，静态标签总计不超过 510 条，按轴分配（压深、刚度比、材料与本构、新增几何对、外推）。</li>
-<li><strong>还在做：</strong> 用统一后的压深定义重跑消融；压深、刚度比、材料各轴各需要多少数据，随标签生产再测。</li>
+</li>
+<li><strong>适用范围</strong>：评测的对撞场景都是零重力；重力下的静置接触和三体以上堆叠不在范围内（三体静置只作外推测试）。物体厚度与接触宽度之比约为 1 时粗模型的前提不成立，这类算例单独标注。</li>
 </ul></section>
-<section id="w3"><h2>误差分布与网络修正</h2>
-<h3 id="w3-1">统一的定义</h3>
+<section id="w3"><h2>Pipeline</h2>
+<h3 id="w3-1">标准答案</h3>
 
 <ul>
-<li><strong>同一个量只有一种定义，训练端与部署端共用：</strong> 压深是两物体相互压入的深度，训练端与部署端调用同一个函数。</li>
-<li><strong>标签求解用 IPC 官方的停机规则：</strong> Newton 方向（牛顿法每步的更新量）的无穷范数（各分量绝对值的最大值）小于阈值才算收敛。</li>
-<li><strong>同一对物体、同一材料只用一套表面模态。</strong></li>
+<li>与 <a href="week7_8.html">Week 7–8</a> 相同：两物体细网格就位、锁定各自的 12 维状态，沿压入方向分步推近到目标压深，每步让其余顶点在 IPC 不穿透约束下放松到能量极小；终态弹性能减去 \(E_{\text{coarse}}\) 即为 \(U\)。</li>
+<li>停机规则改用 IPC 官方的判据（见「问题定义」）。</li>
 </ul>
-<h3 id="w3-2">误差集中在哪里</h3>
+<h3 id="w3-2">骨架与本期的四项优化</h3>
 
-<p><strong>想验证的是：骨架误差是否随几何系统地变化。</strong> 现有样本分真实网格对（11 对）和参数化形状对（12 对）。真实网格对以浅压为主，骨架略高估；参数化形状对以深压为主，骨架低估。非默认材料的真实网格样本很少。</p>
-<p><strong>只用骨架的端到端读数</strong>（14 个算例，从输入形状一步算到能量；能量相对误差取绝对值）按几何类别分层：</p>
+<ul>
+<li>骨架是线弹性无摩擦接触能量：在重叠区铺 \(h\times h\) 的接触格，以各格压强为未知量解二次规划，柔度矩阵 \(C=C_{\text{Love}}+C_{\text{mode}}\)。公式与推导见 <a href="week7_8.html">Week 7–8「骨架」</a>。</li>
+<li>每个时间步做四块计算：</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>块</th>
+<th>在算什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接触区准备</td>
+<td>找出两物体表面的重叠区，在接触面上铺接触格，逐格沿法向求两表面的间距</td>
+</tr>
+<tr>
+<td>柔度算子</td>
+<td>接触压力到表面下沉量的关系：同一接触区内用规则格上的 FFT 卷积；不同接触区之间是稠密耦合块；表面模态部分在格中心插值</td>
+</tr>
+<tr>
+<td>QP 求解</td>
+<td>压力非负、不穿透的约束下求接触压力：外层活动集法，内层共轭梯度</td>
+</tr>
+<tr>
+<td>网络修正</td>
+<td>网络给出接触能量的倍率，以及倍率对 12 维状态的导数</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>下面四项是本期加进正式求解路径的优化，每项写标准做法、我们的改法和实测效果。</li>
+</ul>
+<h4>一、接触格距随接触尺度自适应</h4>
+<ul>
+<li><strong>标准做法</strong>：整个场景用一个固定格距。接触区大小相差很大时（极浅压的接触半径只有物体尺寸的几十分之一，深压接近物体尺寸），小接触区里格太少、压力分布分辨不出来，大接触区里格太多、QP 变慢。</li>
+<li>
+<p><strong>我们的改法</strong>：每个接触区单独定格距。用当前格距解一次 QP，由有压力的格数得到接触半径，再取下一个格距，迭代到不再变化：</p>
+<p>\[a_{\text{act}}=h\sqrt{\frac{n_{\text{act}}}{\pi}},\qquad h_{\text{next}}=\min\Big(\frac{a_{\text{act}}}{N_a},\;c_e\,e_{\min}\Big)\]</p>
+</li>
+<li>
+<p>符号：\(h\) 为格距；\(n_{\text{act}}\) 为有压力的格数（对所用的每个表面模态数各解一次，取最小的接触半径）；\(a_{\text{act}}\) 为等面积接触半径；\(N_a=28\) 为接触半径上要有的格数；\(e_{\min}\) 为两物体在接触处的平均表面边长中较小的一个；\(c_e=0.5\)。</p>
+</li>
+<li>整式的意思：格距跟着接触半径走，接触半径上始终约有 \(N_a\) 个格；格距不超过网格边长的一半，保证最窄的三角形重叠带里至少有两个格点。</li>
+<li><span class="note-cond">成立条件：所有长度都随场景尺度缩放，\(N_a\)、\(c_e\)、\(p\) 都是无量纲比值，同一条规则适用于不同尺寸的物体。还在做：\(N_a\) 与 \(p\) 的标定（现为暂定值）。</span></li>
+</ul>
+<details><summary><b>推导与停止条件</b></summary><ul>
+<li>\(n_{\text{act}}\) 个边长 \(h\) 的方格面积为 \(n_{\text{act}}h^2\)，令它等于半径 \(a\) 的圆面积 \(\pi a^2\)，得 \(a_{\text{act}}=h\sqrt{n_{\text{act}}/\pi}\)。</li>
+<li>要求半径上有 \(N_a\) 个格，即 \(a_{\text{act}}/h=N_a\)，所以 \(h=a_{\text{act}}/N_a\)。</li>
+<li>表面网格边长为 \(e_{\min}\) 时，最窄的三角形重叠带里至少要有两个格点，所以上限取 \(c_e e_{\min}\)。</li>
+<li>接触半径不足 2 个格（\(a_{\text{act}}/h&lt;2\)）时，读出的半径本身误差太大（1.5–2 个格时约 ±3.3%），先把 \(h\) 减半重读。</li>
+<li>停止：接触能量的离散误差按 \(h^p\) 下降（\(p=1.4\)），\(h\) 每变化 \(0.1/p\)，误差变化约为误差预算的 10%；所以 \(\lvert h_{\text{next}}/h-1\rvert\le 0.1/p\) 时停止，最多迭代 10 次。</li>
+</ul></details>
+<figure style="margin:12px 0"><img src="assets/images/fig_lattice_spacing.png" width="1568" height="875" style="width:562px;max-width:100%;height:auto" alt="接触小时格距自动变细，接触半径上约有 \(N_a\) 个格；接触大时格距相应变粗。" loading="lazy"><figcaption>接触小时格距自动变细，接触半径上约有 \(N_a\) 个格；接触大时格距相应变粗。</figcaption></figure>
+<h4>二、QP 内层的块循环预条件</h4>
+<ul>
+<li><strong>标准做法</strong>：共轭梯度的预条件只用柔度矩阵 \(C\) 的对角线，丢掉了格与格之间的全部耦合。\(C\) 是稠密矩阵，格数越多条件数越大，共轭梯度步数越多。</li>
+<li>
+<p><strong>我们的改法</strong>：同一接触区内的格是规则方格，柔度只取决于两格的相对位置，所以区内块是 Toeplitz 矩阵（每条对角线上的值相同）。取 T. Chan（1988）的最优循环近似（所有循环矩阵中与原矩阵逐元素之差平方和最小的那个），每个接触区一块，再加对角缩放：</p>
+<p>\[M=S\,T\,S,\qquad c_k=\frac{(n-k)\,t_k+k\,t_{k-n}}{n},\qquad M^{-1}r=S^{-1}\,\mathrm{IFFT}\!\Big(\frac{\mathrm{FFT}(S^{-1}r)}{\mathrm{FFT}(c)}\Big)\]</p>
+</li>
+<li>
+<p>符号：\(T\) 为块对角矩阵，每个接触区一块 Chan 循环矩阵；\(t_k\) 为区内 Toeplitz 块第 \(k\) 条对角线上的值；\(c_k\) 为循环矩阵第一列；\(S\) 为对角矩阵，\(S_z=\sqrt{\operatorname{diag}(C)_z/t_0}\)，使 \(M\) 的对角线与 \(C\) 相同。公式按一维写，二维方格用同一公式的二维形式。跨区耦合块和模态之间的耦合不进 \(M\)。</p>
+</li>
+<li>整式的意思：循环矩阵保留了区内格与格之间的全部长程耦合，只在区的边界处与原矩阵有差别；它的特征值就是第一列的 FFT，求逆只要两次 FFT，代价 \(O(n\log n)\)。</li>
+<li><span class="note-cond">成立条件：区内格为规则方格（保证 Toeplitz 结构）；\(C\) 对称正定时，Chan 循环矩阵的特征值为正，\(M\) 可逆（Chan 1988）。</span></li>
+<li><span style="color:#c0392b"><strong>实测</strong></span>：兔正撞兔 140 步、85 次求解，共轭梯度总步数 25715 → 6566，每次求解 302.5 → 77.2 步。每次迭代多两次 FFT，单次迭代 0.85 → 1.24/1.92 ms，所以墙钟提速小于步数：QP 段 21.9/22.2 s → 8.2/12.6 s，整次运行 119.1/102.2 s → 89.7/91.6 s（同一块卡新旧交替两轮，斜线前后为两轮，两边求解次数和平均格数相同）。</li>
+</ul>
+<details><summary><b>推导：Chan 最优循环近似</b></summary><ul>
+<li>循环矩阵由第一列 \(c\) 决定。它的第 \(k\) 条循环对角线由原矩阵的两段组成：长 \(n-k\) 的第 \(k\) 条对角线（值 \(t_k\)）和长 \(k\) 的第 \(k-n\) 条对角线（值 \(t_{k-n}\)）。</li>
+<li>所以 \(\lVert C-T\rVert_F^2=\sum_k\big[(n-k)(t_k-c_k)^2+k\,(t_{k-n}-c_k)^2\big]\)。</li>
+<li>对 \(c_k\) 求导并令其为 0：\((n-k)(c_k-t_k)+k\,(c_k-t_{k-n})=0\)，解出 \(c_k=\big[(n-k)t_k+k\,t_{k-n}\big]/n\)，即两段按长度加权平均。</li>
+<li>循环矩阵可被 DFT 对角化，特征值为 \(\mathrm{FFT}(c)\)，所以 \(T^{-1}r=\mathrm{IFFT}\big(\mathrm{FFT}(r)/\mathrm{FFT}(c)\big)\)。</li>
+<li>直观：柔度核 \(1/r\) 是长程的，对角预条件只看每个格自己；循环近似把长程耦合也算进来，预条件后的矩阵特征值聚到 1 附近，共轭梯度步数随之下降。</li>
+<li>ref：T. F. Chan, An optimal circulant preconditioner for Toeplitz systems, <em>SIAM J. Sci. Stat. Comput.</em> 9:766, 1988。</li>
+</ul></details>
+<figure style="margin:12px 0"><img src="assets/images/fig_block_circulant_preconditioner.png" width="1440" height="1090" style="width:555px;max-width:100%;height:auto" alt="柔度矩阵 \(C\)（区内块加跨区耦合块）、原来的对角预条件、现在每个接触区一块循环矩阵的预条件。" loading="lazy"><figcaption>柔度矩阵 \(C\)（区内块加跨区耦合块）、原来的对角预条件、现在每个接触区一块循环矩阵的预条件。</figcaption></figure>
+<h4>三、跨接触区耦合块：与区内共用同一个积分，整块在 GPU 上算</h4>
+<ul>
+<li><strong>标准做法</strong>：两个接触区在同一个物体上时，一个区的压力也会让另一个区的表面下沉，用一个稠密耦合块表示；之前跨区块和区内块各用一套近似。</li>
+<li>
+<p><strong>我们的改法</strong>：跨区块与区内块用同一个积分核，CPU 与 GPU 两份实现合成一份 GPU 实现：</p>
+<p>\[K_{ab}=\frac{I_{ab}}{\pi h^2}\sum_{\text{共享物体}}\frac{f_a f_b}{E^*},\qquad I_{ab}=\int_a\!\!\int_b\frac{\mathrm{d}y\,\mathrm{d}x}{\lvert x-y\rvert}\]</p>
+</li>
+<li>
+<p>符号：\(a\)、\(b\) 分别是两个区里的一个格；\(I_{ab}\) 是在这两个格（三维空间中的两个小方格，可以不共面、格距不同）上对 \(1/\lvert x-y\rvert\) 的二重积分；\(h\) 为参考格距；\(f_a\)、\(f_b\) 为格的面积换算因子；\(E^*=E/(1-\nu^2)\) 为物体的等效模量（刚体为无穷大，贡献为 0）。</p>
+</li>
+<li>整式的意思：\(1/\lvert x-y\rvert\) 是半空间表面上一点受单位力时另一点的下沉（Boussinesq 解，差一个常数），对两个格各自平均就是格对格的柔度。两类块口径一致；这种格对格矩阵对称正定（Pechstein 2013，定理 3.40），QP 有唯一解。</li>
+<li><strong>实测</strong>：改用精确二重积分后这一块计算量变大。兔正撞兔（主代码 d5e0186，同场景两次独立运行相差 7.4%）每步平均 693 ms，其中柔度算子（含跨区块）293 ms、占 42%，是每步最大的一项；接触区准备 269 ms（39%），QP 114 ms（16%），网络修正不到 1%。还在做：只取块的少量行列的低秩近似（ACA）代替整块计算。</li>
+</ul>
+<figure style="margin:12px 0"><img src="assets/images/fig_cross_zone_block.png" width="1600" height="921" style="width:554px;max-width:100%;height:auto" alt="两个朝向、格距不同的接触区，格 \(a\) 与格 \(b\) 之间的耦合由 \(1/\lvert x-y\rvert\) 在两格上的积分给出，组成一个稠密块。" loading="lazy"><figcaption>两个朝向、格距不同的接触区，格 \(a\) 与格 \(b\) 之间的耦合由 \(1/\lvert x-y\rvert\) 在两格上的积分给出，组成一个稠密块。</figcaption></figure>
+<h4>四、接触格跟着物体转</h4>
+<ul>
+<li><strong>标准做法</strong>：每步沿固定的世界方向重新铺格。物体一转，格相对材料滑动，格点落到不同的材料点上，压力分布随之跳动，还要定期从头重建接触区。</li>
+<li>
+<p><strong>我们的改法</strong>：接触区出现时在物体上记下一个材料锚点，把格的面内方向存成物体静止坐标系下的向量；之后每步用物体当前的整体转动转回来，再投影到当前接触面上铺格：</p>
+<p>\[u_{\text{rest}}=R_0^{\top}u_0,\qquad u_t=\Pi_{n_t}\big(R_t\,u_{\text{rest}}\big)\]</p>
+</li>
+<li>
+<p>符号：\(u_0\) 为接触区出现时格的面内方向；\(R_t\) 为 \(t\) 时刻物体的整体转动，由 12 维仿射量里的线性变换做极分解 \(A_t=R_tS_t\) 得到；\(n_t\) 为当前接触面法向；\(\Pi_{n}\) 表示投影到与 \(n\) 垂直的平面并归一化。</p>
+</li>
+<li>整式的意思：格的方向固定在物体上，物体转多少格就转多少；投影只修正接触面本身的倾斜。</li>
+<li><strong>实测</strong>：不再需要每 20 步强制从头重建一次接触区。</li>
+</ul>
+<figure style="margin:12px 0"><img src="assets/images/fig_tracked_lattice.png" width="1440" height="960" style="width:630px;max-width:100%;height:auto" alt="物体从 \(t\) 到 \(t+\Delta t\) 转过一个角度，接触格随物体一起转；灰色虚线是沿固定世界方向铺的格，作对照。" loading="lazy"><figcaption>物体从 \(t\) 到 \(t+\Delta t\) 转过一个角度，接触格随物体一起转；灰色虚线是沿固定世界方向铺的格，作对照。</figcaption></figure>
+<h3 id="w3-3">网络修正</h3>
+
+<ul>
+<li>
+<p>网络输入若干几何与材料特征，输出一个标量 \(g\)，给骨架能量乘一个倍率：</p>
+<p>\[\begin{aligned}U_{\text{net}}&amp;=U_{\text{sk}}\,e^{g},\qquad y=\ln\frac{U_{\text{ref}}}{U_{\text{sk}}}\\ e_U&amp;=\Big|\frac{U_{\text{net}}}{U_{\text{ref}}}-1\Big|=\big|e^{\,g-y}-1\big|\end{aligned}\]</p>
+</li>
+<li>
+<p>符号：\(U_{\text{sk}}\) 为骨架能量，\(U_{\text{ref}}\) 为标准答案的能量，\(U_{\text{net}}\) 为修正后的能量，\(g\) 为网络输出，\(y\) 为标准答案与骨架能量之比的对数，\(e_U\) 为修正后能量的相对误差。</p>
+</li>
+<li>整式的意思：网络只需要学一个量，就是 \(y\)。倍率用指数写，保证修正后的能量仍为正，且能量差一倍就是 \(g\) 差一个固定量。\(g=0\) 时退回骨架；\(g=y\) 时与标准答案完全一致。</li>
+<li>每项的意思：\(e^{g}\) 是网络给的倍率；\(y\) 是学习目标；\(g-y\) 是网络的对数误差；\(e^{g-y}\) 是修正后能量与标准答案之比，等于 1 时没有误差。</li>
+<li><span class="note-cond">成立条件：\(U_{\text{sk}}\)、\(U_{\text{ref}}\) 都为正，对数才有定义。</span></li>
+<li>设置：网络为两层隐藏层，各 64 单元；训练随机种子取三个的中位数。</li>
+</ul>
+<details><summary><b>推导：误差与 \(g-y\) 的关系</b></summary><ul>
+<li>由 \(y\) 的定义，两边取指数得 \(U_{\text{ref}}=U_{\text{sk}}e^{y}\)。</li>
+<li>与 \(U_{\text{net}}=U_{\text{sk}}e^{g}\) 相除：\(U_{\text{net}}/U_{\text{ref}}=e^{g-y}\)，\(U_{\text{sk}}\) 约掉。</li>
+<li>相对误差是比值减 1 取绝对值，所以 \(e_U=\lvert e^{g-y}-1\rvert\)。</li>
+<li>直观：\(g-y\) 很小时 \(e^{g-y}-1\approx g-y\)，\(e_U\) 约等于网络对数误差的绝对值。</li>
+</ul></details>
+<h3 id="w3-4">训练集</h3>
+
+<ul>
+<li>两类形状对：参数化形状对 12 对（164 条）；真实网格对 11 对，扩到 22 对（不超过 346 条）。合计不超过 510 条。</li>
+<li>按轴补齐的静态配额：</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>轴</th>
+<th>档位</th>
+<th>新增条数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>压深补齐</td>
+<td>现有 11 对补齐 5 档压深</td>
+<td>21</td>
+</tr>
+<tr>
+<td>极浅压</td>
+<td>两档更浅的压深（物体高度的 1/100 和 1/50）</td>
+<td>≤ 22</td>
+</tr>
+<tr>
+<td>刚度比 100 倍</td>
+<td>A 或 B 一侧硬 100 倍，压深三档</td>
+<td>66</td>
+</tr>
+<tr>
+<td>材料与本构</td>
+<td>泊松比 0.45、0.49 与 Gent 超弹性模型，4 个对，压深三档</td>
+<td>36</td>
+</tr>
+<tr>
+<td>新增真实网格几何对</td>
+<td>11 对（其中 4 对只测不训），每对 11 条</td>
+<td>121</td>
+</tr>
+<tr>
+<td>只测不训的外推</td>
+<td>压深为物体高度的 1/2、泊松比 0.499、刚度比 1000 与刚体、三体静置</td>
+<td>22</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>泊松比是横向收缩与纵向拉伸之比，越接近 0.5 材料越不可压缩；Gent 超弹性模型限制材料的最大拉伸量。</li>
+<li>只测不训的 4 对在看到任何结果之前用固定随机种子抽定，防止挑选偏差。</li>
+<li>已完成：5 个深压算例（4 个压深为物体高度的 1/3，1 个更深）已按统一的停机规则出标签。还在做：按配额生产其余标签；极浅压的网格加密规则。</li>
+</ul>
+<figure style="margin:12px 0"><img src="assets/images/w9_10_fig_dataset_gallery.png" width="1950" height="1800" style="width:455px;max-width:100%;height:auto" alt="数据集里的 9 对复杂网格：蓝色为压下的物体，橙色为被压的物体，红色为压入位置（终态两体相距不到 1 个网格边长的表面）。" loading="lazy"><figcaption>数据集里的 9 对复杂网格：蓝色为压下的物体，橙色为被压的物体，红色为压入位置（终态两体相距不到 1 个网格边长的表面）。</figcaption></figure>
+<h3 id="w3-5">接入动力学与动态测试设计</h3>
+
+<ul>
+<li>接入动力学的方式与 <a href="week7_8.html">Week 7–8「接入动力学」</a> 相同：以修正后的接触能量为势能，两物体按 12 维拉格朗日方程推进，不需要细网格。</li>
+<li>动态评测只测不训：8 组单变量扫描（每组只改一个量），共 37 个算例，都用普通软体网格。每个算例记录无量纲速度（撞击速度与波速之比）、最大压深、能量漂移（总能量偏离守恒值的量）和越界率（网络输入超出训练范围的比例）。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>轴</th>
+<th>档位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无量纲速度</td>
+<td>5 档，撞击速度 0.5–20 m/s</td>
+</tr>
+<tr>
+<td>刚度比</td>
+<td>5 档：1、10、100、1000、刚体</td>
+</tr>
+<tr>
+<td>质量比</td>
+<td>3 档：0.1、1、10</td>
+</tr>
+<tr>
+<td>泊松比</td>
+<td>3 档：0.3、0.45、0.49（按各泊松比重算表面模态）</td>
+</tr>
+<tr>
+<td>时间步长</td>
+<td>3 档：0.005、0.015、0.04</td>
+</tr>
+<tr>
+<td>撞击角</td>
+<td>3 档：0°、45°、75°</td>
+</tr>
+<tr>
+<td>自旋</td>
+<td>2 档</td>
+</tr>
+<tr>
+<td>长时程</td>
+<td>1 档：990 步（3 倍时长）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>还在做：37 个算例的结果，以及刚体和高刚度碰撞的对照。</li>
+</ul></section>
+<section id="w4"><h2>骨架误差的分布</h2>
+<ul>
+<li>做法：14 个只用骨架的端到端算例（从输入形状一步算到能量，能量相对误差取绝对值），按几何类别分层。</li>
+</ul>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -385,7 +575,12 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<figure style="margin:12px 0"><img src="assets/images/w9_10_fig_dataset_gallery.png" width="1950" height="1800" style="width:455px;max-width:100%;height:auto" alt="数据集里的 9 对复杂网格：蓝色为压下的物体，橙色为被压的物体，红色为压入位置（终态两体相距不到 1 个网格边长的表面）。上表的几何类别都出自这 9 对。" loading="lazy"><figcaption>数据集里的 9 对复杂网格：蓝色为压下的物体，橙色为被压的物体，红色为压入位置（终态两体相距不到 1 个网格边长的表面）。上表的几何类别都出自这 9 对。</figcaption></figure>
+<ul>
+<li><span style="color:#c0392b"><strong>误差随几何系统地变化，不是随机的</strong></span>：浅压尖端、高刚度比在 35% 以内；深压宽接触到 59%；多接触片和薄板弯曲到数倍。</li>
+<li>样本分布：真实网格对以浅压为主，骨架略高估；参数化形状对以深压为主，骨架低估；非默认材料的真实网格样本很少。</li>
+</ul>
+<h3 id="w4-1">分情况看成因</h3>
+
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -411,27 +606,16 @@ html.annot-on #annot-capture { display: block; }
 <tr>
 <td>深压宽接触（鸭压兔、龙压兔、兔压龙）</td>
 <td>压得深，接触面积大</td>
-<td>半空间项基于小应变线弹性（应变很小时应力与应变成正比），局部大转动让线弹性能量虚高（见「局部大转动与共旋能量」）</td>
+<td>半空间项基于小应变线弹性，局部大转动让线弹性能量虚高（见「局部大转动与共旋能量」）</td>
 <td>训练集补深压；接入共旋能量</td>
 </tr>
 </tbody>
 </table></div>
-<figure style="margin:12px 0"><img src="assets/images/w78_fig41.png" width="1624" height="840" style="width:555px;max-width:100%;height:auto" alt="三种变形：仿射变形 12 维可表达；局部凹陷不在 12 维内，但接触能量里的表面模态项能表达；薄件折弯二者都覆盖不了。" loading="lazy"><figcaption>三种变形：仿射变形 12 维可表达；局部凹陷不在 12 维内，但接触能量里的表面模态项能表达；薄件折弯二者都覆盖不了。</figcaption></figure>
-<h3 id="w3-3">网络修正</h3>
-
-<p><strong>想验证的是：骨架的误差能不能由一个小网络修正，修正是不是比乘一个常数更好。</strong> 网络输入若干几何与材料特征，输出标量 \(g\)，给骨架能量乘一个因子：</p>
-<p>\[\begin{aligned}U_{\text{net}}&amp;=U_{\text{sk}}\,e^{g},\qquad y=\ln\frac{U_{\text{ref}}}{U_{\text{sk}}}\\ e_U&amp;=\Big|\frac{U_{\text{net}}}{U_{\text{ref}}}-1\Big|=\big|e^{\,g-y}-1\big|\end{aligned}\]</p>
-<p>符号：\(U_{\text{sk}}\) 为骨架能量，\(U_{\text{ref}}\) 为标准答案的能量，\(U_{\text{net}}\) 为网络修正后的能量，\(g\) 为网络输出，\(y\) 为标准答案与骨架能量之比的对数，\(e_U\) 为修正后能量的相对误差。</p>
-<p>整式的意思：网络只需要学一个量，就是 \(y\)。倍率用指数 \(e^{g}\) 写，保证修正后的能量仍为正，而且能量差一倍就是 \(g\) 差一个固定量。\(g=0\) 时退回骨架；\(g=y\) 时与标准答案完全一致。</p>
-<p>每项的意思：\(e^{g}\) 是网络给出的倍率；\(y\) 是网络的学习目标；\(g-y\) 是网络的对数误差；\(e^{g-y}\) 是修正后能量与标准答案之比，等于 1 时没有误差。</p>
-<p><span class="note-cond">成立条件：\(U_{\text{sk}}\)、\(U_{\text{ref}}\) 都为正，对数才有定义。</span></p>
-<details><summary><b>推导：误差与 \(g-y\) 的关系</b></summary><ul>
-<li>由 \(y\) 的定义，两边取指数得 \(U_{\text{ref}}=U_{\text{sk}}e^{y}\)。</li>
-<li>与 \(U_{\text{net}}=U_{\text{sk}}e^{g}\) 相除：\(U_{\text{net}}/U_{\text{ref}}=e^{g}/e^{y}=e^{g-y}\)，\(U_{\text{sk}}\) 约掉。</li>
-<li>相对误差是比值减 1 取绝对值，所以 \(e_U=\lvert e^{g-y}-1\rvert\)。</li>
-<li>直观：\(g-y\) 很小时 \(e^{g-y}-1\approx g-y\)，\(e_U\) 约等于网络对数误差的绝对值。</li>
-</ul></details>
-<p>检验方式是留一形状对：每次把一个形状对整体拿出来不参与训练，用其余形状对训练，再在拿出的这一对上测试，测的是对没见过的形状的泛化。同时与「最优常数倍率」对照：给所有样本乘同一个事后选出的最优常数，看网络学到的是否只是整体缩放。</p>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig41.png" width="1624" height="840" style="width:555px;max-width:100%;height:auto" alt="三种变形：仿射变形 12 维可表达；局部凹陷不在 12 维内，但接触能量里的表面模态项能表达；薄件折弯二者都覆盖不了。" loading="lazy"><figcaption>三种变形：仿射变形 12 维可表达；局部凹陷不在 12 维内，但接触能量里的表面模态项能表达；薄件折弯二者都覆盖不了。</figcaption></figure></section>
+<section id="w5"><h2>网络修正与常数倍率的对比</h2>
+<ul>
+<li>做法：留一形状对。每次把一个形状对整体拿出来不参与训练，用其余形状对训练，在拿出的这一对上测试，测的是对没见过的形状的泛化。同时对照「最优常数倍率」：给所有样本乘同一个事后选出的最优常数，看网络学到的是不是只是整体缩放。</li>
+</ul>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -457,14 +641,15 @@ html.annot-on #annot-capture { display: block; }
 </tbody>
 </table></div>
 <ul>
-<li><strong>参数化形状对：</strong> 网络把中位误差降了约三分之二，全局常数做不到；164 个样本中 141 个比只用骨架准。</li>
-<li><strong>真实网格对：</strong> 中位只降 2.7 个百分点，收益在尾部：第 90 百分位由 296.9% 降到 100.3%。</li>
-<li><strong>端到端算例中有网络读数的 13 个：</strong> 骨架中位 34.4%，网络 20.0%，常数 45.6%；骨架误差超过 100% 的 5 个算例，网络都降到 1/2 到 1/20；有 4 个算例网络比骨架差 5.4–27.7 个百分点。</li>
+<li><span style="color:#c0392b"><strong>参数化形状对上，网络学到的不只是整体缩放</strong></span>：中位误差降了约三分之二，最优常数做不到。</li>
+<li><strong>真实网格对上，收益在尾部</strong>：中位只降 2.7 个百分点，第 90 百分位由 296.9% 降到 100.3%；最优常数在这一系列上比只用骨架还差。</li>
+<li><strong>端到端算例</strong>（有网络读数的 13 个）：骨架中位 34.4%，网络 20.0%，常数 45.6%；骨架误差超过 100% 的 5 个算例，网络都降到原来的 1/2 到 1/20；有 4 个算例网络比骨架差 5.4–27.7 个百分点。</li>
+<li>第 90 百分位：把误差从小到大排，90% 的样本不超过的那个值。</li>
+</ul></section>
+<section id="w6"><h2>训练集需要多少数据</h2>
+<ul>
+<li>做法：逐篇核对 12 篇 2020–2026 年论文原文的数据量；再用留出真实网格对的消融决定两类形状对各占多少。</li>
 </ul>
-<p class="setting muted">设置：网络为两层隐藏层各 64 单元；训练随机种子取三个的中位数。</p></section>
-<section id="w4"><h2>训练集的构成</h2>
-<p><strong>想验证的是：训练集的规模和配比有没有依据。</strong> 依据来自同类工作的数据量，以及我们自己的配比与学习曲线消融。</p>
-<p><strong>同类工作的数据量。</strong> 逐篇核对 12 篇 2020–2026 年论文原文，用高代价 3D 求解器做标签的工作数据量很小：</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -496,317 +681,113 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<p>我们的静态标签上限 510 条（含 4 个只测不训的形状对），另有 22 条外推样本只测不训，动态评测 37 条完整轨迹。单条静态标签是一个收敛的 3D 全 FEM-IPC 平衡解，条数在上表同类工作的范围内（25–1000 条）。</p>
-<p><strong>配比与学习曲线消融：</strong> 用留出真实网格对的消融决定两类形状对各占多少。结论：参数化形状对增加到全部后不再改善，但不能替代真实网格对；真实网格对从一半加到全部时误差仍在下降。所以参数化形状对保持 12 对，真实网格对由 11 对扩到 22 对。还在做：用统一后的压深定义重跑这组消融。</p>
-<p><strong>静态数据集配额：</strong></p>
+<ul>
+<li><strong>我们的规模在同类工作范围内</strong>：静态标签上限 510 条（含 4 个只测不训的形状对），另有 22 条外推样本只测不训，动态评测 37 条完整轨迹；单条静态标签是一个收敛的 3D 全 FEM-IPC 平衡解。</li>
+<li><span style="color:#c0392b"><strong>参数化形状对已到平台，真实网格对还没到</strong></span>：参数化形状对增加到全部后误差不再下降，且不能替代真实网格对；真实网格对从一半加到全部时误差仍在下降。所以参数化形状对保持 12 对，真实网格对由 11 对扩到 22 对。</li>
+<li>还在做：用统一后的压深定义重跑这组消融；压深、刚度比、材料各轴各需要多少数据，随标签生产再测。</li>
+</ul></section>
+<section id="w7"><h2>局部大转动与共旋能量</h2>
+<ul>
+<li>
+<p>做法：取标准答案的平衡形变梯度 \(F\)，先扣除物体的整体最佳转动，再在同一个 \(F\) 下用三种本构分别积分弹性能，与标准答案所用的 stable Neo-Hookean（SNH）相比：</p>
+<p>\[\begin{aligned}r_{\text{lin}}&amp;=\frac{E_{\text{lin}}}{E_{\text{SNH}}},\qquad r_{\text{corot}}=\frac{E_{\text{corot}}}{E_{\text{SNH}}},\qquad E_{\bullet}=\int_{\Omega}\psi_{\bullet}(F)\,\mathrm{d}V\\ \psi_{\text{lin}}&amp;=\mu\lVert G\rVert_F^{2}+\tfrac{\lambda}{2}(\operatorname{tr}G)^{2},\quad G=\tfrac12(F+F^{\top})-I\\ \psi_{\text{corot}}&amp;=\mu\lVert S-I\rVert_F^{2}+\tfrac{\lambda}{2}\operatorname{tr}^{2}(S-I),\quad F=RS\end{aligned}\]</p>
+</li>
+<li>
+<p>符号：\(F\) 是形变梯度，在每个四面体内取常数，已扣除物体的整体最佳转动；\(\Omega\) 是物体占据的区域；\(\psi\) 是弹性能密度，\(E_\bullet\) 是总弹性能；\(\mu\)、\(\lambda\) 是 Lamé 参数（\(\mu\) 是剪切模量，\(\lambda\) 与体积变化有关）；\(G\) 是小应变张量；\(F=RS\) 是极分解，\(R\) 是每个四面体剩下的局部转动，\(S\) 是对称的纯拉伸。</p>
+</li>
+<li>整式的意思：同一个形变下用三种本构各算一次总弹性能，再与 SNH 相除，比值为 1 表示该本构算对了。\(r_{\text{lin}}\gg1\) 表示线弹性把局部转动也算成了应变能；\(r_{\text{corot}}\) 已扣除转动，偏离 1 的部分只来自本构本身的非线性。</li>
+<li><span class="note-cond">成立条件：线弹性要求应变和转角都小；共旋式要求每个四面体内形变均匀、四面体没有翻转，极分解才唯一。</span></li>
+<li><span style="color:#c0392b"><strong>线弹性把纯转动算成能量，虚高随转角的四次方增长</strong></span>：一个四面体只有纯局部转动 \(\theta\) 时，\(\psi_{\text{lin}}\approx\tfrac12(\mu+\lambda)\theta^4\)，共旋为零。大转角处错得最多。</li>
+<li>实测：6 对真实网格（压深为物体高度的 1/12 或 1/8）的 12 个物体上逐四面体算这组比值（主代码 321e37e）：</li>
+</ul>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th>轴</th>
-<th>档位</th>
-<th>新增条数</th>
+<th>算例</th>
+<th>物体</th>
+<th>\(r_{\text{lin}}\)</th>
+<th>\(r_{\text{corot}}\)</th>
+<th>局部转角 第 90 百分位 / 最大</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>压深补齐</td>
-<td>现有 11 对补齐 5 档压深</td>
-<td>21</td>
+<td>or003</td>
+<td>A / B</td>
+<td>1.02 / 4.11</td>
+<td>0.998 / 0.998</td>
+<td>1.3° / 4.5°；1.1° / 23.7°</td>
 </tr>
 <tr>
-<td>极浅压</td>
-<td>两档更浅的压深</td>
-<td>≤ 22</td>
+<td>or008</td>
+<td>A / B</td>
+<td>1.01 / 2.80</td>
+<td>0.987 / 0.998</td>
+<td>0.05° / 7.0°；9.3° / 23.0°</td>
 </tr>
 <tr>
-<td>刚度比 ±2（即 100 倍）</td>
-<td>A 或 B 一侧硬 100 倍，压深三档</td>
-<td>66</td>
+<td>or012</td>
+<td>A / B</td>
+<td>2.65 / 1.04</td>
+<td>0.991 / 0.977</td>
+<td>12.0° / 44.3°；1.6° / 19.3°</td>
 </tr>
 <tr>
-<td>材料与本构</td>
-<td>泊松比 0.45、0.49 与 Gent 超弹性模型，4 个对，压深三档</td>
-<td>36</td>
+<td>or002</td>
+<td>A / B</td>
+<td>1.11 / 1.06</td>
+<td>0.972 / 0.967</td>
+<td>4.5° / 27.9°；3.3° / 22.9°</td>
 </tr>
 <tr>
-<td>新增真实网格几何对</td>
-<td>11 对（其中 4 对只测不训），每对 11 条</td>
-<td>121</td>
+<td>or004</td>
+<td>A / B</td>
+<td>1.02 / 7.88</td>
+<td>0.988 / 1.001</td>
+<td>0.6° / 13.0°；21.5° / 35.3°</td>
 </tr>
 <tr>
-<td>只测不训的外推</td>
-<td>压深更深（物体高度的 1/2）、泊松比 0.499、刚度比 1000 与刚体、三体静置</td>
-<td>22</td>
+<td>or009</td>
+<td>A / B</td>
+<td>29.73 / 1.05</td>
+<td>0.991 / 0.992</td>
+<td>4.4° / 69.9°；0.7° / 8.6°</td>
 </tr>
 </tbody>
 </table></div>
-<p>泊松比是横向收缩与纵向拉伸之比，越接近上限材料越不可压缩。Gent 超弹性模型限制了材料的最大拉伸量。</p>
 <ul>
-<li><strong>合计不超过 510 条：</strong> 真实网格对 22 对（不超过 346 条）加参数化形状对 12 对（164 条）。只测不训的 4 对在看到任何结果之前用固定随机种子抽定，防止挑选偏差。</li>
-<li><strong>极浅压（压深为物体高度的 1/100 和 1/50）：</strong> 接触区只有物体尺寸的几十分之一，网格要随接触半径加密。还在做：加密规则与这批 12 个算例的标签。</li>
-<li><strong>深压：</strong> 5 个深压算例（4 个压深为物体高度的 1/3，1 个更深）已用统一的停机规则完成。</li>
-<li>还在做：按配额生产其余标签；留一形状对与外推测试的误差表。</li>
-</ul></section>
-<section id="w5"><h2>局部大转动与共旋能量</h2>
-<p><strong>想验证的是：局部转动是否让线弹性能量虚高。</strong> 骨架的半空间项基于小应变线弹性解，接触处的局部转动在它之外。度量方法是取标准答案的平衡形变梯度 \(F\)，先扣除物体的整体最佳转动，再在同一个 \(F\) 下用三种本构分别积分弹性能。stable Neo-Hookean（SNH）是标准答案所用的非线性超弹性模型，大形变下也适用；线弹性只在小应变下成立；共旋线弹性先扣除每个四面体的局部转动，再对剩下的拉伸用线弹性：</p>
-<p>\[\begin{aligned}r_{\text{lin}}&amp;=\frac{E_{\text{lin}}}{E_{\text{SNH}}},\qquad r_{\text{corot}}=\frac{E_{\text{corot}}}{E_{\text{SNH}}}\\ E_{\bullet}&amp;=\int_{\Omega}\psi_{\bullet}(F)\,\mathrm{d}V\end{aligned}\]</p>
-<p>\[\begin{aligned}\psi_{\text{lin}}&amp;=\mu\lVert G\rVert_F^{2}+\tfrac{\lambda}{2}(\operatorname{tr}G)^{2},\quad G=\tfrac12(F+F^{\top})-I\\ \psi_{\text{corot}}&amp;=\mu\lVert S-I\rVert_F^{2}+\tfrac{\lambda}{2}\operatorname{tr}^{2}(S-I),\quad F=RS\end{aligned}\]</p>
-<p>符号：</p>
-<ul>
-<li>\(F\) 是形变梯度，描述材料点邻域被拉伸、剪切和转动的方式，在每个四面体内取常数；这里已扣除物体的整体最佳转动。</li>
-<li>\(\Omega\) 是物体占据的区域，\(\mathrm{d}V\) 是体积元；\(\psi\) 是弹性能密度，\(E_\bullet\) 是物体总弹性能，下标 SNH、lin、corot 分别对应三种本构。</li>
-<li>\(\mu\)、\(\lambda\) 是 Lamé 参数，由杨氏模量和泊松比换算而来：\(\mu\) 是剪切模量，\(\lambda\) 与体积变化有关。</li>
-<li>\(G\) 是小应变张量，\(I\) 是单位矩阵，\(\operatorname{tr}\) 是矩阵的迹（对角元之和），\(\lVert\cdot\rVert_F\) 是 Frobenius 范数（所有元素平方和的平方根）。</li>
-<li>\(F=RS\) 是极分解（把一个矩阵唯一地拆成纯转动乘对称纯拉伸）：\(R\) 是每个四面体剩下的局部转动，\(S\) 是对称的纯拉伸。</li>
+<li><span style="color:#c0392b"><strong>共旋能量在 12 个物体上都在标准答案的 3.3% 以内，线弹性有 5 个物体虚高到 2.6–29.7 倍</strong></span>：虚高的 5 个物体局部转角最大值为 23°–70°；最大转角在 23° 以下的物体线弹性只差 0.5%–5.7%，转角大也有不虚高的（最大 28° 的物体只差 11%），虚高可能取决于大转角四面体所占的体积，而不只是最大转角（未核实）。</li>
 </ul>
-<p>整式的意思：同一个形变下，用三种本构各算一次总弹性能，再与 SNH 相除。比值为 1 表示该本构算对了。</p>
-<p>每项的意思：\(\mu\) 项惩罚形状改变，\(\lambda\) 项惩罚体积改变。\(r_{\text{lin}}\gg1\) 表示线弹性把局部转动也算成了应变能。\(r_{\text{corot}}\) 已扣除转动，偏离 1 的部分只来自本构本身的非线性。</p>
-<p><span class="note-cond">成立条件：线弹性要求应变和转角都小；共旋式要求每个四面体内形变均匀，且四面体没有翻转，这样极分解才唯一。</span></p>
+<figure style="margin:12px 0"><img src="assets/images/fig_rotation_energy_ratio.png" width="1200" height="750" style="width:531px;max-width:100%;height:auto" alt="12 个物体的能量比（纵轴对数）：红点为线弹性，蓝方块为共旋线弹性，虚线为与标准答案相等。共旋都贴在 1 上；线弹性在局部转角大的物体上虚高到数倍。" loading="lazy"><figcaption>12 个物体的能量比（纵轴对数）：红点为线弹性，蓝方块为共旋线弹性，虚线为与标准答案相等。共旋都贴在 1 上；线弹性在局部转角大的物体上虚高到数倍。</figcaption></figure>
+<ul>
+<li>还在做：把共旋能量接入骨架后的接触能量误差。</li>
+</ul>
 <details><summary><b>推导：线弹性为何把转动算成能量</b></summary><ul>
 <li>纯转动不改变物体的形状，不应产生弹性能。</li>
-<li>设某个四面体只有绕 \(z\) 轴转角 \(\theta\) 的纯局部转动，\(F=R_\theta\)。\(R_\theta\) 的对角元是 \(\cos\theta,\cos\theta,1\)，非对角元是 \(\mp\sin\theta\)。对称部分 \(\tfrac12(F+F^{\top})\) 里非对角元抵消，剩 \(\operatorname{diag}(\cos\theta,\cos\theta,1)\)，故 \(G=\operatorname{diag}(\cos\theta-1,\cos\theta-1,0)\)。</li>
-<li>代入：\(\lVert G\rVert_F^2=2(1-\cos\theta)^2\)，\(\operatorname{tr}G=-2(1-\cos\theta)\)，所以 \(\psi_{\text{lin}}=2\mu(1-\cos\theta)^2+\tfrac{\lambda}{2}\cdot4(1-\cos\theta)^2=2(\mu+\lambda)(1-\cos\theta)^2\)。</li>
+<li>设某个四面体只有绕 \(z\) 轴转角 \(\theta\) 的纯局部转动，\(F=R_\theta\)。对称部分 \(\tfrac12(F+F^{\top})\) 里非对角元抵消，剩 \(\operatorname{diag}(\cos\theta,\cos\theta,1)\)，故 \(G=\operatorname{diag}(\cos\theta-1,\cos\theta-1,0)\)。</li>
+<li>代入：\(\lVert G\rVert_F^2=2(1-\cos\theta)^2\)，\(\operatorname{tr}G=-2(1-\cos\theta)\)，所以 \(\psi_{\text{lin}}=2(\mu+\lambda)(1-\cos\theta)^2\)。</li>
 <li>\(\theta\) 小时 \(1-\cos\theta\approx\tfrac12\theta^2\)，所以 \(\psi_{\text{lin}}\approx\tfrac12(\mu+\lambda)\theta^4&gt;0\)。</li>
 <li>共旋式中 \(R=R_\theta\)、\(S=I\)，\(\psi_{\text{corot}}=0\)。</li>
-</ul></details>
-<p>线弹性的虚高随转角的四次方增长，大转角处错得最多；共旋能量扣除局部转动后不受影响。还在做：在 6 对真实网格的 12 个物体上逐四面体算这三个比值；骨架接入共旋能量后给出能量比；动态下接触处局部形变（鸭撞兔、龙撞兔）的误差来源。</p></section>
-<section id="w6"><h2>动态测试</h2>
-<h3 id="w6-1">动态测试的设计</h3>
-
-<p><strong>想验证的是：方法在哪些动态条件下成立、在哪里失效。</strong> 动态评测只测不训，8 组单变量扫描（每组只改变一个量）、共 37 个算例，均用普通软体网格，每个算例记录无量纲速度（撞击速度与波速之比）、最大压深、能量漂移（总能量偏离守恒值的量）与越界率（网络输入特征超出训练范围的比例）：</p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th>轴</th>
-<th>档位</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>无量纲速度</td>
-<td>5 档，撞击速度 0.5–20 m/s</td>
-</tr>
-<tr>
-<td>刚度比</td>
-<td>5 档：1、10、100、1000、刚体</td>
-</tr>
-<tr>
-<td>质量比</td>
-<td>3 档：0.1、1、10</td>
-</tr>
-<tr>
-<td>泊松比</td>
-<td>3 档：0.3、0.45、0.49（按各泊松比重新计算表面模态）</td>
-</tr>
-<tr>
-<td>时间步长</td>
-<td>3 档：0.005、0.015、0.04</td>
-</tr>
-<tr>
-<td>撞击角</td>
-<td>3 档：0°、45°、75°</td>
-</tr>
-<tr>
-<td>自旋</td>
-<td>2 档</td>
-</tr>
-<tr>
-<td>长时程</td>
-<td>1 档：990 步（3 倍时长）</td>
-</tr>
-</tbody>
-</table></div>
-<p>还在做：37 个算例的结果，以及刚体和高刚度碰撞的对照。</p>
-<p><strong>Hertz 解析解在动态场景里的误差。</strong> 在参考解每一帧的 12 维状态上摆好两个物体，用网格拟合的局部曲率算 Hertz 接触能，与参考解的总弹性能比，取全程最大相对误差。\(a\) 为接触半径，\(R_e\) 为两物体接触处曲率半径合成的等效半径；\(a/R_e\) 大于 1 时 Hertz 的小接触前提不成立。</p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th>场景</th>
-<th>接触帧 / 总帧</th>
-<th>能量最大相对误差</th>
-<th>\(a/R_e\) 峰值</th>
-<th>Hertz 前提</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>鸭压兔</td>
-<td>71 / 110</td>
-<td>378.9%</td>
-<td>1.11</td>
-<td>不成立</td>
-</tr>
-<tr>
-<td>兔正撞兔，时间步长 0.015</td>
-<td>75 / 140</td>
-<td>18.5%</td>
-<td>0.71</td>
-<td>成立</td>
-</tr>
-<tr>
-<td>兔正撞兔，时间步长 0.0075</td>
-<td>150 / 280</td>
-<td>18.6%</td>
-<td>0.71</td>
-<td>成立</td>
-</tr>
-<tr>
-<td>兔正撞兔，时间步长 0.005</td>
-<td>226 / 420</td>
-<td>18.5%</td>
-<td>0.71</td>
-<td>成立</td>
-</tr>
-</tbody>
-</table></div>
-<p>前提成立的三个正撞场景误差为 18.5%–18.6%，与时间步长无关；接触半径超过曲率半径的鸭压兔误差到数倍，这正是 Hertz 覆盖不了的大接触情形。</p></section>
-<section id="w7"><h2>每步计算：标准流程与我们加的方法</h2>
-<p>骨架每个时间步做四件事。半空间柔度（Love 解）和表面模态是之前就有的部分，这里不再展开。</p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th>块</th>
-<th>在算什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>接触区准备</td>
-<td>找出两物体表面的重叠区，在接触面上铺方格（接触格），逐格沿法向求两表面的间距</td>
-</tr>
-<tr>
-<td>柔度算子</td>
-<td>柔度算子描述接触压力到表面下沉量的关系。同一接触区内用规则格上的 FFT（快速傅里叶变换）卷积表示；不同接触区之间是稠密耦合块；表面模态部分在格中心插值</td>
-</tr>
-<tr>
-<td>QP 求解</td>
-<td>QP 是二次规划：在压力非负、不穿透的约束下求接触压力。外层用活动集法（活动集是当前判定有压力的格的集合；逐步调整这个集合，只在集合内的格上解方程），内层用共轭梯度（求解对称正定线性方程组的迭代法）</td>
-</tr>
-<tr>
-<td>网络修正</td>
-<td>网络算接触能量的倍率，以及倍率对 12 维状态的导数</td>
-</tr>
-</tbody>
-</table></div>
-<p>下面四项是这两周进入主代码、在正式求解路径上的方法。</p>
-<h3 id="w7-1">一、接触格距随接触尺度自适应</h3>
-
-<p><strong>要解决的问题：</strong> 不同算例的接触区大小相差很大：极浅压时接触半径只有物体尺寸的几十分之一，深压时接近物体尺寸。格距固定，要么小接触区里只有几个格、压力分布分辨不出来，要么大接触区里格数过多、QP 变慢。</p>
-<p><strong>做法：</strong> 每个接触区单独定格距 \(h\)。用当前格距解一次 QP，由有压力的格数得到接触半径，再按下式取下一个格距，迭代到不再变化：</p>
-<p>\[a_{\text{act}}=h\sqrt{\frac{n_{\text{act}}}{\pi}},\qquad h_{\text{next}}=\min\Big(\frac{a_{\text{act}}}{N_a},\;c_e\,e_{\min}\Big)\]</p>
-<p>符号：\(h\) 为格距；\(n_{\text{act}}\) 为有压力的格数（对所用的每个表面模态数各解一次，取得到的最小接触半径）；\(a_{\text{act}}\) 为等面积接触半径；\(N_a=28\) 为接触半径上要有的格数；\(e_{\min}\) 为两物体在接触处的平均表面边长中较小的一个；\(c_e=0.5\)。</p>
-<p>整式的意思：格距跟着接触半径走，接触半径上始终约有 \(N_a\) 个格；但格距不超过网格边长的一半，保证最窄的三角形重叠带里至少有两个格点。</p>
-<details><summary><b>推导与停止条件</b></summary><ul>
-<li>\(n_{\text{act}}\) 个边长 \(h\) 的方格面积为 \(n_{\text{act}}h^2\)，令它等于半径 \(a\) 的圆面积 \(\pi a^2\)，得 \(a_{\text{act}}=h\sqrt{n_{\text{act}}/\pi}\)。</li>
-<li>要求半径上有 \(N_a\) 个格，即 \(a_{\text{act}}/h=N_a\)，所以 \(h=a_{\text{act}}/N_a\)。</li>
-<li>表面网格边长为 \(e_{\min}\) 时，最窄的三角形重叠带里至少要有两个格点，所以上限取 \(c_e e_{\min}\)。</li>
-<li>接触半径不足 2 个格（\(a_{\text{act}}/h&lt;2\)）时，读出的半径本身误差太大（1.5–2 个格时约 ±3.3%），先把 \(h\) 减半重读。</li>
-<li>停止：接触能量的离散误差按 \(h^p\) 下降（\(p=1.4\)），\(h\) 每变化 \(0.1/p\)，误差变化约为误差预算的 10%；所以 \(\lvert h_{\text{next}}/h-1\rvert\le 0.1/p\) 时停止，最多迭代 10 次。</li>
-</ul></details>
-<p><span class="note-cond">成立条件：所有长度都随场景尺度缩放，\(N_a\)、\(c_e\)、\(p\) 都是无量纲比值，所以同一条规则适用于不同尺寸的物体。还在做：\(N_a\) 与 \(p\) 的标定（现为暂定值）。</span></p>
-<figure style="margin:12px 0"><img src="assets/images/fig_lattice_spacing.png" width="1568" height="875" style="width:562px;max-width:100%;height:auto" alt="示意图：接触小时格距自动变细，接触半径上约有 \(N_a\) 个格；接触大时格距相应变粗。" loading="lazy"><figcaption>示意图：接触小时格距自动变细，接触半径上约有 \(N_a\) 个格；接触大时格距相应变粗。</figcaption></figure>
-<h3 id="w7-2">二、QP 内层的块循环预条件</h3>
-
-<p><strong>要解决的问题：</strong> QP 内层用共轭梯度解以柔度矩阵 \(C\) 为系数的线性方程组。\(C\) 是稠密矩阵，格数越多条件数（最大与最小特征值之比）越大，共轭梯度步数越多。原来的预条件（先乘一个近似逆矩阵，让迭代更快收敛）只用 \(C\) 的对角线，丢掉了格与格之间的全部耦合。</p>
-<p><strong>做法：</strong> 同一接触区内的格是规则方格，柔度只取决于两格的相对位置，所以区内块是 Toeplitz 矩阵（每条对角线上的值相同）。Toeplitz 矩阵可以用循环矩阵（每一行是上一行循环右移一位的矩阵）近似，而循环矩阵能用 FFT 直接求逆。我们取 T. Chan（1988）的最优循环近似，即在所有循环矩阵中与原矩阵逐元素之差的平方和最小（Frobenius 范数最小）的那个，每个接触区一块，再加对角缩放：</p>
-<p>\[M=S\,T\,S,\qquad c_k=\frac{(n-k)\,t_k+k\,t_{k-n}}{n},\qquad M^{-1}r=S^{-1}\,\mathrm{IFFT}\!\Big(\frac{\mathrm{FFT}(S^{-1}r)}{\mathrm{FFT}(c)}\Big)\]</p>
-<p>符号：\(T\) 为块对角矩阵，每个接触区一块 Chan 循环矩阵；\(t_k\) 为区内 Toeplitz 块第 \(k\) 条对角线上的值（\(k=-(n-1),\dots,n-1\)）；\(c_k\) 为循环矩阵第一列（\(k=0,\dots,n-1\)）；\(S\) 为对角矩阵，取 \(S_z=\sqrt{\operatorname{diag}(C)_z/t_0}\)，使 \(M\) 的对角线与 \(C\) 相同。公式按一维写，代码对二维方格用同一公式的二维形式。跨区耦合块和模态之间的耦合不进 \(M\)。</p>
-<p>整式的意思：循环矩阵保留了区内格与格之间的全部长程耦合，只在区的边界处与原矩阵有差别；它的特征值就是第一列的 FFT，所以求逆只要两次 FFT，代价 \(O(n\log n)\)。</p>
-<details><summary><b>推导：Chan 最优循环近似</b></summary><ul>
-<li>循环矩阵由第一列 \(c\) 决定。它的第 \(k\) 条循环对角线由原矩阵的两段组成：长 \(n-k\) 的第 \(k\) 条对角线（值 \(t_k\)）和长 \(k\) 的第 \(k-n\) 条对角线（值 \(t_{k-n}\)）。</li>
-<li>所以 \(\lVert C-T\rVert_F^2=\sum_k\big[(n-k)(t_k-c_k)^2+k\,(t_{k-n}-c_k)^2\big]\)。</li>
-<li>对 \(c_k\) 求导并令其为 0：\((n-k)(c_k-t_k)+k\,(c_k-t_{k-n})=0\)，解出 \(c_k=\big[(n-k)t_k+k\,t_{k-n}\big]/n\)，即两段按长度加权平均。</li>
-<li>循环矩阵可被 DFT 对角化，特征值为 \(\mathrm{FFT}(c)\)，所以 \(T^{-1}r=\mathrm{IFFT}\big(\mathrm{FFT}(r)/\mathrm{FFT}(c)\big)\)。</li>
-<li>直观：柔度核 \(1/r\) 是长程的，对角预条件只看每个格自己；循环近似把长程耦合也算进来，预条件后的矩阵特征值聚到 1 附近，共轭梯度步数随之下降。</li>
-</ul></details>
-<p><span class="note-cond">成立条件：区内格为规则方格（保证 Toeplitz 结构）；\(C\) 对称正定时，Chan 循环矩阵的特征值为正，\(M\) 可逆（Chan 1988）。</span></p>
-<p><strong>结果：</strong> 兔正撞兔场景 140 步、85 次求解，共轭梯度总步数 25715 → 6566，每次求解 302.5 → 77.2 步。每次迭代多了两次 FFT，单次迭代 0.85 → 1.24/1.92 ms，所以墙钟的提速小于步数的提速：QP 段 21.9/22.2 s → 8.2/12.6 s，整次运行 119.1/102.2 s → 89.7/91.6 s。同一块卡上新旧交替两轮实测，斜线前后是两轮，两边的求解次数（85 次）和平均格数相同。</p>
-<figure style="margin:12px 0"><img src="assets/images/fig_block_circulant_preconditioner.png" width="1440" height="1090" style="width:555px;max-width:100%;height:auto" alt="示意图：柔度矩阵 \(C\)（区内块加跨区耦合块）、原来的对角预条件、现在每个接触区一块循环矩阵的预条件。" loading="lazy"><figcaption>示意图：柔度矩阵 \(C\)（区内块加跨区耦合块）、原来的对角预条件、现在每个接触区一块循环矩阵的预条件。</figcaption></figure>
-<p>参考：T. F. Chan, An optimal circulant preconditioner for Toeplitz systems, SIAM J. Sci. Stat. Comput. 9:766, 1988。</p>
-<h3 id="w7-3">三、跨接触区耦合块：与区内共用同一个积分，整块在 GPU 上算</h3>
-
-<p>两个接触区在同一个物体上时，一个区的压力也会让另一个区的表面下沉。耦合块之前就有，这两周把它改成与区内块用同一个积分核：</p>
-<p>\[K_{ab}=\frac{I_{ab}}{\pi h^2}\sum_{\text{共享物体}}\frac{f_a f_b}{E^*},\qquad I_{ab}=\int_a\!\!\int_b\frac{\mathrm{d}y\,\mathrm{d}x}{\lvert x-y\rvert}\]</p>
-<p>符号：\(a\)、\(b\) 分别是两个区里的一个格；\(I_{ab}\) 是在这两个格（三维空间中的两个小方格，可以不共面、格距不同）上对 \(1/\lvert x-y\rvert\) 的二重积分；\(h\) 为参考格距；\(f_a\)、\(f_b\) 为格的面积换算因子；\(E^*=E/(1-\nu^2)\) 为物体的等效模量（刚体为无穷大，贡献为 0）。</p>
-<p>整式的意思：\(1/\lvert x-y\rvert\) 是半空间表面上一点受单位力时另一点的下沉（Boussinesq 解，差一个常数），对两个格各自平均就得到格对格的柔度。区内块和跨区块用同一个积分，两类块口径一致；这种格对格矩阵对称正定（Pechstein 2013，定理 3.40），QP 有唯一解。</p>
-<p><strong>优化与结果：</strong> 原来 CPU 与 GPU 各有一份实现，合成一份 GPU 实现。改用精确二重积分后这一块的计算量变大：当前主代码上，兔正撞兔有跨区块的 26 步里每步中位 0.78 s，占全程平均每步耗时的 37%，是这个场景最大的一项（见「各阶段耗时与瓶颈」）。还在做：只取块的少量行列的低秩近似（ACA）代替整块计算，秩、显存和速度还在验证。</p>
-<figure style="margin:12px 0"><img src="assets/images/fig_cross_zone_block.png" width="1600" height="921" style="width:554px;max-width:100%;height:auto" alt="示意图：两个朝向、格距不同的接触区，格 \(a\) 与格 \(b\) 之间的耦合由 \(1/\lvert x-y\rvert\) 在两格上的积分给出，组成一个稠密块。" loading="lazy"><figcaption>示意图：两个朝向、格距不同的接触区，格 \(a\) 与格 \(b\) 之间的耦合由 \(1/\lvert x-y\rvert\) 在两格上的积分给出，组成一个稠密块。</figcaption></figure>
-<h3 id="w7-4">四、接触格跟着物体转</h3>
-
-<p><strong>要解决的问题：</strong> 动态里物体会转。接触格若每步沿固定的世界方向重新铺，物体一转，格相对材料就滑动，格点落到不同的材料点上，压力分布会随之跳动，还要定期从头重建。</p>
-<p><strong>做法：</strong> 接触区出现时，在物体上记下一个材料锚点，并把格的面内方向存成物体静止坐标系下的向量；之后每步用物体当前的整体转动把它转回来，再投影到当前接触面上铺格：</p>
-<p>\[u_{\text{rest}}=R_0^{\top}u_0,\qquad u_t=\Pi_{n_t}\big(R_t\,u_{\text{rest}}\big)\]</p>
-<p>符号：\(u_0\) 为接触区出现时格的面内方向；\(R_t\) 为 \(t\) 时刻物体的整体转动，由 12 维仿射量里的线性变换 \(A_t\) 做极分解 \(A_t=R_tS_t\) 得到（\(S_t\) 为对称的纯拉伸）；\(n_t\) 为当前接触面法向；\(\Pi_{n}\) 表示投影到与 \(n\) 垂直的平面并归一化。</p>
-<p>整式的意思：格的方向固定在物体上，物体转多少，格就转多少；投影只修正接触面本身的倾斜。</p>
-<p><strong>结果：</strong> 不再需要每 20 步强制从头重建一次接触区。</p>
-<figure style="margin:12px 0"><img src="assets/images/fig_tracked_lattice.png" width="1440" height="960" style="width:630px;max-width:100%;height:auto" alt="示意图：物体从 \(t\) 到 \(t+\Delta t\) 转过一个角度，接触格随物体一起转；灰色虚线是沿固定世界方向铺的格，作对照。" loading="lazy"><figcaption>示意图：物体从 \(t\) 到 \(t+\Delta t\) 转过一个角度，接触格随物体一起转；灰色虚线是沿固定世界方向铺的格，作对照。</figcaption></figure>
-<h3 id="w7-5">还在实验中、没有进主代码的</h3>
-
+</ul></details></section>
+<section id="w8"><h2>与 baseline 对比</h2>
 <ul>
-<li><strong>切向位移：</strong> 用 Boussinesq 切向解（Johnson 1985，式 3.19a）读出接触区外的切向表面位移。只在实验分支上，接入动态重构的对照没有过，暂不合入。主代码里接触力只有法向，不含摩擦。</li>
-<li><strong>局部转动与共旋能量：</strong> 共旋能量的比值计算和接入骨架都只在实验分支上（见「局部大转动与共旋能量」），还在做。</li>
-</ul>
-<h3 id="w7-6">各阶段耗时与瓶颈</h3>
-
-<p><strong>测法：</strong> 当前主代码，主方法（骨架加网络修正）。每个场景独占一块 GPU，同一场景新开进程跑两次（R1、R2），绑 8 个空闲 CPU 核，去掉前 5 步预热，取全程平均每步耗时；两次相差超过 10% 的项不采用。表中是 R1/R2 两个数（毫秒/步），括号内是两次平均占每步合计的比例。</p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th>阶段</th>
-<th>鸭压兔</th>
-<th>兔正撞兔</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>每步合计</td>
-<td>164.1/161.5</td>
-<td>392.5/365.4</td>
-</tr>
-<tr>
-<td>接触区准备</td>
-<td>115.4/112.6（70%）</td>
-<td>148.0/151.8（40%）</td>
-</tr>
-<tr>
-<td>其中找接触种子</td>
-<td>85.7/83.6（52%）</td>
-<td>104.2/101.9（27%）</td>
-</tr>
-<tr>
-<td>其中量接触区间隙</td>
-<td>17.07/17.12（10.5%）</td>
-<td>两次相差 21%，不采用</td>
-</tr>
-<tr>
-<td>跨接触区耦合块</td>
-<td>没有出现</td>
-<td>139.8/138.3（37%）</td>
-</tr>
-<tr>
-<td>QP</td>
-<td>29.84/29.96（18%）</td>
-<td>61.0/59.9（16%）</td>
-</tr>
-<tr>
-<td>网络修正</td>
-<td>2.28/2.32（1.4%）</td>
-<td>1.97/1.94（0.5%）</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>瓶颈：</strong></p>
+<li>鸭压兔（主代码 d5e0186，两次运行相差 1.3%）骨架加网络每步平均 219 ms，其中接触区准备占 72%、QP 占 21%。</li>
+<li>还在做：骨架对 Hydro、Winkler、Hertz、Romero（相同设置下重测）、RigidFormer 与全网格 IPC 的同一张对比表（含动态的转动与仿射误差、压入峰值、全表面局部形变）；与各对比方法、全网格 FEM-IPC（libuipc）以及 GIPC、Stiff-GIPC 官方代码的同卡计时；龙压兔的分阶段耗时。</li>
+</ul></section>
+<section id="w9"><h2>问题与归因</h2>
 <ul>
-<li>鸭压兔：接触区准备占 70%，其中找接触种子（每个表面顶点到对方表面的距离和内外判断，在 CPU 上做）占 52%，是最大的一项。</li>
-<li>兔正撞兔：接触区准备（40%）和跨接触区耦合块（37%）两项最大；跨接触区耦合块只在 26 步出现，出现时每步中位 0.78 s。QP 占 16%，网络修正不到 1%。</li>
-</ul>
-<p>还在做：龙压兔；标签端（全网格 IPC）每个 Newton 步的分段计时；与对比方法、全网格 FEM-IPC 的同卡计时。</p>
-<p><strong>适用范围：</strong> 评测的对撞场景都是零重力，重力下的静置接触和三体以上堆叠不在范围内（三体静置作为只测不训的外推样本）。物体厚度与接触宽度之比约为 1 时粗模型的前提不成立，这类算例单独标注。</p></section>
-<section id="w8"><h2>下一步</h2>
+<li><strong>问题 1：薄板弯曲超出 12 维的表达能力。</strong> 鸭压龙、龙压龙误差 124.3%–650.1%，鳍片整片折弯，12 维仿射和表面模态都不含折弯，与接触模型无关，需要在粗模型里加弯曲自由度。</li>
+<li><strong>问题 2：多接触片误差到数倍，原因还没分离。</strong> 龙压龙 107.7%、540.5%。还在做：分离成因；配额里补接触分成两处的几何对。</li>
+<li><strong>问题 3：真实网格对上网络对中位误差改善很小。</strong> 中位只降 2.7 个百分点，13 个端到端算例里 4 个变差；真实网格对的消融还没到平台，扩到 22 对后重测。</li>
+<li><strong>问题 4：局部大转动让线弹性能量虚高。</strong> 12 个物体里 5 个虚高 2.6–29.7 倍，共旋都在 3.3% 以内；这是深压宽接触误差偏大的候选成因（未核实：共旋接入骨架后的误差还在做）。</li>
+<li><strong>问题 5：柔度算子（含跨接触区耦合块）是兔正撞兔每步最大的一项。</strong> 占每步 42%；用低秩近似代替整块计算还在验证。</li>
+</ul></section>
+<section id="w10"><h2>下一步</h2>
 <ul>
 <li>动态 37 个算例与刚体碰撞对照；各对比方法与全网格 IPC 的同一张对比表和同卡速度。</li>
-<li>共旋能量接入骨架；动态局部形变的误差来源。</li>
+<li>共旋能量接入骨架，给出接入后的接触能量误差。</li>
 <li>按配额生产静态标签，重训最终模型，给出留一形状对与外推测试的误差表。</li>
+<li>跨接触区耦合块的低秩近似；切向位移（Boussinesq 切向解）接入动态重构的对照。</li>
 </ul></section>
 </article><footer class="pagefoot"><span>Neural-IPC 周汇报</span><a href="#content">返回顶部 ↑</a></footer></main></div>
 <dialog id="image-viewer" aria-label="放大查看图片"><button type="button" id="close-viewer" aria-label="关闭大图">关闭 ×</button><img alt=""><p>点击图片外区域或按 Esc 关闭</p></dialog>
