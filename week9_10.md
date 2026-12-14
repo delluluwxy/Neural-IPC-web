@@ -331,7 +331,7 @@ $$\begin{aligned}r_{\text{lin}}&=\frac{E_{\text{lin}}}{E_{\text{SNH}}},\qquad r_
 | 网络修正 | 2.3/2.3（占 1.4%） | 2.0/1.9（占 0.5%） |
 
 - 占比是两次占每步合计比例的平均。<span style="color:#c0392b">**鸭压兔每步最大的一项是接触区准备（约 70%），其中找接触种子约 52%；兔正撞兔最大的两项是跨接触区耦合块（约 37%）与接触区准备（约 40%），QP 约 16%，网络修正不到 1%。**</span>
-- 还在做：骨架对 Hydro、Winkler、Hertz、Romero（相同设置下重测）、RigidFormer 与全网格 IPC 的同一张对比表（含动态的转动与仿射误差、压入峰值、全表面局部形变）；与各对比方法、全网格 FEM-IPC（libuipc）以及 GIPC、Stiff-GIPC 官方代码的同卡计时；龙压兔的分阶段耗时。
+- 还在做：骨架对 Hydro、Winkler、Hertz、Romero（相同设置下重测）、RigidFormer 与全网格 IPC 的同一张对比表（含动态的转动与仿射误差、压入峰值、全表面局部形变）；与各对比方法、全网格 FEM-IPC（libuipc）以及 GIPC、Stiff-GIPC 官方代码的同卡计时；龙压兔的分阶段耗时；标签端求解（全网格 IPC）每个 Newton 步内重复计算的去除，合入主代码后写同卡计时结果。
 
 ---
 
