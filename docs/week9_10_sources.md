@@ -106,3 +106,10 @@
 | GN 续跑与 psd 终点（|Pg| 为容限 1227–5066 倍；0.0897 / 3.17 倍；ΔΠ 46.09；6.39e-4）；步数、墙钟合计 62.4% / 50.5%、逐对 55.9–67.9% / 43.1–56.8% 为本页复算 | outputs/tasks/tmp_plan_3972_psd_from_gn_endpoint_1212.md（723462d）；gn_wallclock_ab_strict_bebebec_1211 |
 | 提速 ABBA：骨架 + 网络 新/旧 0.356，221.8 / 238.2 对 82.0 / 81.6 ms；入口 2f9fd91 | outputs/week10_1208/idle_core_abba_3924_24d0af1_vs_1584c46_1212/r2b/verdict.txt；对照主代码 24d0af1 |
 | 提交号对应（正文已去掉）：骨架端到端 7ddb140；Hydro 层厚 3e58fbc、7cab1ec；探针 3fae9c8；逐段计时 9cfdb72；提速对照旧 eada74e / 6e79a4f 对新 744ebfa；回放曲率 358b7a0；逐折续跑 73f30fb；一致求解 12 个物体能量比来自 union_energy_readout_diag10_pairs_recheck_1211.json | 对应页面各节 |
+
+## 第六部分 r5：参考解容差与骨架分阶段耗时（12-14）
+
+| 页面内容 | 出处 |
+|---|---|
+| 参考解容差表（动量漂移 0.0019→0.0001 / 0.0493→0.0035；默认对 1e-5 0.081% / 3.20%（B 9.47%）；1e-5 对 1e-6 0.043% / 0.072%；1e-6 对 1e-7 0.053% / 0.090%）；取值 1e-5 在主代码 4fbdd072 | outputs/tests/diag_4027_tol_select_1213/cells/{or029_baseline,or003_stiffness1000}/compare.json，读数 outputs/tasks/web_r5_tol_table_1214.py |
+| 骨架每步分阶段耗时表（主方法，all_steps；两个场景各 R1/R2；占比为两次平均）；主代码 d5e0186 | outputs/week10_1208/stage_profile_d5e0186_1213/{or029,headon}/out_R{1,2}/profile.json，读数 outputs/tasks/web_r5_stage_table_1214.py；找接触种子 = prep_tracked 的 seeds_rest + seed_query.closest_point + seed_query.inside；跨区块 = love_cross.block（兔正撞兔 26 步，p50 784.0/779.6 ms）；候选筛选在 CPU、距离与内外判断数值核在 GPU 见 outputs/tasks/analysis_p0_contact_prep_gpu_agent_1214.md |
