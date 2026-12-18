@@ -244,7 +244,7 @@ html.annot-on #annot-capture { display: block; }
   html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
 }
 </style>
-<script>window.NIPC_PAGE = "de0f9f5a0575";</script>
+<script>window.NIPC_PAGE = "b059701a2f05";</script>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
@@ -722,7 +722,7 @@ html.annot-on #annot-capture { display: block; }
 </table></div>
 <ul>
 <li><span style="color:#c0392b"><strong>参数化形状对上，网络学到的不只是整体缩放</strong></span>：中位误差降了约三分之二，最优常数做不到。</li>
-<li>这张表用的是较早一版数据的留一形状对评测（参数化 164 条 + 真实网格 80 条）；下一节「训练集需要多少数据」的 24.43% / 29.89% 是之后按训练集组成分臂重做的，结论以那一组为准。</li>
+<li>这张表用的是较早一版数据的留一形状对评测（参数化 164 条 + 真实网格 80 条，共 244 条 = 253 条减去 9 条生成失败的标签；它还含三对动态评测网格的 33 条标签，正式权重的 211 条 = 244 − 33，真实网格 80 − 33 = 47）；下一节「训练集需要多少数据」的 24.43% / 29.89% 是之后按训练集组成分臂重做的，结论以那一组为准。</li>
 <li><strong>真实网格对上，收益在尾部</strong>：中位只降 2.7 个百分点，第 90 百分位由 296.9% 降到 100.3%；常数倍率在这一系列上比只用骨架还差，因为训练样本里参数化形状对多（164 条对 80 条），常数由它们决定，套到真实网格上反而偏了。</li>
 <li>第 90 百分位：把误差从小到大排，90% 的样本不超过的那个值。</li>
 </ul></section>
