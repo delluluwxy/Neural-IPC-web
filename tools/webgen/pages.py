@@ -8,7 +8,7 @@ from .html_parts import page
 from .week2_hydro import week2_sections
 
 # 页首直接用讲稿标题的周（用户 11-12 21:1x 的 week5_web 稿：页首就是她的标题和导语，不另放摘要）
-DRAFT_HEADED = {"week5", "week7_8", "week9_10"}
+DRAFT_HEADED = {"week5", "week7_8", "week9_10", "week9_11"}
 
 
 def week_summaries(demos, tests, gsweeps):
@@ -19,6 +19,8 @@ def week_summaries(demos, tests, gsweeps):
     n_gsweeps = sum(1 for s in gsweeps if s["name"] != "baseline")
     n_grows = sum(len(s["rows"]) for s in gsweeps)
     return {
+        "week9_11": ("骨架在各类几何上的误差分布；用小网络修正骨架误差并与乘一个常数对比；用消融确定训练集的配比；"
+                     "把方法从静态推到动态多区碰撞，并在同一批算例上和全网格 IPC、Hydro、Winkler 对比；方法的适用范围。"),
         "week9_10": ("统一压深等定义和标签求解的停机规则后，骨架误差按几何类型的分布与网络修正的效果；"
                      "训练集的构成（文献数据量与配比消融）；动态下局部形变和局部转动两处误差的来源；动态测试的设计。"),
         # 首页卡片摘要：与 week7.md、week5 (1).md 当前稿一致（主会话 11-22：只写有什么，不点名导师）

@@ -1,0 +1,2873 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural-IPC 周汇报 · Week 9–11（第 9–11 周）</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #202b3a; --muted: #637184; --line: #e2e7ed; --accent: #2563b8; --paper: #fff; --bg: #f7f8fa;
+  --soft: #f0f3f7; --good: #1f6b3a; --warn: #8a5a0b; --key: #354a63;
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+          "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px;
+       line-height: 1.9; overflow-x: clip; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid #4b91ec; outline-offset: 4px; }
+#progress { position: fixed; left: 0; top: 0; height: 3px; background: var(--accent); width: 0; z-index: 30; }
+.skip { position: fixed; top: -100px; left: 10px; background: #fff; padding: 10px; z-index: 40; }
+.skip:focus { top: 10px; }
+
+/* 顶栏 */
+.topbar { height: 74px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between;
+          gap: 16px; padding: 0 5%; background: #ffffffed; backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; }
+.brand { display: flex; gap: 12px; align-items: center; font-weight: 750; color: var(--ink); letter-spacing: .01em; white-space: nowrap; }
+.brand:hover { text-decoration: none; }
+.brand-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--ink); color: #fff; display: grid; place-items: center;
+              font-size: 17px; line-height: 1; }
+.brand-separator { font-weight: 400; color: #bac3ce; }
+.brand-note { font-size: 13px; font-weight: 500; color: var(--muted); }
+.topbar nav { display: flex; gap: 25px; font-size: 13px; white-space: nowrap; }
+.topbar nav a { color: var(--muted); }
+.topbar nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
+/* 左目录 + 正文卡片 */
+.layout { display: grid; grid-template-columns: 245px minmax(0, 920px); gap: 50px; max-width: 1320px; margin: 0 auto; padding: 45px 32px 0; }
+.layout.single { grid-template-columns: minmax(0, 920px); justify-content: center; }
+aside { position: sticky; top: 110px; align-self: start; max-height: calc(100vh - 140px); overflow: auto; padding-right: 16px;
+        font-size: 13px; scrollbar-width: thin; }
+#contents > summary { font-weight: 700; font-size: 12px; letter-spacing: .1em; color: var(--muted); margin-bottom: 18px; cursor: pointer; }
+#contents nav { display: flex; flex-direction: column; }
+#contents a { color: #5d6b7c; line-height: 1.65; padding: 6px 10px; border-left: 2px solid var(--line); }
+#contents a.toc-level-3 { font-size: 12px; padding-left: 22px; }
+#contents a.active { border-color: var(--accent); color: var(--accent); background: #eaf1fb; font-weight: 600; }
+#contents a:hover { color: var(--accent); background: #eef2f7; text-decoration: none; }
+main { position: relative; min-width: 0; background: var(--paper); padding: 44px 54px 24px; border: 1px solid var(--line); border-radius: 12px;
+       box-shadow: 0 4px 30px #22354b03; }
+.eyebrow { font-size: 10px; letter-spacing: .17em; color: var(--muted); font-weight: 650; }
+.eyebrow span { color: #91a7c2; padding: 0 9px; }
+article { overflow-wrap: break-word; }
+footer.pagefoot { border-top: 1px solid var(--line); margin-top: 52px; padding-top: 22px; font-size: 11px; color: var(--muted);
+                  display: flex; justify-content: space-between; gap: 16px; }
+
+/* 标题与正文 */
+h1 { font-size: 31px; line-height: 1.45; letter-spacing: -.035em; margin: 17px 0 0; }
+header.top { margin-bottom: 42px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+article .summary { color: var(--muted); margin: 12px 0 0; }
+h2 { font-size: 24px; line-height: 1.55; letter-spacing: -.02em; margin: 56px 0 20px; padding-top: 12px; }
+h3 { font-size: 19px; line-height: 1.6; margin: 32px 0 17px; }
+h4 { font-size: 17px; line-height: 1.6; margin: 26px 0 8px; font-weight: 650; }
+h5 { font-size: 16px; line-height: 1.6; margin: 20px 0 6px; font-weight: 650; }
+section h4, section h5 { color: var(--accent); }
+article { counter-reset: sec; }
+article section > h2 { counter-increment: sec; counter-reset: sub; }
+article section > h2::before { content: counter(sec) ". "; }
+article section > h3 { counter-increment: sub; }
+article section > h3::before { content: counter(sec) "." counter(sub) " "; }
+article section > h3.numbered::before { content: none; }
+p { margin: 16px 0; }
+li { margin: 6px 0; }
+ul, ol { padding-left: 1.5em; }
+strong, b { font-weight: 650; }
+code { font-size: .87em; background: var(--soft); padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { overflow: auto; padding: 16px; background: var(--soft); border-radius: 8px; }
+pre code { padding: 0; }
+pre.log { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5;
+          padding: 10px 12px; margin: 6px 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+article .lead { padding: 8px 20px; margin: 24px 0; background: #f3f7fc; border: 1px solid #e1eaf6; border-radius: 8px; }
+article .kp { font-weight: 600; color: var(--key); }
+p.concl { color: var(--good); }
+p.expect { color: var(--accent); }
+p.setting { font-size: 13px; }
+.note-src { color: #0d8a7a; }    /* 【ref】【无 ref】【我们定的】整行：出处（draft_md，用户 11-05） */
+.note-cond { color: #c2570c; }   /* 【条件】整行：公式成立的前提 */
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+blockquote { font-size: 13px; line-height: 1.85; margin: 12px 0 32px; padding: 4px 18px; border-left: 3px solid #b5cbe5;
+             background: #f7f9fc; color: #5a6879; border-radius: 0 5px 5px 0; }
+ul.obs { font-weight: 600; } ul.findings li { margin: 8px 0; }
+
+/* 配图与视频：没有行内宽度的占满所在列；有行内宽度的（build_site.size_media 按子图面积定）以行内宽度为准 */
+article img, article video { display: block; width: 100%; height: auto; max-width: 100%; margin: 26px auto 12px; }
+article img { border: 1px solid #edf0f4; border-radius: 6px; cursor: zoom-in; }
+article video { background: #101722; border-radius: 8px; }
+article figure { margin: 26px 0 32px !important; min-width: 0; }
+article figure img, article figure video { margin: 0 auto 12px; }
+article figcaption { font-size: 13px; line-height: 1.85; margin: 12px 0 0; padding: 12px 18px; border-left: 3px solid #b5cbe5;
+                     background: #f7f9fc; color: #5a6879; border-radius: 0 5px 5px 0; }
+img.initframe { max-width: 640px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px 18px; }
+.grid.pair { grid-template-columns: repeat(auto-fill, minmax(min(100%, 373px), 1fr)); align-items: start; }   /* 每例压入前 / 静止后：每张分得到 ≥ 373 px 就左右并排，否则上下排（用户 11-23「你的图太大了」；图内字 15–18 px 只容许 373–448 px，出图 agent width_range） */
+.grid.pair figure { margin: 0 0 18px !important; } article figcaption.pair-label { font-size: inherit; font-weight: 600; color: inherit; margin: 0 0 6px; padding: 0; border: 0; background: none; }
+.demo { min-width: 0; }
+.demo h3 { margin: 0 0 6px; font-size: 15px; }
+.demo h3 .key { color: var(--muted); font-weight: 400; font-size: 13px; }
+.demo p { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.demo video { margin: 0; }
+.novideo { padding: 22px 12px; background: var(--soft); color: var(--muted); border-radius: 6px; font-size: 13px; }
+
+/* 公式：MathJax 客户端渲染，保持正文字号；超宽的在讲稿里手动断行，这里只留横向滚动兜底 */
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+
+/* 表格：带边框的滚动框 + 斑马纹 */
+.tablewrap { max-width: 100%; overflow: auto; margin: 24px 0; border: 1px solid var(--line); border-radius: 7px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.75; }
+th { background: #f1f5fa; text-align: left; font-weight: 650; color: #354a63; }
+td, th { padding: 11px 14px; border-bottom: 1px solid var(--line); min-width: 90px; vertical-align: top; text-align: left; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:nth-child(even) { background: #fafbfd; }
+td { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+td.good { color: var(--good); }
+td.warn { color: var(--warn); }
+
+/* 折叠推导 */
+article details { margin: 22px 0; border: 1px solid var(--line); padding: 16px 18px; border-radius: 8px; }
+article details > summary { font-size: 14px; color: var(--accent); margin: 0; font-weight: 600; cursor: pointer; }
+article details[open] > summary { margin-bottom: 16px; }
+article details > :last-child { margin-bottom: 0; }
+
+/* 首页各周卡片 */
+nav.weeks { display: grid; gap: 14px; margin: 0 0 24px; }
+a.weekcard { display: block; padding: 16px 20px; border-radius: 8px; background: #f7f9fc; border: 1px solid var(--line);
+             border-left: 4px solid var(--accent); color: var(--ink); }
+a.weekcard:hover { text-decoration: none; background: #eef3fa; }
+a.weekcard b { font-size: 19px; color: var(--accent); }
+a.weekcard span { display: block; font-size: 13px; color: var(--muted); margin: 2px 0 6px; line-height: 1.7; }
+a.weekcard p { margin: 6px 0 0; }
+
+/* 点图放大 */
+dialog { border: 0; border-radius: 10px; max-width: 95vw; max-height: 94vh; padding: 40px 18px 8px; overflow: auto; background: #fff; }
+dialog::backdrop { background: #111c30c9; backdrop-filter: blur(3px); }
+dialog img { display: block; max-width: 88vw; max-height: 78vh; object-fit: contain; margin: auto; }
+dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10px; }
+#close-viewer { position: absolute; right: 12px; top: 8px; background: #edf1f7; border: 0; padding: 6px 12px; border-radius: 5px;
+                cursor: pointer; color: var(--ink); }
+
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding: 28px 20px 0; }
+  .layout.single { grid-template-columns: minmax(0, 1fr); }
+  main { padding: 32px 28px; } h1 { font-size: 27px; }
+}
+@media (max-width: 720px) {
+  body { font-size: 15px; }
+  .topbar { height: 62px; padding: 0 18px; }
+  .brand { font-size: 15px; gap: 8px; } .brand-note, .brand-separator { display: none; }
+  .topbar nav { gap: 15px; font-size: 12px; overflow-x: auto; }
+  .layout { display: block; padding: 18px 12px 0; }
+  aside { position: static; max-height: none; padding: 0; margin-bottom: 16px; }
+  #contents { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 12px 14px; }
+  #contents > summary { margin: 0; } #contents[open] > summary { margin-bottom: 10px; }
+  #contents nav { max-height: 45vh; overflow: auto; }
+  main { padding: 28px 20px; border-radius: 8px; }
+  h1 { font-size: 25px; } header.top { margin-bottom: 30px; } h2 { font-size: 21px; margin-top: 40px; } h3 { font-size: 18px; }
+  td, th { padding: 9px 11px; } .eyebrow { font-size: 9px; letter-spacing: .1em; }
+  article figcaption { padding: 10px 12px; } article .lead { padding: 6px 14px; } article details { padding: 12px; }
+  footer.pagefoot { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  .topbar, aside, #progress, .eyebrow, dialog { display: none; }
+  .layout { display: block; margin: 0; padding: 0; } main { border: 0; padding: 0; box-shadow: none; }
+  body { background: #fff; font-size: 11pt; } h2, h3 { break-after: avoid; } img, video, table { break-inside: avoid; }
+  a { color: inherit; } .tablewrap { overflow: visible; }
+}
+</style>
+<style>
+/* ===== 手写标注：版式固定（有笔迹或标注打开时，各设备正文排版一致） ===== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.annot-fixed .layout { grid-template-columns: 245px 920px; gap: 50px; padding: 45px 32px 0; display: grid; }
+html.annot-fixed .layout.single { grid-template-columns: 920px; }
+html.annot-fixed main { width: 920px; padding: 44px 54px 24px; border-radius: 12px; }
+html.annot-fixed body { font-size: 16px; }
+html.annot-fixed h1 { font-size: 31px; }
+html.annot-fixed h2 { font-size: 24px; margin-top: 56px; }
+html.annot-fixed h3 { font-size: 19px; }
+html.annot-fixed header.top { margin-bottom: 42px; }
+html.annot-fixed td, html.annot-fixed th { padding: 11px 14px; }
+html.annot-fixed .eyebrow { font-size: 10px; letter-spacing: .17em; }
+html.annot-fixed article figcaption { padding: 12px 18px; }
+html.annot-fixed article .lead { padding: 8px 20px; }
+html.annot-fixed article details { padding: 16px 18px; }
+/* 窗口放不下「目录 + 正文」：隐藏目录，正文居中；更窄时 JS 给 main 设 zoom 等比缩小 */
+html.annot-noaside .layout { display: block; padding: 45px 16px 0; }
+html.annot-noaside aside { display: none; }
+html.annot-noaside main { margin: 0 auto; }
+
+/* ===== 笔迹图层与输入层 ===== */
+#annot-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 5; }
+#annot-layer path.hl, svg.annot-print path.hl { mix-blend-mode: multiply; }
+#annot-layer path.orphan { display: none; }   /* 圈的内容改了 / 删了：不留标记（用户 10-25），数据仍保留 */
+#annot-capture { position: fixed; inset: 0; z-index: 45; display: none; touch-action: pan-x pan-y; cursor: crosshair;
+                 -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.annot-on #annot-capture { display: block; }
+#annot-capture.probe { visibility: hidden; }
+
+/* ===== 工具栏（右下角，可收成一个小按钮） ===== */
+.annot-ui { position: fixed; right: 16px; bottom: 16px; z-index: 50; font-size: 13px; line-height: 1.4; color: var(--ink);
+            -webkit-user-select: none; user-select: none; }
+.annot-ui button { font: inherit; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px;
+                   background: #fff; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+.annot-ui button[aria-pressed="true"] { background: #eaf1fb; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+#annot-fab { box-shadow: 0 4px 16px #1b2a4026; border-radius: 20px; padding: 6px 14px; }
+.annot-ui[data-collapsed="1"] #annot-panel, .annot-ui:not([data-collapsed="1"]) #annot-fab { display: none; }
+#annot-panel { background: #fffffff2; border: 1px solid var(--line); border-radius: 12px; padding: 10px; width: 300px;
+               box-shadow: 0 6px 26px #1b2a402e; backdrop-filter: blur(8px); }
+.annot-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.annot-row:last-of-type { margin-bottom: 0; }
+.annot-ui button.annot-swatch { width: 36px; padding: 0; }
+.annot-swatch::before { content: ""; display: block; width: 16px; height: 16px; margin: auto; border-radius: 50%; background: var(--c); }
+.annot-ui button.annot-swatch.hl::before { border-radius: 3px; width: 20px; height: 12px; opacity: .6; }
+#annot-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+#annot-status .warn { color: var(--warn); }
+#annot-choice { margin-top: 8px; padding: 8px; background: var(--soft); border-radius: 8px; }
+#annot-choice p { margin: 0 0 6px; }
+#annot-sync-panel { margin-top: 8px; padding: 8px; background: var(--soft); border-radius: 8px; }
+#annot-sync-panel label { display: block; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+#annot-sync-panel input { display: block; width: 100%; font: inherit; font-size: 13px; padding: 6px 8px; margin-top: 2px;
+                          border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff; }
+/* 只读快照页：不能画、不能改设置，只能看和导出 */
+.annot-ui.snap #annot-toggle, .annot-ui.snap #annot-tools,
+.annot-ui.snap #annot-undo, .annot-ui.snap #annot-clear, .annot-ui.snap #annot-import, .annot-ui.snap #annot-sync { display: none; }
+#annot-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* ===== 打印 / 生成 PDF：笔迹跟着各自的块走，正文保持 920px 排版再整体缩到纸宽 ===== */
+@media print {
+  .annot-ui, #annot-capture { display: none !important; }
+  html.annot-printing #annot-layer { display: none; }
+  .annot-host { position: relative; }
+  svg.annot-print { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 5; }
+  html.annot-fixed body { font-size: 16px; }
+  html.annot-fixed main { width: 920px; padding: 44px 54px 24px; zoom: .76; }
+  html.annot-fixed pre, html.annot-fixed mjx-container[display="true"] { overflow: visible; }
+}
+</style>
+<script>window.NIPC_PAGE = "4199acc6a515";</script>
+<script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">N</span> Neural-IPC <span class="brand-separator">/</span> <span class="brand-note">研究记录</span></a><nav aria-label="各周页面"><a href="index.html">所有周</a><a href="week9_11.html" aria-current="page">Week 9–11</a><a href="week9_10.html">Week 9–10</a><a href="week7_8.html">Week 7–8</a><a href="week5.html">Week 5–6</a><a href="week3_4.html">Week 3–4</a><a href="week2.html">Week 2</a><a href="week1.html">Week 1</a></nav></header>
+<div class="layout"><aside><details id="contents" open><summary>本页目录</summary><nav aria-label="章节目录"><a class="toc-level-2" href="#w1">1. 结论</a>
+<a class="toc-level-2" href="#w2">2. 问题定义</a>
+<a class="toc-level-2" href="#w3">3. Pipeline</a>
+<a class="toc-level-3" href="#w3-1">3.1 标准答案</a>
+<a class="toc-level-3" href="#w3-2">3.2 骨架与本期的四项优化</a>
+<a class="toc-level-3" href="#w3-3">3.3 网络修正</a>
+<a class="toc-level-3" href="#w3-4">3.4 训练集</a>
+<a class="toc-level-3" href="#w3-5">3.5 接入动力学与动态测试设计</a>
+<a class="toc-level-2" href="#w4">4. 骨架误差的分布</a>
+<a class="toc-level-3" href="#w4-1">4.1 分情况看成因</a>
+<a class="toc-level-2" href="#w5">5. 网络修正与常数倍率的对比</a>
+<a class="toc-level-2" href="#w6">6. 训练集需要多少数据</a>
+<a class="toc-level-2" href="#w7">7. 局部大转动与共旋能量</a>
+<a class="toc-level-2" href="#w8">8. 多区几何：兔压龙</a>
+<a class="toc-level-2" href="#w9">9. 动力学算例</a>
+<a class="toc-level-3" href="#w9-1">9.1 大变形碰撞</a>
+<a class="toc-level-2" href="#w10">10. 方法适用范围</a>
+<a class="toc-level-2" href="#w11">11. 与 baseline 对比</a>
+<a class="toc-level-2" href="#w12">12. 问题与归因</a>
+<a class="toc-level-2" href="#w13">13. 下一步</a></nav></details></aside><main id="content"><div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div><article>
+<header class="top"><h1>Week 9–11：骨架误差的分布、网络修正与训练集、动态多区碰撞与方法的适用范围</h1></header>
+<div class="lead"><p>本阶段做了五件事：测骨架在各类几何上的误差分布；用小网络修正骨架误差，并与乘一个常数对比；用消融确定训练集的配比；把方法从静态推到动态多区碰撞，并在同一批算例上和全网格 IPC、Hydro、Winkler 对比；从原理和实测两方面划出方法的适用范围。</p></div>
+<section id="w1"><h2>结论</h2>
+<ul>
+<li><span style="color:#c0392b"><strong>骨架误差集中在薄板弯曲和龙压龙两个算例上</strong></span>：这两类为 107.7%–650.1%，其余几何为 8.6%–59.0%。薄板弯曲的候选成因（未做对照实验）：薄片折弯既不在 12 维仿射里、也不在表面模态里。龙压龙两个算例在当前代码下只有一个接触区，大误差不是多区接触造成的；真正两区接触的兔压龙为 +24.6%。</li>
+<li><span style="color:#c0392b"><strong>参数化形状对上，网络修正的中位误差明显低于乘常数</strong></span>：留一形状对测试，中位误差由 46.0% 降到 16.5%，常数倍率只到 24.6%；第 90 百分位两者持平（58.7% 对 59.9%）。</li>
+<li><span style="color:#c0392b"><strong>真实网格对的训练数据不可替代</strong></span>：在 11 对真实网格上留出评测，参数化 + 真实网格一起训练的中位误差 24.43%，只用真实网格 29.89%，只用参数化形状（零样本外推）426.07%，不修正 32.19%。</li>
+<li><span style="color:#c0392b"><strong>中低速动态碰撞上，网络法的质心误差明显低于骨架和 Hydro</strong></span>：鸭撞兔刚度扫描（10 倍 / 100 倍 / 1000 倍 / 刚体），网络法 2.7% / 3.4% / 3.4% / 3.3%，骨架 18.4%–19.5%，Hydro 14.0%–15.6%；参考解最大转角 93.5°–94.0°，网络法旋转均方根误差 7.7°–7.8°。质量比 0.1 也是网络法最好（2.7%）。但高速大翻转撞击（撞击速度 5 及以上）上 Hydro 更好（速度 5：Hydro 4.9%，网络法 22.2%），刚体撞软体的外推算例上只用骨架和 Winkler 更好。</li>
+<li><span style="color:#c0392b"><strong>QP 内层的块循环预条件把共轭梯度总步数从 25715 降到 6566</strong></span>（兔正撞兔）。</li>
+</ul>
+<p>该结果有三点保留。第一，<strong>局部形变还没做对</strong>：同一动态基线算例上，接触区局部形变误差仍为 92.41%，整段碰撞里网络被调用 76 次，其中 17 次输入超出训练范围。第二，<strong>高速、大斜角撞击在方法范围外</strong>（见「方法适用范围」）。第三，<strong>速度只有量级参考</strong>（见「与 baseline 对比」）：五种方法（参考解、网络法、只用骨架、Hydro、Winkler）统一口径（只计物理步进）的正式速度对比还没有，所以不报加速比。</p></section>
+<section id="w2"><h2>问题定义</h2>
+<ul>
+<li>要算的量不变：两个粗物体的接触能量 \(U=E_{\text{fine}}-E_{\text{coarse}}\)，即细网格在 12 维状态锁定、其余自由度放松、IPC 保证不穿透时的平衡弹性能，减去粗模型自身的弹性能。定义与推导见 <a href="week7_8.html">Week 7–8「问题定义」</a>。</li>
+<li><strong>本期把每个量统一成一种定义，训练端与部署端用同一份代码</strong>：<ul>
+<li>压深是两物体相互压入的深度，训练和部署调用同一个函数；</li>
+<li>标签求解用 IPC 官方的停机规则：Newton 方向（牛顿法每步的更新量）的无穷范数小于阈值才算收敛；</li>
+<li>同一对物体、同一材料只用一套表面模态。</li>
+</ul>
+</li>
+<li><strong>本页用词</strong>：<ul>
+<li>粗模型 / 12 维：每个物体只用一个 \(3\times3\) 矩阵和一个平移描述（12 个数），只能整体转动、拉伸、剪切；细网格是完整的四面体有限元网格。</li>
+<li>标准答案（也叫参考解）：用全细网格有限元加 IPC（保证不穿透的接触求解）算出的结果；静态是接触能量标签，动态是整条轨迹。</li>
+<li>骨架：我们的接触能量模型，不训练，由半空间弹性解（Love/Boussinesq）加表面模态（物体表面的低阶变形形状）组成；网络法 = 骨架 × 网络给的倍率。</li>
+<li>「压」指静态准静态压入，「撞」指动态碰撞。真实网格对用编号 or0xx：or029 鸭和兔，or003 龙和兔，or013 兔和龙，or014 两条龙。</li>
+<li>静态误差：接触能量对标准答案的相对误差。动态误差：质心误差是质心位移轨迹对标准答案的相对 L2 误差；旋转误差是姿态角度差的均方根；局部形变误差是接触区表面非仿射位移对标准答案的相对误差（只做整体运动、不预测局部形变的方法是 100%）；峰值压缩误差是最大压入深度的相对误差。</li>
+<li>留一形状对：每次拿出一个形状对不训练，用其余训练、在它上测，测的是对没见过的形状的泛化。越界：网络输入特征超出训练集范围的调用次数。超出容忍度：越界的调用里，用原始特征和用截到训练范围内的特征算出的修正量相差超过阈值的次数，即外推真的改变了结果。</li>
+</ul>
+</li>
+<li><strong>样本分两类</strong>：参数化形状对由几何参数生成的规则形状组成（12 对）；真实网格对由兔、鸭、龙等真实网格组成（11 对）。</li>
+<li><strong>对比方法</strong>：<ul>
+<li>Hydro：hydroelastic 接触，按穿透深度在接触面上分布压力；</li>
+<li>Winkler：弹性地基，把表面当作一排互不相连的弹簧；</li>
+<li>ABD（纯仿射体）：每个物体只用 12 维仿射运动、接触用 IPC 障碍，不含局部接触变形，是不加我们接触模型时的粗模型基线；</li>
+<li>Hertz：两个光滑弹性球接触的解析解，要求接触半径远小于曲率半径；</li>
+<li>Romero：Romero 等（SIGGRAPH Asia 2023）的神经接触形变模型；</li>
+<li>RigidFormer：从点云学习刚体运动的神经网络，用官方预训练模型。</li>
+</ul>
+</li>
+<li><strong>适用范围</strong>：评测的对撞场景都是零重力；重力下的静置接触和三体以上堆叠不在范围内（三体静置只作外推测试）。物体厚度与接触宽度之比约为 1 时粗模型的前提不成立，这类算例单独标注。</li>
+</ul></section>
+<section id="w3"><h2>Pipeline</h2>
+<h3 id="w3-1">标准答案</h3>
+
+<ul>
+<li>与 <a href="week7_8.html">Week 7–8</a> 相同：两物体细网格就位、锁定各自的 12 维状态，沿压入方向分步推近到目标压深，每步让其余顶点在 IPC 不穿透约束下放松到能量极小；终态弹性能减去 \(E_{\text{coarse}}\) 即为 \(U\)。</li>
+<li>停机规则改用 IPC 官方的判据（见「问题定义」）。</li>
+</ul>
+<h3 id="w3-2">骨架与本期的四项优化</h3>
+
+<ul>
+<li>骨架是线弹性无摩擦接触能量：在重叠区铺 \(h\times h\) 的接触格，以各格压强为未知量解二次规划，柔度矩阵 \(C=C_{\text{Love}}+C_{\text{mode}}\)。公式与推导见 <a href="week7_8.html">Week 7–8「骨架」</a>。</li>
+<li>每个时间步做四块计算：</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>块</th>
+<th>在算什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接触区准备</td>
+<td>找出两物体表面的重叠区，在接触面上铺接触格，逐格沿法向求两表面的间距</td>
+</tr>
+<tr>
+<td>柔度算子</td>
+<td>接触压力到表面下沉量的关系：同一接触区内用规则格上的 FFT 卷积；不同接触区之间是稠密耦合块；表面模态部分在格中心插值</td>
+</tr>
+<tr>
+<td>QP 求解</td>
+<td>压力非负、不穿透的约束下求接触压力：外层活动集法，内层共轭梯度</td>
+</tr>
+<tr>
+<td>网络修正</td>
+<td>网络给出接触能量的倍率，以及倍率对 12 维状态的导数</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>下面四项是本期加进正式求解路径的优化，每项写常见做法（或我们原来的做法）、现在的改法和实测效果。</li>
+</ul>
+<h4>一、接触格距随接触尺度自适应</h4>
+<ul>
+<li><strong>常见做法</strong>：整个场景用一个固定格距。接触区大小相差很大时（极浅压的接触半径只有物体尺寸的几十分之一，深压接近物体尺寸），小接触区里格太少、压力分布分辨不出来，大接触区里格太多、QP 变慢。</li>
+<li>
+<p><strong>我们的改法</strong>：每个接触区单独定格距。用当前格距解一次 QP，由有压力的格数得到接触半径，再取下一个格距，迭代到不再变化：</p>
+<p>\[a_{\text{act}}=h\sqrt{\frac{n_{\text{act}}}{\pi}},\qquad h_{\text{next}}=\min\Big(\frac{a_{\text{act}}}{N_a},\;c_e\,e_{\min}\Big)\]</p>
+</li>
+<li>
+<p>符号：\(h\) 为格距；\(n_{\text{act}}\) 为有压力的格数（对所用的每个表面模态数各解一次，取最小的接触半径）；\(a_{\text{act}}\) 为等面积接触半径；\(N_a=28\) 为接触半径上要有的格数；\(e_{\min}\) 为两物体在接触处的平均表面边长中较小的一个；\(c_e=0.5\)。</p>
+</li>
+<li>整式的意思：格距跟着接触半径走，接触半径上始终约有 \(N_a\) 个格；格距不超过网格边长的一半，保证最窄的三角形重叠带里至少有两个格点。</li>
+<li><span class="note-cond">成立条件：所有长度都随场景尺度缩放，\(N_a\)、\(c_e\)、\(p\) 都是无量纲比值，同一条规则适用于不同尺寸的物体。还在做：\(N_a\) 与 \(p\) 的标定（现为暂定值），以及与固定格距的精度和耗时对比。</span></li>
+</ul>
+<details><summary><b>推导与停止条件</b></summary><ul>
+<li>\(n_{\text{act}}\) 个边长 \(h\) 的方格面积为 \(n_{\text{act}}h^2\)，令它等于半径 \(a\) 的圆面积 \(\pi a^2\)，得 \(a_{\text{act}}=h\sqrt{n_{\text{act}}/\pi}\)。</li>
+<li>要求半径上有 \(N_a\) 个格，即 \(a_{\text{act}}/h=N_a\)，所以 \(h=a_{\text{act}}/N_a\)。</li>
+<li>表面网格边长为 \(e_{\min}\) 时，最窄的三角形重叠带里至少要有两个格点，所以上限取 \(c_e e_{\min}\)。</li>
+<li>接触半径不足 2 个格（\(a_{\text{act}}/h&lt;2\)）时，读出的半径本身误差太大（1.5–2 个格时约 ±3.3%），先把 \(h\) 减半重读。</li>
+<li>停止：接触能量的离散误差按 \(h^p\) 下降（\(p=1.4\)），\(h\) 每变化 \(0.1/p\)，误差变化约为误差预算的 10%；所以 \(\lvert h_{\text{next}}/h-1\rvert\le 0.1/p\) 时停止，最多迭代 10 次。</li>
+</ul></details>
+<figure style="margin:12px 0"><img src="assets/images/fig_lattice_spacing.png" width="1568" height="875" style="width:562px;max-width:100%;height:auto" alt="接触小时格距自动变细，接触半径上约有 \(N_a\) 个格；接触大时格距相应变粗。" loading="lazy"><figcaption>接触小时格距自动变细，接触半径上约有 \(N_a\) 个格；接触大时格距相应变粗。</figcaption></figure>
+<h4>二、QP 内层的块循环预条件</h4>
+<ul>
+<li><strong>常见做法</strong>：共轭梯度的预条件只用柔度矩阵 \(C\) 的对角线，丢掉了格与格之间的全部耦合。\(C\) 是稠密矩阵，格数越多条件数越大，共轭梯度步数越多。</li>
+<li>
+<p><strong>我们的改法</strong>：同一接触区内的格是规则方格，柔度只取决于两格的相对位置，所以区内块是 Toeplitz 矩阵（每条对角线上的值相同）。取 T. Chan（1988）的最优循环近似（所有循环矩阵中与原矩阵逐元素之差平方和最小的那个），每个接触区一块，再加对角缩放：</p>
+<p>\[M=S\,T\,S,\qquad c_k=\frac{(n-k)\,t_k+k\,t_{k-n}}{n},\qquad M^{-1}r=S^{-1}\,\mathrm{IFFT}\!\Big(\frac{\mathrm{FFT}(S^{-1}r)}{\mathrm{FFT}(c)}\Big)\]</p>
+</li>
+<li>
+<p>符号：\(T\) 为块对角矩阵，每个接触区一块 Chan 循环矩阵；\(t_k\) 为区内 Toeplitz 块第 \(k\) 条对角线上的值；\(c_k\) 为循环矩阵第一列；\(S\) 为对角矩阵，\(S_z=\sqrt{\operatorname{diag}(C)_z/t_0}\)，使 \(M\) 的对角线与 \(C\) 相同。公式按一维写，二维方格用同一公式的二维形式。跨区耦合块和模态之间的耦合不进 \(M\)。</p>
+</li>
+<li>整式的意思：循环矩阵保留了区内格与格之间的全部长程耦合，只在区的边界处与原矩阵有差别；它的特征值就是第一列的 FFT，求逆只要两次 FFT，代价 \(O(n\log n)\)。</li>
+<li><span class="note-cond">成立条件：区内格为规则方格（保证 Toeplitz 结构）；\(C\) 对称正定时，Chan 循环矩阵的特征值为正，\(M\) 可逆（Chan 1988）。</span></li>
+<li><span style="color:#c0392b"><strong>实测</strong></span>：兔正撞兔 140 步、85 次求解，共轭梯度总步数 25715 → 6566，每次求解 302.5 → 77.2 步。每次迭代多两次 FFT，单次迭代 0.85 → 1.24/1.92 ms，所以墙钟提速小于步数：QP 段 21.9/22.2 s → 8.2/12.6 s（同一块卡新旧交替两轮，斜线前后为两轮，两边求解次数和平均格数相同）。同一份新代码两轮 QP 段就差 55%，这一档墙钟波动大，比较以共轭梯度步数为准。140 步里只有 75 步有接触，其余无接触的步不进 QP；其中 5 步是新出现接触区，格距要迭代 3 轮、每轮解一次，所以共 70 + 5×3 = 85 次求解。</li>
+</ul>
+<details><summary><b>推导：Chan 最优循环近似</b></summary><ul>
+<li>循环矩阵由第一列 \(c\) 决定。它的第 \(k\) 条循环对角线由原矩阵的两段组成：长 \(n-k\) 的第 \(k\) 条对角线（值 \(t_k\)）和长 \(k\) 的第 \(k-n\) 条对角线（值 \(t_{k-n}\)）。</li>
+<li>所以 \(\lVert C-T\rVert_F^2=\sum_k\big[(n-k)(t_k-c_k)^2+k\,(t_{k-n}-c_k)^2\big]\)。</li>
+<li>对 \(c_k\) 求导并令其为 0：\((n-k)(c_k-t_k)+k\,(c_k-t_{k-n})=0\)，解出 \(c_k=\big[(n-k)t_k+k\,t_{k-n}\big]/n\)，即两段按长度加权平均。</li>
+<li>循环矩阵可被 DFT 对角化，特征值为 \(\mathrm{FFT}(c)\)，所以 \(T^{-1}r=\mathrm{IFFT}\big(\mathrm{FFT}(r)/\mathrm{FFT}(c)\big)\)。</li>
+<li>直观：柔度核 \(1/r\) 是长程的，对角预条件只看每个格自己；循环近似把长程耦合也算进来，预条件后的矩阵特征值聚到 1 附近，共轭梯度步数随之下降。</li>
+<li>ref：T. F. Chan, An optimal circulant preconditioner for Toeplitz systems, <em>SIAM J. Sci. Stat. Comput.</em> 9:766, 1988。</li>
+</ul></details>
+<figure style="margin:12px 0"><img src="assets/images/fig_block_circulant_preconditioner.png" width="1440" height="1090" style="width:555px;max-width:100%;height:auto" alt="柔度矩阵 \(C\)（区内块加跨区耦合块）、原来的对角预条件、现在每个接触区一块循环矩阵的预条件。" loading="lazy"><figcaption>柔度矩阵 \(C\)（区内块加跨区耦合块）、原来的对角预条件、现在每个接触区一块循环矩阵的预条件。</figcaption></figure>
+<h4>三、跨接触区耦合块：与区内共用同一个积分，整块在 GPU 上算</h4>
+<ul>
+<li><strong>原来的做法</strong>：两个接触区在同一个物体上时，一个区的压力也会让另一个区的表面下沉，用一个稠密耦合块表示；之前跨区块和区内块各用一套近似。</li>
+<li>
+<p><strong>我们的改法</strong>：跨区块与区内块用同一个积分核，CPU 与 GPU 两份实现合成一份 GPU 实现：</p>
+<p>\[K_{ab}=\frac{I_{ab}}{\pi h^2}\sum_{\text{共享物体}}\frac{f_a f_b}{E^*},\qquad I_{ab}=\int_a\!\!\int_b\frac{\mathrm{d}y\,\mathrm{d}x}{\lvert x-y\rvert}\]</p>
+</li>
+<li>
+<p>符号：\(a\)、\(b\) 分别是两个区里的一个格；\(I_{ab}\) 是在这两个格（三维空间中的两个小方格，可以不共面、格距不同）上对 \(1/\lvert x-y\rvert\) 的二重积分；\(h\) 为参考格距；\(f_a\)、\(f_b\) 为格的面积换算因子；\(E^*=E/(1-\nu^2)\) 为物体的等效模量（刚体为无穷大，贡献为 0）。</p>
+</li>
+<li>整式的意思：\(1/\lvert x-y\rvert\) 是半空间表面上一点受单位力时另一点的下沉（Boussinesq 解，差一个常数），对两个格各自平均就是格对格的柔度。两类块口径一致；这种格对格矩阵对称正定（Pechstein 2013，定理 3.40），QP 有唯一解。</li>
+<li><strong>效果</strong>：两类块口径一致。精确二重积分的计算量大，所以改为只取块的少量行列的低秩近似（ACA），已进主代码。</li>
+</ul>
+<figure style="margin:12px 0"><img src="assets/images/fig_cross_zone_block.png" width="1600" height="921" style="width:554px;max-width:100%;height:auto" alt="两个朝向、格距不同的接触区，格 \(a\) 与格 \(b\) 之间的耦合由 \(1/\lvert x-y\rvert\) 在两格上的积分给出，组成一个稠密块。" loading="lazy"><figcaption>两个朝向、格距不同的接触区，格 \(a\) 与格 \(b\) 之间的耦合由 \(1/\lvert x-y\rvert\) 在两格上的积分给出，组成一个稠密块。</figcaption></figure>
+<h4>四、接触格跟着物体转</h4>
+<ul>
+<li><strong>原来的做法</strong>：每步沿固定的世界方向重新铺格。物体一转，格相对材料滑动，格点落到不同的材料点上，压力分布随之跳动，还要定期从头重建接触区。</li>
+<li>
+<p><strong>我们的改法</strong>：接触区出现时在物体上记下一个材料锚点，把格的面内方向存成物体静止坐标系下的向量；之后每步用物体当前的整体转动转回来，再投影到当前接触面上铺格：</p>
+<p>\[u_{\text{rest}}=R_0^{\top}u_0,\qquad u_t=\Pi_{n_t}\big(R_t\,u_{\text{rest}}\big)\]</p>
+</li>
+<li>
+<p>符号：\(u_0\) 为接触区出现时格的面内方向；\(R_t\) 为 \(t\) 时刻物体的整体转动，由 12 维仿射量里的线性变换做极分解 \(A_t=R_tS_t\) 得到；\(n_t\) 为当前接触面法向；\(\Pi_{n}\) 表示投影到与 \(n\) 垂直的平面并归一化。</p>
+</li>
+<li>整式的意思：格的方向固定在物体上，物体转多少格就转多少；投影只修正接触面本身的倾斜。</li>
+<li><strong>效果</strong>：去掉了原来每 20 步强制从头重建一次接触区的步骤。还在做：与沿世界方向铺格的压力分布平滑度对比。</li>
+</ul>
+<figure style="margin:12px 0"><img src="assets/images/fig_tracked_lattice.png" width="1440" height="960" style="width:630px;max-width:100%;height:auto" alt="物体从 \(t\) 到 \(t+\Delta t\) 转过一个角度，接触格随物体一起转；灰色虚线是沿固定世界方向铺的格，作对照。" loading="lazy"><figcaption>物体从 \(t\) 到 \(t+\Delta t\) 转过一个角度，接触格随物体一起转；灰色虚线是沿固定世界方向铺的格，作对照。</figcaption></figure>
+<h3 id="w3-3">网络修正</h3>
+
+<ul>
+<li>
+<p>网络输入若干几何与材料特征，输出一个标量 \(g\)，给骨架能量乘一个倍率：</p>
+<p>\[\begin{aligned}U_{\text{net}}&amp;=U_{\text{sk}}\,e^{g},\qquad y=\ln\frac{U_{\text{ref}}}{U_{\text{sk}}}\\ e_U&amp;=\Big|\frac{U_{\text{net}}}{U_{\text{ref}}}-1\Big|=\big|e^{\,g-y}-1\big|\end{aligned}\]</p>
+</li>
+<li>
+<p>符号：\(U_{\text{sk}}\) 为骨架能量，\(U_{\text{ref}}\) 为标准答案的能量，\(U_{\text{net}}\) 为修正后的能量，\(g\) 为网络输出，\(y\) 为标准答案与骨架能量之比的对数，\(e_U\) 为修正后能量的相对误差。</p>
+</li>
+<li>整式的意思：网络只需要学一个量，就是 \(y\)。倍率用指数写，保证修正后的能量仍为正，且能量差一倍就是 \(g\) 差一个固定量。\(g=0\) 时退回骨架；\(g=y\) 时与标准答案完全一致。</li>
+<li>每项的意思：\(e^{g}\) 是网络给的倍率；\(y\) 是学习目标；\(g-y\) 是网络的对数误差；\(e^{g-y}\) 是修正后能量与标准答案之比，等于 1 时没有误差。</li>
+<li><span class="note-cond">成立条件：\(U_{\text{sk}}\)、\(U_{\text{ref}}\) 都为正，对数才有定义。</span></li>
+<li>设置：网络为两层隐藏层，各 64 单元；训练随机种子取三个的中位数。</li>
+</ul>
+<details><summary><b>推导：误差与 \(g-y\) 的关系</b></summary><ul>
+<li>由 \(y\) 的定义，两边取指数得 \(U_{\text{ref}}=U_{\text{sk}}e^{y}\)。</li>
+<li>与 \(U_{\text{net}}=U_{\text{sk}}e^{g}\) 相除：\(U_{\text{net}}/U_{\text{ref}}=e^{g-y}\)，\(U_{\text{sk}}\) 约掉。</li>
+<li>相对误差是比值减 1 取绝对值，所以 \(e_U=\lvert e^{g-y}-1\rvert\)。</li>
+<li>直观：\(g-y\) 很小时 \(e^{g-y}-1\approx g-y\)，\(e_U\) 约等于网络对数误差的绝对值。</li>
+</ul></details>
+<h3 id="w3-4">训练集</h3>
+
+<ul>
+<li>两类形状对：参数化形状对 12 对（164 条）；真实网格对 11 对，扩到 22 对（不超过 346 条）。合计不超过 510 条。</li>
+<li>按轴补齐的静态配额：</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>轴</th>
+<th>档位</th>
+<th>新增条数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>压深补齐</td>
+<td>现有 11 对补齐 5 档压深</td>
+<td>21</td>
+</tr>
+<tr>
+<td>极浅压</td>
+<td>两档更浅的压深（物体高度的 1/100 和 1/50）</td>
+<td>≤ 22</td>
+</tr>
+<tr>
+<td>刚度比 100 倍</td>
+<td>A 或 B 一侧硬 100 倍，压深三档</td>
+<td>66</td>
+</tr>
+<tr>
+<td>材料与本构</td>
+<td>泊松比 0.45、0.49 与 Gent 超弹性模型，4 个对，压深三档</td>
+<td>36</td>
+</tr>
+<tr>
+<td>新增真实网格几何对</td>
+<td>11 对（其中 4 对只测不训），每对 11 条</td>
+<td>121</td>
+</tr>
+<tr>
+<td>只测不训的外推</td>
+<td>压深为物体高度的 1/2、泊松比 0.499、刚度比 1000 与刚体、三体静置</td>
+<td>22</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>泊松比是横向收缩与纵向拉伸之比，越接近 0.5 材料越不可压缩；Gent 超弹性模型限制材料的最大拉伸量。</li>
+<li>只测不训的 4 对在看到任何结果之前用固定随机种子抽定，防止挑选偏差。</li>
+<li>正式权重用 211 条样本训练：参数化 164 条、真实网格 47 条；按标签排除 42 条（253 → 211）：33 条来自三对动态评测网格（or003、or008、or029），另 9 条是 p06 的 4 条和 or009、or013、or014 的 5 条个别标签（生成失败），这三对几何的其余标签仍在训练集里。训练集内拟合中位误差 7.92%，这只是拟合，不代表泛化。还在做：按配额生产其余标签。</li>
+</ul>
+<figure style="margin:12px 0"><img src="assets/images/w9_10_fig_dataset_gallery.png" width="1950" height="1800" style="width:455px;max-width:100%;height:auto" alt="现有 11 对真实网格中的 9 对：蓝色为压下的物体，橙色为被压的物体，红色为压入位置（终态两体相距不到 1 个网格边长的表面）。" loading="lazy"><figcaption>现有 11 对真实网格中的 9 对：蓝色为压下的物体，橙色为被压的物体，红色为压入位置（终态两体相距不到 1 个网格边长的表面）。</figcaption></figure>
+<h3 id="w3-5">接入动力学与动态测试设计</h3>
+
+<ul>
+<li>接入动力学的方式与 <a href="week7_8.html">Week 7–8「接入动力学」</a> 相同：以修正后的接触能量为势能，两物体按 12 维拉格朗日方程推进，不需要细网格。</li>
+<li>动态评测只测不训：8 组单变量扫描（每组只改一个量，各组共用同一个基准档），都用普通软体网格。分到 3 对网格上共 37 个算例：鸭撞兔跑全部 8 组（19 个），龙撞兔和 or008 各跑速度、刚度比两组（各 9 个）。每个算例记录无量纲速度（撞击速度与波速之比）、最大压深、能量漂移（总能量偏离守恒值的量）和越界率（网络输入超出训练范围的比例）。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>轴</th>
+<th>档位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>撞击速度</td>
+<td>5 档，0.5–20（场景长度单位 / 秒）</td>
+</tr>
+<tr>
+<td>刚度比</td>
+<td>5 档：1、10、100、1000、刚体</td>
+</tr>
+<tr>
+<td>质量比</td>
+<td>3 档：0.1、1、10</td>
+</tr>
+<tr>
+<td>泊松比</td>
+<td>3 档：0.3、0.45、0.49（按各泊松比重算表面模态）</td>
+</tr>
+<tr>
+<td>时间步长</td>
+<td>3 档：0.005、0.015、0.04</td>
+</tr>
+<tr>
+<td>撞击角</td>
+<td>3 档：0°、45°、75°</td>
+</tr>
+<tr>
+<td>自旋</td>
+<td>2 档</td>
+</tr>
+<tr>
+<td>长时程</td>
+<td>1 档：990 步（3 倍时长）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>动态算例的全网格参考解由 libuipc 求出，线性求解（预条件共轭梯度）的相对残差容差官方默认 1e-3，我们收紧到 1e-5。依据是两个算例上的逐档对比（参考解的仿射位移相对 L2 误差；总动量应逐步守恒，漂移是求解误差）：</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>算例</th>
+<th>总动量漂移（默认 → 1e-5）</th>
+<th>默认对 1e-5</th>
+<th>1e-5 对 1e-6</th>
+<th>1e-6 对 1e-7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>鸭压兔基准档</td>
+<td>0.0019 → 0.0001</td>
+<td>0.081%</td>
+<td>0.043%</td>
+<td>0.053%</td>
+</tr>
+<tr>
+<td>刚度比 1000</td>
+<td>0.0493 → 0.0035</td>
+<td>3.20%（物体 B 为 9.47%）</td>
+<td>0.072%</td>
+<td>0.090%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>1e-5 与更紧的档之间差别不到 0.1%，默认容差在高刚度比的算例上偏差到 3.2%，所以参考解用 1e-5。</li>
+<li>结果见「动力学算例」。</li>
+</ul></section>
+<section id="w4"><h2>骨架误差的分布</h2>
+<ul>
+<li>承接：Pipeline 里骨架是不训练的粗模型，先看它在哪些几何上不准。</li>
+<li>做法：14 个只用骨架的端到端算例（从输入形状一步算到能量，能量相对误差取绝对值），每个算例只归一类。同一对物体有不同压深和不同哪个硬的算例，所以同一个名字会出现在多行，但那是不同的算例。所有算例两物体杨氏模量都差 10 倍。误差带符号：正 = 骨架高估，负 = 低估。</li>
+<li>分类是选算例时按预期几何人工定的（每类选几个算例），不是算完后按误差分的。「龙压龙」两格当时按「预期多区接触」选入，当前代码下只有一个接触区，所以按几何单列；「龙压龙 浅」当时归在薄板弯曲，归类判据没有写下来。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>算例（压深）和骨架误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>浅压尖端</td>
+<td>鸭压兔 浅 −8.6%；鸭压鸭 浅 −12.2%；龙压兔 浅 +35.3%</td>
+</tr>
+<tr>
+<td>高刚度比（选算例时的分组名；本批都是 10 倍）</td>
+<td>鸭压鸭 中 −12.1%；鸭压兔 中 −12.8%；兔压龙 浅 +24.6%</td>
+</tr>
+<tr>
+<td>深压宽接触</td>
+<td>鸭压兔 深 −28.0%；兔压龙 深 −49.0%；龙压兔 深 −59.0%</td>
+</tr>
+<tr>
+<td>龙压龙（当前代码下只有一个接触区）</td>
+<td>中压两个算例 +107.7%、+540.5%</td>
+</tr>
+<tr>
+<td>薄板弯曲</td>
+<td>鸭压龙 中 +124.3%、+646.0%；龙压龙 浅 +650.1%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><span style="color:#c0392b"><strong>误差随几何系统地变化，不是随机的</strong></span>：浅压尖端、高刚度比在 35.3% 以内；深压宽接触到 59%；龙压龙和薄板弯曲到 1 倍以上、最多 6.5 倍。</li>
+<li>样本分布：真实网格对以浅压为主，骨架略高估；参数化形状对以深压为主，骨架低估；非默认材料的真实网格样本很少。</li>
+</ul>
+<h3 id="w4-1">分情况看成因</h3>
+
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>样子</th>
+<th>骨架为什么做不好</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>薄板弯曲（鸭压龙、龙压龙）</td>
+<td>压在龙的薄鳍这类薄片上，鳍片整片折弯让位</td>
+<td>候选成因（未做对照实验）：折弯既不是整体仿射，也不是接触处的局部凹陷；12 维仿射和表面模态都不含折弯</td>
+<td>还在做：对照实验（同一薄片加/不加弯曲自由度）确认成因</td>
+</tr>
+<tr>
+<td>龙压龙</td>
+<td>两条盘曲的龙；当前代码下只有一个接触区，大误差不是多区接触造成的</td>
+<td>还在做：分离原因</td>
+<td>配额里补 1–2 个接触分成两处的几何对</td>
+</tr>
+<tr>
+<td>深压宽接触（鸭压兔、龙压兔、兔压龙）</td>
+<td>压得深，接触面积大</td>
+<td>候选成因（未核实）：半空间项基于小应变线弹性，局部大转动会让线弹性能量虚高（见「局部大转动与共旋能量」）</td>
+<td>训练集补深压；接入共旋能量</td>
+</tr>
+</tbody>
+</table></div>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig41.png" width="1624" height="840" style="width:555px;max-width:100%;height:auto" alt="三种变形：仿射变形 12 维可表达；局部凹陷不在 12 维内，但接触能量里的表面模态项能表达；薄件折弯二者都覆盖不了。" loading="lazy"><figcaption>三种变形：仿射变形 12 维可表达；局部凹陷不在 12 维内，但接触能量里的表面模态项能表达；薄件折弯二者都覆盖不了。</figcaption></figure></section>
+<section id="w5"><h2>网络修正与常数倍率的对比</h2>
+<ul>
+<li>承接：上一节看到骨架误差随几何系统变化，所以用网络按几何特征修正；要回答它学到的是否只是整体缩放。</li>
+<li>做法：留一形状对。每次把一个形状对整体拿出来不参与训练，用其余形状对训练，在拿出的这一对上测试，测的是对没见过的形状的泛化。同时对照「常数倍率」：用同样的训练形状对，取「标准答案 / 骨架」的中位数作为一个常数倍率，乘到拿出的那一对上，看网络学到的是不是只是整体缩放。两个系列共用同一个常数。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>形状系列</th>
+<th>只用骨架 中位（第 90 百分位）</th>
+<th>骨架 + 网络</th>
+<th>最优常数倍率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真实网格对（80 条）</td>
+<td>32.2%（296.9%）</td>
+<td><strong>29.5%</strong>（100.3%）</td>
+<td>37.2%（307.2%）</td>
+</tr>
+<tr>
+<td>参数化形状对（164 条）</td>
+<td>46.0%（75.5%）</td>
+<td><strong>16.5%</strong>（58.7%）</td>
+<td>24.6%（59.9%）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><span style="color:#c0392b"><strong>参数化形状对上，网络学到的不只是整体缩放</strong></span>：中位误差降了约三分之二，最优常数做不到。</li>
+<li>这张表用的是较早一版数据的留一形状对评测（参数化 164 条 + 真实网格 80 条）；下一节「训练集需要多少数据」的 24.43% / 29.89% 是之后按训练集组成分臂重做的，结论以那一组为准。</li>
+<li><strong>真实网格对上，收益在尾部</strong>：中位只降 2.7 个百分点，第 90 百分位由 296.9% 降到 100.3%；常数倍率在这一系列上比只用骨架还差，因为训练样本里参数化形状对多（164 条对 80 条），常数由它们决定，套到真实网格上反而偏了。</li>
+<li>第 90 百分位：把误差从小到大排，90% 的样本不超过的那个值。</li>
+</ul></section>
+<section id="w6"><h2>训练集需要多少数据</h2>
+<ul>
+<li>承接：网络在真实网格对上收益小，问题可能在数据量；这一节看数据够不够。</li>
+<li>做法：逐篇核对 12 篇 2020–2026 年论文原文的数据量；再用留出真实网格对的消融决定两类形状对各占多少。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>工作</th>
+<th>求解器与任务</th>
+<th>数据量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dubey 与 Fuhg（2025）</td>
+<td>3D 可变形体接触代理，全 FEM</td>
+<td>两个任务各 25 次仿真</td>
+</tr>
+<tr>
+<td>Li 与 Pfaff 等（2025）</td>
+<td>车身板件碰撞代理，全 FEM</td>
+<td>100 训练 / 50 验证 / 50 测试，共 200 次仿真</td>
+</tr>
+<tr>
+<td>Romero 等（2023）</td>
+<td>神经接触模型</td>
+<td>30 个训练物体、22 个测试物体</td>
+</tr>
+<tr>
+<td>Pfaff 等（2021）</td>
+<td>网格图网络</td>
+<td>1000 训练 / 100 验证 / 100 测试轨迹</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>规模</strong>：现在正式权重只用了 211 条（真实网格 47 条），底下表里的同类工作是它们各自的训练规模，单位不同（仿真次数、轨迹条数），只作量级参考、不说「在同类范围内」；配额表计划的静态标签上限 510 条（含 4 个只测不训的形状对），另有 22 条外推样本只测不训，动态评测只测不训；单条静态标签是一个收敛的 3D 全 FEM-IPC 平衡解。</li>
+<li>消融：在 11 对真实网格（80 条）上留出评测，三种训练集各训一个网络，比中位误差：</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>训练集</th>
+<th>真实网格对中位误差（第 90 百分位）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不修正（只用骨架）</td>
+<td>32.19%（296.85%）</td>
+</tr>
+<tr>
+<td>只用真实网格对</td>
+<td>29.89%（102.16%）</td>
+</tr>
+<tr>
+<td>参数化形状对 + 真实网格对</td>
+<td><strong>24.43%</strong>（97.73%）</td>
+</tr>
+<tr>
+<td>只用参数化形状对（零样本外推）</td>
+<td>426.07%（96,094.36%）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><span style="color:#c0392b"><strong>参数化形状对有帮助，但不能替代真实网格对</strong></span>：加入参数化形状对后中位误差低 5.45 个百分点，按形状对看 11 对里 9 对改善；只用参数化形状对则崩到 426.07%。所以真实网格对的数据要继续扩充。</li>
+<li>网络是否优于最优常数倍率（单侧检验）：只用真实网格对训练时，按形状对的精确检验（n = 11）p = 0.03369；参数化 + 真实网格对训练时 p = 0.000977。</li>
+<li>还在做：压深、刚度比、材料各轴各需要多少数据，随标签生产再测。</li>
+</ul></section>
+<section id="w7"><h2>局部大转动与共旋能量</h2>
+<ul>
+<li>承接：深压宽接触的误差偏大，候选原因是骨架的线弹性在局部大转动下不准；这一节量这个效应。</li>
+<li>
+<p>做法：取标准答案的平衡形变梯度 \(F\)，先扣除物体的整体最佳转动，再在同一个 \(F\) 下用三种本构分别积分弹性能，与标准答案所用的 stable Neo-Hookean（SNH）相比：</p>
+<p>\[\begin{aligned}r_{\text{lin}}&amp;=\frac{E_{\text{lin}}}{E_{\text{SNH}}},\qquad r_{\text{corot}}=\frac{E_{\text{corot}}}{E_{\text{SNH}}},\qquad E_{\bullet}=\int_{\Omega}\psi_{\bullet}(F)\,\mathrm{d}V\\ \psi_{\text{lin}}&amp;=\mu\lVert G\rVert_F^{2}+\tfrac{\lambda}{2}(\operatorname{tr}G)^{2},\quad G=\tfrac12(F+F^{\top})-I\\ \psi_{\text{corot}}&amp;=\mu\lVert S-I\rVert_F^{2}+\tfrac{\lambda}{2}\operatorname{tr}^{2}(S-I),\quad F=RS\end{aligned}\]</p>
+</li>
+<li>
+<p>符号：\(F\) 是形变梯度，在每个四面体内取常数，已扣除物体的整体最佳转动；\(\Omega\) 是物体占据的区域；\(\psi\) 是弹性能密度，\(E_\bullet\) 是总弹性能；\(\mu\)、\(\lambda\) 是 Lamé 参数（\(\mu\) 是剪切模量，\(\lambda\) 与体积变化有关）；\(G\) 是小应变张量；\(F=RS\) 是极分解，\(R\) 是每个四面体剩下的局部转动，\(S\) 是对称的纯拉伸。</p>
+</li>
+<li>整式的意思：同一个形变下用三种本构各算一次总弹性能，再与 SNH 相除，比值为 1 表示该本构算对了。\(r_{\text{lin}}\gg1\) 表示线弹性把局部转动也算成了应变能；\(r_{\text{corot}}\) 已扣除转动，偏离 1 的部分只来自本构本身的非线性。</li>
+<li><span class="note-cond">成立条件：线弹性要求应变和转角都小；共旋式要求每个四面体内形变均匀、四面体没有翻转，极分解才唯一。</span></li>
+<li><span style="color:#c0392b"><strong>线弹性把纯转动算成能量，虚高随转角的四次方增长</strong></span>：一个四面体只有纯局部转动 \(\theta\) 时，\(\psi_{\text{lin}}\approx\tfrac12(\mu+\lambda)\theta^4\)，共旋为零。大转角处错得最多。</li>
+<li>实测：6 对真实网格（压深为物体高度的 1/12 或 1/8，属浅压）的 6 个算例、共 12 个物体上逐四面体算这组比值。比的是物体的总弹性能，不是接触能量 \(U\)：</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>算例</th>
+<th>物体</th>
+<th>\(r_{\text{lin}}\)</th>
+<th>\(r_{\text{corot}}\)</th>
+<th>局部转角 第 90 百分位 / 最大</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>or003</td>
+<td>A / B</td>
+<td>1.02 / 4.11</td>
+<td>0.998 / 0.998</td>
+<td>1.3° / 4.5°；1.1° / 23.7°</td>
+</tr>
+<tr>
+<td>or008</td>
+<td>A / B</td>
+<td>1.01 / 2.80</td>
+<td>0.987 / 0.998</td>
+<td>0.05° / 7.0°；9.3° / 23.0°</td>
+</tr>
+<tr>
+<td>or012</td>
+<td>A / B</td>
+<td>2.65 / 1.04</td>
+<td>0.991 / 0.977</td>
+<td>12.0° / 44.3°；1.6° / 19.3°</td>
+</tr>
+<tr>
+<td>or002</td>
+<td>A / B</td>
+<td>1.11 / 1.06</td>
+<td>0.972 / 0.967</td>
+<td>4.5° / 27.9°；3.3° / 22.9°</td>
+</tr>
+<tr>
+<td>or004</td>
+<td>A / B</td>
+<td>1.02 / 7.88</td>
+<td>0.988 / 1.001</td>
+<td>0.6° / 13.0°；21.5° / 35.3°</td>
+</tr>
+<tr>
+<td>or009</td>
+<td>A / B</td>
+<td>29.73 / 1.05</td>
+<td>0.991 / 0.992</td>
+<td>4.4° / 69.9°；0.7° / 8.6°</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><span style="color:#c0392b"><strong>共旋能量在 12 个物体上都在标准答案的 3.3% 以内，线弹性有 5 个物体虚高到 2.6–29.7 倍</strong></span>：虚高的 5 个物体局部转角最大值为 23°–70°；最大转角不超过 22.9° 的 6 个物体线弹性只差 0.5%–5.7%，但 or008 B 最大转角 23.0° 就虚高 2.80 倍，转角不是干净的分界；转角大也有不虚高的（最大 28° 的物体只差 11%），虚高可能取决于大转角四面体所占的体积，而不只是最大转角（未核实）。</li>
+</ul>
+<figure style="margin:12px 0"><img src="assets/images/fig_rotation_energy_ratio.png" width="1200" height="750" style="width:531px;max-width:100%;height:auto" alt="12 个物体的能量比（纵轴对数）：红点为线弹性，蓝方块为共旋线弹性，虚线为与标准答案相等。共旋都贴在 1 上；线弹性在局部转角大的物体上虚高到数倍。" loading="lazy"><figcaption>12 个物体的能量比（纵轴对数）：红点为线弹性，蓝方块为共旋线弹性，虚线为与标准答案相等。共旋都贴在 1 上；线弹性在局部转角大的物体上虚高到数倍。</figcaption></figure>
+<details><summary><b>推导：线弹性为何把转动算成能量</b></summary><ul>
+<li>纯转动不改变物体的形状，不应产生弹性能。</li>
+<li>设某个四面体只有绕 \(z\) 轴转角 \(\theta\) 的纯局部转动，\(F=R_\theta\)。对称部分 \(\tfrac12(F+F^{\top})\) 里非对角元抵消，剩 \(\operatorname{diag}(\cos\theta,\cos\theta,1)\)，故 \(G=\operatorname{diag}(\cos\theta-1,\cos\theta-1,0)\)。</li>
+<li>代入：\(\lVert G\rVert_F^2=2(1-\cos\theta)^2\)，\(\operatorname{tr}G=-2(1-\cos\theta)\)，所以 \(\psi_{\text{lin}}=2(\mu+\lambda)(1-\cos\theta)^2\)。</li>
+<li>\(\theta\) 小时 \(1-\cos\theta\approx\tfrac12\theta^2\)，所以 \(\psi_{\text{lin}}\approx\tfrac12(\mu+\lambda)\theta^4&gt;0\)。</li>
+<li>共旋式中 \(R=R_\theta\)、\(S=I\)，\(\psi_{\text{corot}}=0\)。</li>
+</ul></details></section>
+<section id="w8"><h2>多区几何：兔压龙</h2>
+<ul>
+<li>承接：骨架误差分布里，真正两区接触的只有兔压龙（龙的杨氏模量是兔子的 10 倍），这里看它的接触长什么样。</li>
+<li>下面的图是标准答案（全网格 IPC 准静态加载）的帧，不是动态对比；这个算例本身在静态训练集里（这对几何 13 条标签中 11 条在训练集，2 条生成失败被排除）。</li>
+<li>压到 10/19 时只有一个区受力（54 个受力节点）；满压深时两个区才同时出现，受力节点分别为 114 和 13。受力按 IPC 的判据：与对方表面距离小于 \(\hat d=0.001\)。</li>
+<li><span style="color:#c0392b"><strong>第二个区来得晚、受力小；骨架在这个算例上的能量误差为 +24.6%</strong></span>（它就是「骨架误差的分布」表里的「兔压龙 浅」；「满压深」指这个算例压到最深的一帧）。两个区各自贡献多少误差还没拆开。</li>
+</ul>
+<figure style="margin:12px 0"><img src="assets/images/or013_Bx10_d8_whole_s0.png" width="541" height="840" style="width:337px;max-width:100%;height:auto" alt="起始状态：兔子（浅红）在上，龙（浅绿）在下。" loading="lazy"><figcaption>起始状态：兔子（浅红）在上，龙（浅绿）在下。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/or013_Bx10_d8_whole_s19.png" width="537" height="790" style="width:420px;max-width:100%;height:auto" alt="满压深（标准答案）。" loading="lazy"><figcaption>满压深（标准答案）。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/or013_Bx10_d8_contact_s10.png" width="315" height="551" style="width:318px;max-width:100%;height:auto" alt="压深 10/19，隐去兔子从上往下看龙：深红是三个顶点都受力的三角片，只有一个区。" loading="lazy"><figcaption>压深 10/19，隐去兔子从上往下看龙：深红是三个顶点都受力的三角片，只有一个区。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/or013_Bx10_d8_contact_s19.png" width="322" height="549" style="width:322px;max-width:100%;height:auto" alt="满压深：两个区同时出现，左侧大片、下方小点。" loading="lazy"><figcaption>满压深：两个区同时出现，左侧大片、下方小点。</figcaption></figure></section>
+<section id="w9"><h2>动力学算例</h2>
+<ul>
+<li>承接：前面都是静态；这里把修正后的接触能量接进 12 维动力学，在同一批算例上和全网格 IPC（标准答案）、只用骨架、Hydro、Winkler 比。</li>
+<li>做法：鸭撞兔为基准（鸭子初速 1.5，兔子静止），每组只改一个量（刚度比、质量比、速度、撞击角等）；质心误差是质心位移轨迹对标准答案的相对 L2 误差。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>算例</th>
+<th>网络法</th>
+<th>只用骨架</th>
+<th>Hydro</th>
+<th>Winkler</th>
+<th>参考解最大转角</th>
+<th>网络法旋转误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基准</td>
+<td><strong>3.1%</strong></td>
+<td>13.4%</td>
+<td>17.5%</td>
+<td>10.5%</td>
+<td>95.2°</td>
+<td>6.3°</td>
+</tr>
+<tr>
+<td>刚度比 10 / 100 / 1000 / 刚体</td>
+<td><strong>2.7% / 3.4% / 3.4% / 3.3%</strong></td>
+<td>18.4%–19.5%</td>
+<td>14.0%–15.6%</td>
+<td>15.8%–17.1%</td>
+<td>93.5°–94.0°</td>
+<td>7.7°–7.8°</td>
+</tr>
+<tr>
+<td>质量比 0.1</td>
+<td><strong>2.7%</strong></td>
+<td>7.8%</td>
+<td>19.6%</td>
+<td>6.6%</td>
+<td>26.3°</td>
+<td>3.2°</td>
+</tr>
+<tr>
+<td>撞击速度 5</td>
+<td>22.2%</td>
+<td>26.7%</td>
+<td><strong>4.9%</strong></td>
+<td>25.6%</td>
+<td>179.8°</td>
+<td>57.3°</td>
+</tr>
+<tr>
+<td>撞击角 75°</td>
+<td>第 16 步停机，各方法都没有结果。两体刚接触的那一步，接触区的网格间距缩到 0.000244，需要 1138×1392 个网格点，超过上限（100 万）。这一步只有一个接触区，与问题 8 的障碍距离 bug 无关。旧版代码也在第 16 步停机，但原因不同（网络法重新找接触区时边界一直重叠）。两版都跑不过这一步，大斜角下接触区网格怎么取还没做对，会后修</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>代码版本：刚度比 10 和 1000 两格用早一版代码跑，两版之间只加了 ABD 方法等与这两格无关的改动，其余五种方法的数值与新版一致；这两格没有 ABD 结果。</li>
+<li><span style="color:#c0392b">撞击速度 5 这一格 Hydro 最好</span>：质心误差 Hydro 4.9%，网络法 22.2%、只用骨架 26.7%、Winkler 25.6%、ABD 22.4%；旋转误差 Hydro 13.6°，网络法 57.3°、只用骨架 58.7°、Winkler 56.4°、ABD 35.1°（标准答案转了 179.8°）。峰值总弹性能是标准答案的 1.490（网络法）/ 13.86（只用骨架）/ 0.409（Hydro）/ 10.76（Winkler），只用骨架和 Winkler 偏到十倍以上，网络修正把它拉回到 1.49 倍。网络被调用 107 次，15 次有特征超出训练范围，其中 7 次超出容忍度。</li>
+<li>
+<p>质量比 0.1：峰值总弹性能是标准答案的 1.158（网络法）/ 1.125（只用骨架）/ 0.349（Hydro）/ 1.129（Winkler）；ABD 质心误差 15.3%、旋转误差 16.3°。网络被调用 113 次，56 次有特征超出训练范围，其中 46 次超出容忍度。旋转误差网络法 3.2°，只用骨架 3.0°、Winkler 3.1°，三者相近；Hydro 12.0°。</p>
+</li>
+<li>
+<p><span style="color:#c0392b"><strong>刚度比一直扫到刚体，网络法的质心误差都在 3.4% 以内，是骨架、Hydro、Winkler 的七分之一到四分之一</strong></span>；基准档 Winkler 10.5% 优于骨架和 Hydro，但仍是网络法的三倍多；参考解转了近 95°，网络法的旋转均方根误差在 8° 以内。刚度比 100 倍以上到刚体这几格是网络训练范围外的外推：网络被调用 60 次，60 次都有输入超出训练范围。</p>
+</li>
+<li>加上纯仿射体（ABD）重跑刚度比 100 倍和刚体两格：质心误差网络法 3.35% / 3.33%，ABD 15.77% / 15.77%，其余方法与上表一致。峰值总弹性能是标准答案的多少倍：网络法 1.362 / 1.367，只用骨架 1.246 / 1.249，Winkler 1.226 / 1.229，Hydro 0.549 / 0.553（ABD 是刚体模型，不适用）。<span style="color:#c0392b">这一项网络法不占优</span>，且 60 次调用里有 57 次超出容忍度。</li>
+<li>同一基准算例的保留：接触区局部形变误差 92.41%；网络输入越界检查 76 次里 17 次有特征超出训练范围、其中 13 次超出容忍度。同一代码两次独立运行质心误差 3.12366% 对 3.12335%，相对差约 1e-4。</li>
+<li>刚度比 100、1000、刚体，以及龙撞兔的刚度比 10，在动态冲击下都不再中途停机。龙撞兔的精度见「方法适用范围」：刚度比 1000 时网络法 29.75%，Hydro 1.82%，还不行。</li>
+</ul>
+<h3 id="w9-1">大变形碰撞</h3>
+
+<ul>
+<li>鸭撞兔高速撞击（初速 −20，140 步，软–软）：全程没有中途停机。峰值总弹性能是标准答案的多少倍：网络法 0.939、只用骨架 1.072、Hydro 0.258、Winkler 0.989（ABD 是刚体模型，不适用）。质心误差：网络法 32.26%、只用骨架 34.08%、Hydro 14.17%、Winkler 28.24%、ABD 20.78%。<span style="color:#c0392b">这一格质心误差我们比 Hydro、ABD、Winkler 都差</span>；标准答案里兔子转了 179.1°，压深不报。网络 39 次调用里 1 次有特征超出训练范围，网络基本在训练范围内。质心误差 95% 以上来自分离后的横向（z）速度：网络法、只用骨架、Winkler 三者给出的横向冲量都约为标准答案的 2.8 倍（鸭子分离后 z 向速度 −6.32 / −6.71 / −5.97，标准答案 −2.28），Hydro 与标准答案一致（−2.09）。网络法和只用骨架几乎相同，横向冲量偏大不是网络带来的；为什么偏大还没查。</li>
+<li>鸭撞密度降到 1/10 的兔子（初速 −5，330 步，软–软，or029 是训练时排除的几何）：全程没有中途停机。质心误差：网络法 9.74%、只用骨架 29.50%、Hydro 17.59%、Winkler 28.64%、ABD 9.47%，网络修正把骨架的误差降到三分之一，和 ABD 相当（ABD 略好）。峰值总弹性能是标准答案的 1.308（网络法）/ 1.181（只用骨架）/ 0.261（Hydro）/ 1.177（Winkler），这一项网络法偏高。<span style="color:#c0392b">旋转误差网络法最差</span>：标准答案里兔子转了 89.0°，旋转均方根误差网络法 74.2°、只用骨架 47.2°、Winkler 42.4°、Hydro 31.0°、ABD 54.5°。标准答案滑移了上方物体高度的 85.3%、转角远超 5°，压深按规则不报。网络被调用 69 次，27 次有特征超出训练范围，其中 20 次超出容忍度。</li>
+</ul>
+<figure style="margin:12px 0"><img src="assets/images/w9_11_peak_duck_bunny_v20.png" width="1760" height="820" style="width:615px;max-width:100%;height:auto" alt="鸭撞兔，撞击速度 20（训练时排除的几何）：峰值接触帧，标准答案 / 网络法 / 只用骨架 / Hydro 并排。网络法峰值总弹性能是标准答案的 0.939 倍；质心误差网络法 32.26%，Hydro 14.17% 更好。网络 39 次调用里 1 次有特征超出训练范围。" loading="lazy"><figcaption>鸭撞兔，撞击速度 20（训练时排除的几何）：峰值接触帧，标准答案 / 网络法 / 只用骨架 / Hydro 并排。网络法峰值总弹性能是标准答案的 0.939 倍；质心误差网络法 32.26%，Hydro 14.17% 更好。网络 39 次调用里 1 次有特征超出训练范围。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w9_11_peak_duck_bunny_rho10_v5.png" width="1760" height="820" style="width:615px;max-width:100%;height:auto" alt="鸭撞密度 1/10 的兔子，撞击速度 5（训练时排除的几何）：峰值接触帧。质心误差网络法 9.74%，比只用骨架的 29.50% 降到三分之一；但旋转误差网络法 74.2°，五种方法里最差，峰值总弹性能 1.308 倍，偏高。" loading="lazy"><figcaption>鸭撞密度 1/10 的兔子，撞击速度 5（训练时排除的几何）：峰值接触帧。质心误差网络法 9.74%，比只用骨架的 29.50% 降到三分之一；但旋转误差网络法 74.2°，五种方法里最差，峰值总弹性能 1.308 倍，偏高。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w9_11_peak_duck_bunny_baseline.png" width="1760" height="820" style="width:615px;max-width:100%;height:auto" alt="鸭撞兔基准算例：峰值接触帧。质心误差网络法 3.1%，只用骨架 13.4%，Hydro 17.5%，Winkler 10.5%。" loading="lazy"><figcaption>鸭撞兔基准算例：峰值接触帧。质心误差网络法 3.1%，只用骨架 13.4%，Hydro 17.5%，Winkler 10.5%。</figcaption></figure></section>
+<section id="w10"><h2>方法适用范围</h2>
+<ul>
+<li>承接：前面的算例都在方法的前提之内；这一节按 8 类边界情形，先从原理说它该不该成立，再拿实测对照。</li>
+<li>判据：只看原理列。方法的四条前提（准静态接触能量、只有法向力、变形能由 12 维仿射加表面模态表达、接触区能沿法向投影铺格）全部成立叫「范围内」，有一条不成立叫「范围外」，要另加核、要训练覆盖或只在部分参数下成立叫「有条件」。实测列只用来对照，不用来改判；范围内但实测不好的单独列在本节结论里。</li>
+<li>静态列的比值是骨架能量与标准答案之比（写成「直接比值 → [区间]」，区间是扣除标准答案已知偏差（线性单元偏硬、仿真提前停止等）后的范围，不是格距加密后的范围）；动态列是质心误差。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>情形</th>
+<th>原理</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高速撞击</td>
+<td>范围外：骨架是准静态接触能量，撞击时间短到与弹性波传播时间相当时不成立</td>
+<td>撞击速度 5：质心误差网络法 22.2%，Hydro 4.9%；撞击速度 20：网络法 32.26%，Hydro 14.17%（见「大变形碰撞」）；撞击速度 10（旧版代码，未重跑）：网络法 44.3%，Hydro 20.5%</td>
+</tr>
+<tr>
+<td>大变形 / 深压</td>
+<td>骨架的半空间项是小应变线弹性，深压必然偏；网络修正把范围往中等深压延伸</td>
+<td>动态基准算例网络法 3.1%，骨架 13.4%，Hydro 17.5%；更深的两格在验证中停机：鸭撞兔质量比 10、速度 8，网络法第 80 步压到物体高度的 53.2%，第 99 步接触区扩到需要 916×1714 个格子，超过接触格点总数 100 万的上限；训练集几何龙撞龙（or014）速度 3.5 的短测在第 23 步就因同一类原因停机（1042×1529 格），说明这是大变形的主要卡点，不只在极端深压时出现；龙撞龙速度 5，第 60 步压到 38.8%，第 73 步出现一块 87 格的重叠没有归入任何接触区。两处都是接触区准备的规则缺口，不是柔度模型本身失效：前一处是接触窗口按重叠范围变大，格距却仍按局部接触尺度取得很细，两者不联动；后一处是只靠接触距离阈值才算重叠的一块没有归属规则。这是已知缺口，没有靠放宽上限或容忍度绕过去</td>
+</tr>
+<tr>
+<td>斜撞 / 擦碰 / 摩擦</td>
+<td>摩擦不在范围内（只有法向、无摩擦）；斜撞有<span class="note-cond">条件：法向投影铺格在大斜角下失效</span></td>
+<td>动态 45°：网络法 7.43%（Hydro 3.61%）；75° 第 16 步停机；自旋：34.95%（Hydro 15.08%）；摩擦还没做</td>
+</tr>
+<tr>
+<td>薄件 / 尖棱</td>
+<td>纯半空间不成立；加表面模态和层、板核可延伸</td>
+<td>薄层算例：只用 Love 解 −25.6%，加层核 ≤ 0.03%；薄板加板核 ≤ 1.3%；尖棱、两侧都薄和动态还没有可核对的结果</td>
+</tr>
+<tr>
+<td>多区 / 非凸</td>
+<td>凸或鞍形的多片接触在范围内（跨区耦合块）；凹陷、孔、自接触有条件</td>
+<td>兔压龙两区 +24.6%；接触区划分改为把斜对角相邻的格也连在一起后，6 处动态停机里有 3 处这一步能算过去；孔、夹持、自接触还没测</td>
+</tr>
+<tr>
+<td>刚度反差大 / 刚软</td>
+<td>在范围内（等效柔度 \(1/E^*=1/E&#x27;_A+1/E&#x27;_B\)，刚体一侧不含模态）；网络需要刚度比的训练覆盖</td>
+<td>鸭撞兔 10 倍到刚体：2.7%–3.4%（骨架 18.4%–19.5%，Hydro 14.0%–15.6%），但 100 倍以上 60/60 次超出训练范围；龙撞兔 1000 倍 29.75%（Hydro 1.82%）</td>
+</tr>
+<tr>
+<td>大转动</td>
+<td>中低速下整体转动在范围内（共旋坐标系）；高速或低密度的大翻转不在范围内；大的非仿射局部弯曲不在范围内</td>
+<td>动态参考解转 93.5°–95.2° 时网络法旋转误差 6.3°–7.8°；撞击速度 5（转 179.8°）网络法 57.3°、Hydro 13.6°；兔子密度 1/10（转 89.0°）网络法 74.2°、Hydro 31.0°；三点弯曲还没测</td>
+</tr>
+<tr>
+<td>三体以上</td>
+<td>数学上可推广到多对接触区，代价随区数平方增长</td>
+<td>静态只有三体静置的外推样本；动态代码只支持两体，还没做</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><span style="color:#c0392b"><strong>鸭撞兔中低速算例上，刚度反差（到刚体）和撞后整体转动都在范围内；高速、大斜角、摩擦、三体以上在范围外</strong></span>。网络法不如 Hydro 或骨架的格：撞击速度 5 和 20、45° 斜撞（7.43%，Hydro 3.61%）、自旋撞击（34.95%，Hydro 15.08%）、龙撞兔刚度比 1000（29.75%，Hydro 1.82%）、刚体鸭撞软兔（19.43%，骨架 8.62%）；尖棱和薄件需要另加核。旋转是对力矩和转轴敏感的累积量：两个大翻转格（撞击速度 5、兔子密度 1/10）里我们都落后于 Hydro；兔子密度 1/10 那格里，网络修正让兔子的旋转变差（74.2°，只用骨架 47.2°）。六种方法都不含摩擦，差距不是摩擦造成的。</li>
+</ul></section>
+<section id="w11"><h2>与 baseline 对比</h2>
+<ul>
+<li>承接：前面几节都是和标准答案比；最后看和其他方法比。</li>
+<li><span style="color:#c0392b"><strong>每个方法只在它支持的接触类型上比</strong></span>，按两个物体的软硬分四类（前一个是运动的物体，两个几何不同，顺序有关）：</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>接触类型</th>
+<th>参与对比的方法</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>软–软</td>
+<td>我们、只用骨架、Hydro、Winkler、Hertz（只在 \(a/R_e&lt;1\) 时）、纯仿射体（ABD），都和全网格 IPC 标准答案比</td>
+<td>已有（见「动力学算例」和下面 Hertz）。加上 ABD 的鸭撞兔基线（330 步）：质心误差我们 3.12%、只用骨架 13.40%、Hydro 17.46%、Winkler 10.48%、ABD 16.57%；峰值总弹性能是标准答案的 1.249 / 1.175 / 0.484 / 1.151 倍（依次同上，ABD 是刚体模型，这一项不适用）</td>
+</tr>
+<tr>
+<td>软–刚</td>
+<td>上面这些；Romero 2023 只进这一类（它只训练过被撞体是刚体的情形）</td>
+<td>鸭子（运动，杨氏模量 1e5）撞兔子，兔子从 10 倍硬一直扫到刚体（见「动力学算例」）。加上 ABD 重跑兔子为刚体的一格（330 步）：质心误差我们 3.33%、只用骨架 19.49%、Hydro 13.99%、Winkler 17.12%、ABD 15.77%，峰值总弹性能是标准答案的 1.367 / 1.249 / 0.553 / 1.229 倍（ABD 不适用）；标准答案里鸭子转了 93.5°，压深不报。质心误差我们最好，<span style="color:#c0392b">但网络 60 次调用全部有特征超出训练范围、其中 57 次超出容忍度，属于训练外推，峰值弹性能也比只用骨架和 Winkler 偏离得多</span>；Romero 只有它自己在 7 对上的数，同场景同口径对比还没做</td>
+</tr>
+<tr>
+<td>刚–软</td>
+<td>上面这些（不含 Romero）</td>
+<td>鸭子换成刚体撞软兔子（鸭撞兔基线，330 步），质心误差我们 19.43%、只用骨架 8.62%、Hydro 28.99%、Winkler 7.80%、ABD 16.43%，峰值总弹性能是标准答案的 1.189 / 1.063 / 0.456 / 1.052 倍（ABD 不适用）；标准答案里兔子转了 108.2°，压深不报。<span style="color:#c0392b">这一格我们比只用骨架和 Winkler 都差</span>：网络 68 次调用全部有特征超出训练范围、其中 64 次超出容忍度，属于训练外推</td>
+</tr>
+<tr>
+<td>刚–刚</td>
+<td>ABD、RigidFormer、Hydro（用 Genesis SAP 的刚–刚 hydroelastic；Drake 的 hydroelastic 不支持刚–刚），和标准答案比</td>
+<td>还没做；我们的方法要求至少一侧可变形，两侧都刚时不适用，不进这一类对比</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Hertz（在标准答案的每一帧状态上回放 Hertz 公式，鸭压兔 3 个动态算例）</strong>：Hertz 只在接触半径小于曲率半径时成立（a/R_e &lt; 1）。3 个算例里只有撞击速度 0.5 的那个满足前提（a/R_e = 0.73），Hertz 的能量误差为 249.8%。另两个算例（基准速度、步长 0.005）a/R_e = 1.12，超出 Hertz 的前提，不作对照（能量误差 530.6%、545.7%，只作记录）。当前数是在默认容差的参考解上算的。</li>
+<li>
+<p><strong>速度</strong>：五种方法（参考解、网络法、只用骨架、Hydro、Winkler）用同一个计时口径，只计物理步进（参考解只计求解器推进一步，Hydro 只计 Drake 推进一步，骨架类方法只计接触力与积分；记录、评测都不计），各方法在同一块 GPU 上交替跑，抵消显卡负载漂移。</p>
+</li>
+<li>
+<p>每步物理耗时的中位数（鸭撞兔基线 45 步，同一块 GPU）：我们 130–162 ms，只用骨架 81–104 ms，Hydro 47–50 ms，Winkler 36–40 ms，全网格 IPC 标准答案 91 ms。同一版本两次重复相差超过 10%，所以只作量级参考，不报加速比。我们目前比只用骨架慢，主要慢在少数几步：比如第 3 步重新找接触用了 5546 ms，只用骨架同一步只用 41.7 ms。这些慢步和 GPU 冷启动（第一次加载计算模块、申请显存）一一对应，提前加载后这一步降到 106 ms，说明不是算法本身慢；排除冷启动后的正式对比还没有。</p>
+</li>
+<li>
+<p><strong>网络法每步耗时拆分</strong>（鸭撞兔基线，前 45 步去掉 5 步预热后的 40 个接触步，单位 ms/步）：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>均值</th>
+<th>中位数</th>
+<th>占物理步（均值）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>物理步（整步 157.6 减去评测 40.6）</td>
+<td>117.0</td>
+<td>—</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>接触区准备（找接触点、射线求交、间隙）</td>
+<td>58.3</td>
+<td>43.5</td>
+<td>50%（按中位数 37%）</td>
+</tr>
+<tr>
+<td>QP 求解</td>
+<td>21.3</td>
+<td>—</td>
+<td>18%</td>
+</tr>
+<tr>
+<td>柔度矩阵组装</td>
+<td>20.3</td>
+<td>16.1</td>
+<td>17%</td>
+</tr>
+<tr>
+<td>网络推理</td>
+<td>3.5</td>
+<td>3.5</td>
+<td>3%</td>
+</tr>
+<tr>
+<td>评测（算压入深度等，不计入物理耗时）</td>
+<td>40.6</td>
+<td>41.6</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>按中位数，接触区准备（43.5 ms）仍是物理步里最大的一项，是提速的第一项；它的均值被上面说的冷启动慢步拉高（射线求交均值 23.6、中位数 7.6），按均值占 50%，按中位数 43.5 ms 占 37%（物理步只有均值 117.0，所以后一个占比是拿中位数除以均值，只作参考）。QP 和柔度组装各占不到二成，网络推理只占 3%。评测那 40.6 ms 主要是对两个表面（55996 和 80740 个面）算压入深度，只是为了出指标，物理计时在它之前已停，所以速度对比不含它。这次计时本身有漂移（同一方法两次墙钟 18.0 s 与 12.6 s），表里的数只看各部分的相对占比。</p>
+</li>
+<li>
+<p>对比方法的出处与在本项目里的角色：</p>
+</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>出处</th>
+<th>核心假设</th>
+<th>本项目里的角色</th>
+<th>链接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全网格 IPC（libuipc）</td>
+<td>Li 等，Incremental Potential Contact: Intersection- and Inversion-free, Large-Deformation Dynamics，ACM TOG 39(4)，SIGGRAPH 2020</td>
+<td>全细网格非线性有限元 + 光滑对数障碍，保证不穿透</td>
+<td>标准答案：静态标签与动态参考轨迹</td>
+<td><a href="https://doi.org/10.1145/3386569.3392425">DOI 10.1145/3386569.3392425</a></td>
+</tr>
+<tr>
+<td>ABD</td>
+<td>Lan 等，Affine Body Dynamics: Fast, Stable and Intersection-free Simulation of Stiff Materials，ACM TOG 41(4)，SIGGRAPH 2022</td>
+<td>每体 12 维仿射 + 近刚体正交惩罚</td>
+<td>我们沿用它的 12 维状态；它不含局部接触柔度，不作软体基线</td>
+<td><a href="https://doi.org/10.1145/3528223.3530064">DOI 10.1145/3528223.3530064</a>；<a href="https://arxiv.org/abs/2201.10022">arXiv:2201.10022</a></td>
+</tr>
+<tr>
+<td>Hydro（Drake）</td>
+<td>Elandt 等，A pressure field model for fast, robust approximation of net contact force and moment between nominally rigid objects，IROS 2019；Masterjohn 等，Velocity Level Approximation of Pressure Field Contact Patches，RA-L 2022</td>
+<td>预算压力场，等压面上积分面力；局部弹性地基的推广，无远场耦合</td>
+<td>主要动力学对比（官方 pydrake）</td>
+<td><a href="https://arxiv.org/abs/1904.11433">arXiv:1904.11433</a>；<a href="https://arxiv.org/abs/2110.04157">arXiv:2110.04157</a></td>
+</tr>
+<tr>
+<td>Winkler</td>
+<td>Winkler 1867；公式按 Bei 与 Fregly，Med. Eng. Phys. 2004，Eq. 1</td>
+<td>互不相连的弹簧床，忽略点与点间的弹性耦合</td>
+<td>解析弹簧床对比</td>
+<td>Bei 与 Fregly 2004：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1680082/">PMC1680082</a>；Winkler 1867 原书本地未核实</td>
+</tr>
+<tr>
+<td>Hertz</td>
+<td>Hertz 1882；Johnson，Contact Mechanics，1985</td>
+<td>小应变、单点非共形接触，要求接触半径小于曲率半径（\(a/R_e&lt;1\)）</td>
+<td>点接触解析对比</td>
+<td>本地未核实（1882 原文与 1985 教材无在线链接）</td>
+</tr>
+<tr>
+<td>Romero 系列</td>
+<td>Romero 等，Learning Contact Corrections for Handle-Based Subspace Dynamics（SIGGRAPH 2021）；Contact-Centric Deformation Learning（SIGGRAPH 2022）；Learning Contact Deformations with General Collider Descriptors（SIGGRAPH Asia 2023）</td>
+<td>子空间上学习运动学局部形变；只支持软–刚接触</td>
+<td>神经接触形变对比（官方 2023 代码）</td>
+<td>2021 <a href="https://doi.org/10.1145/3450626.3459875">DOI 10.1145/3450626.3459875</a>；2022 <a href="https://doi.org/10.1145/3528223.3530182">DOI 10.1145/3528223.3530182</a>；2023 <a href="https://doi.org/10.1145/3610548.3618229">DOI 10.1145/3610548.3618229</a></td>
+</tr>
+<tr>
+<td>RigidFormer</td>
+<td>Dou 等，RigidFormer: Learning Rigid Dynamics using Transformers，NeurIPS 2026</td>
+<td>点云 Transformer，严格刚体</td>
+<td>相关工作；不支持软体，只能在刚体对撞上比（还没做）</td>
+<td><a href="https://arxiv.org/abs/2605.09196">arXiv:2605.09196</a></td>
+</tr>
+<tr>
+<td>MeshGraphNets</td>
+<td>Pfaff 等，Learning Mesh-Based Simulation with Graph Networks，ICLR 2021</td>
+<td>细网格图网络消息传递</td>
+<td>文献谱系对照，未训练运行</td>
+<td><a href="https://arxiv.org/abs/2010.03409">arXiv:2010.03409</a></td>
+</tr>
+<tr>
+<td>Embedded IPC</td>
+<td>Du 等，Embedded IPC: Fast and Intersection-free Simulation in Reduced Subspace for Robot Manipulation，ICRA 2025</td>
+<td>粗嵌入网格算弹性，细表面算 IPC 接触</td>
+<td>文献谱系对照（无官方代码）</td>
+<td><a href="https://arxiv.org/abs/2409.16385">arXiv:2409.16385</a></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>精度（Week 7–8 的 110 步动态算例，指标是峰值压缩误差，和本页「动力学算例」里 330 步的质心轨迹误差不是同一个量）：龙撞兔深压峰值压缩误差 Hydro 30.30%、我们 1.61%；鸭撞兔小压深 Hydro 29.57%、我们 2.17%；Winkler 27.66%（鸭撞兔）、28.68%（龙撞兔）、67.75%（小压深）。这些都是旧参考解上的数，不和本页新参考解（线性求解容差 1e-5）上的数混在一起比。</li>
+<li>RigidFormer 只做刚体（原文每步把点云投影到刚体运动，软体列为未来工作），软体碰撞不在它的适用范围内，所以不拿它在鸭撞兔上的结果和我们比；要比只能在刚体或接近刚体的对撞上比，还没做。</li>
+<li>Romero 2023 只支持软–刚接触，所以只在它的定义域内报（软–刚 7 对，每对留出测试的接触区局部形变误差，官方半径 / 按尺度缩放半径两套）：官方半径 14.29%–61.75%，鸭压兔一对 30.14%；按尺度缩放半径 8.83%–90.00%，鸭压兔一对 41.76%。</li>
+</ul></section>
+<section id="w12"><h2>问题与归因</h2>
+<ul>
+<li><strong>问题 1：薄板弯曲误差大。</strong> 鸭压龙、龙压龙误差 124.3%–650.1%，鳍片整片折弯。候选成因（未做对照实验）：12 维仿射和表面模态都不含折弯；若对照实验确认，需要在粗模型里加弯曲自由度。</li>
+<li><strong>问题 2：龙压龙误差到数倍，但不是多区接触造成的。</strong> 龙压龙 107.7%、540.5%，当前代码下这两格只有一个接触区；真正两区接触的兔压龙为 +24.6%。还在做：分离龙压龙的成因。</li>
+<li><strong>问题 3：真实网格对上网络对中位误差改善有限。</strong> 参数化 + 真实网格对训练也只到 24.43%（不修正 32.19%）；只用参数化形状外推到真实网格崩到 426.07%，所以要扩真实网格对。</li>
+<li><strong>问题 4：局部大转动让线弹性能量虚高。</strong> 12 个物体里 5 个虚高 2.6–29.7 倍，共旋都在 3.3% 以内；这是深压宽接触误差偏大的候选成因（未核实：上面 12 个物体都是浅压，深压的比值和共旋接入骨架后的误差还在做）。</li>
+<li><strong>问题 5：动态碰撞下的局部形变还没做对。</strong> 鸭撞兔基线算例接触区局部形变误差 92.41%；在鸭撞兔（初速 −1.5）上，用标准答案给出 3D 模态系数的上限测试能压到 0.19%，说明模态基表达得了（这是逐步拟合标准答案位移得到的上限，不是从接触力读出）。在线 3D 读出整段算是 97.54%–105.38%，其中第 36–72 步占误差分母 92%；这段两边都还在接触（第 76 步前后同时分开），总弹性能也同量级（第 40 步我们 4849、标准答案 3860），差在局部表面位移的分布，原因还在查。在前 33 个接触步上比：只用法向 69.72% → 标量读出 53.13% → 3D 读出 31.88%，上限 1.37%。还在做。</li>
+<li><strong>问题 6：高速与大斜角撞击超出范围。</strong> 见「方法适用范围」。</li>
+<li><strong>问题 7：网络法卸载段的接触力会突跳。</strong> 鸭撞兔基线算例第 69 步，网络法的质心力从 1662 跳到 4485（标准答案 1714）。用同一份代码逐步重放，和原结果逐位一致，并把力拆成各项：突跳的 99.7% 来自网络倍率对压深的导数突变。根因是网络由 3 个模型取中位数：中位数换了一个模型时值连续、导数不连续，而力正是能量的导数。试过的处理：改用光滑的聚合（平均）。静态精度已比完：同一训练好的 3 个模型、211 个训练样本，取中位数和取平均的误差中位数 7.92% 与 8.07%、p75 14.89% 与 14.72%、p90 24.89% 与 24.90%，差别不超过 0.18 个百分点，平均不损静态精度。动态已在鸭撞兔基线上比了一格（330 步，只换聚合方式）：最大逐步力跳变从 10667 降到 3152（−70%），与标准答案力曲线的 L2 差从 20530 降到 9652（−53%），卸载段不再来回跳；但质心误差从 3.10% 变成 3.38%（身体 A，质心位移轨迹的相对 L2 误差）。不同几何的一格（龙撞龙，初速 −5，30 步，只覆盖接触前段）：最大逐步力跳变从 22501 降到 4105（−82%），与标准答案力曲线的 L2 差从 24371 降到 9930（−59%），质心误差 3.50% 对 3.49%，没有变差。鸭撞兔高速一格（初速 −20，140 步）：最大逐步力跳变降 19%，L2 差降 22%，但质心误差从 33.07% 变成 35.14%（同样只算身体 A，所以和「大变形碰撞」里两体合算的 32.26% 不是同一个量）。<span style="color:#c0392b">结论：平均聚合三格都让力曲线更平滑，但三格里有两格质心误差变差，没达到「所有动态算例质心误差都不变差」的采用标准，所以不换，仍用中位数。</span>卡住的仍是卸载段力突跳本身。</li>
+<li><strong>问题 8：多个接触区、格距不同时，接触障碍距离被缩小（已证实的 bug）。</strong> 求解时所有接触区按最小格距统一，每个区的约束行乘了面积比 \(a_k=(h_k/h_{\min})^2\)（第 \(k\) 个接触区的格子面积是最小格子的几倍），但加到约束上的障碍距离没有乘，格距较大的区障碍距离实际变成原来的 \(1/a_k\)。单变量对照（同一个双接触区系统，只改另一区格距）：主接触区 \(a_k=4\) 那一档合力少 3.3%、总能量少 5.8%；乘上 \(a_k\) 后四档合力一致到 5e-5、总能量一致到 2e-4。单接触区或各区格距相同时 \(a_k=1\)，不受影响。影响范围：静态求解路径的力和能量直接受影响；动态对比里最终求解不加障碍距离，只有多个接触区、格距不同时的格距选择受影响。本页已报算例里有多少步受影响还没统计，不能说没有影响；修复后重跑对比。</li>
+</ul></section>
+<section id="w13"><h2>下一步</h2>
+<ul>
+<li><strong>数据与模型</strong>：按配额生产静态标签（重点补真实网格对），重训最终模型，在最终代码上重出留一形状对、外推测试，以及网络修正与常数倍率的对比。</li>
+<li><strong>动态精度</strong>：局部形变的在线 3D 读出；共旋能量接入骨架；查清高速大翻转时旋转误差大、卸载段接触力突跳（问题 7）的成因并给出修法。</li>
+<li><strong>速度</strong>：五种方法用同一口径在同一块 GPU 上对比速度，按实测耗时最大的几项提速。</li>
+</ul></section>
+</article><footer class="pagefoot"><span>Neural-IPC 周汇报</span><a href="#content">返回顶部 ↑</a></footer></main></div>
+<dialog id="image-viewer" aria-label="放大查看图片"><button type="button" id="close-viewer" aria-label="关闭大图">关闭 ×</button><img alt=""><p>点击图片外区域或按 Esc 关闭</p></dialog>
+<script>
+(() => {
+  const contents = document.querySelector('#contents');
+  const desktop = matchMedia('(min-width: 721px)');
+  if (contents) {
+    const syncMenu = () => { contents.open = desktop.matches; };
+    syncMenu();
+    desktop.addEventListener('change', syncMenu);
+    contents.addEventListener('click', e => { if (e.target.closest('a') && !desktop.matches) contents.open = false; });
+  }
+  const links = [...document.querySelectorAll('#contents a[href^="#"]')];
+  const targets = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  const progress = document.querySelector('#progress');
+  let scheduled = false;
+  function update() {
+    scheduled = false;
+    const h = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (h > 0 ? 100 * scrollY / h : 0) + '%';
+    let cur = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= 150) cur = i; });
+    links.forEach((a, i) => {
+      a.classList.toggle('active', i === cur);
+      if (i === cur) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
+  const viewer = document.querySelector('#image-viewer');
+  let opener;
+  function openImage(img) {
+    opener = img;
+    viewer.querySelector('img').src = img.currentSrc || img.src;
+    viewer.querySelector('img').alt = img.alt;
+    viewer.showModal();
+  }
+  document.querySelectorAll('article img').forEach(img => {
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.addEventListener('click', () => openImage(img));
+    img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openImage(img); } });
+  });
+  document.querySelector('#close-viewer').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('close', () => opener && opener.focus({ preventScroll: true }));
+})();
+</script>
+<script type="application/json" id="annot-renames">{"tex": {}, "text": {}}</script>
+<script>
+(() => {
+  'use strict';
+  const main = document.querySelector('main');
+  const article = main && main.querySelector('article');
+  if (!article) return;
+
+  /* ---------- 1. 常量 ---------- */
+  const CFG = {
+    version: 1,
+    colWidth: 920, asideWidth: 245, gap: 50, sidePad: 32, narrowPad: 16,   // 与 html_parts.PAGE_CSS 的桌面版式一致
+    quoteLen: 30,        // TextQuote 前后各存多少字
+    glyphLen: 8,         // 公式锚点：被锚符号前后各存几个符号
+    nearPx: 30,          // 笔没圈住任何内容（下划线、箭头、旁注）时，取离笔画这么近以内最近的那个字 / 符号
+    coverCtxAccept: 0.3, // 圈住的关键词在页面上出现好几处时，周围文字与原段落的二元组相似度至少这么高才认
+    coverNearAccept: 0.8, // ……或者紧挨着它的前 / 后 10 字与原来的相似度至少这么高（段落别处改了、这一句没改）
+    penWidth: 2.4, hlWidth: 16, eraseRadius: 12, undoLimit: 60,
+    colors: { red: '#d62828', blue: '#1f5fbf', black: '#1d232b', yellow: '#ffd400' },
+  };
+  const PAGE_NAME = location.pathname.split('/').pop() || 'index.html';
+  // 页面版本号（build_site 嵌入；快照页是笔当初画的那一版的版本号）：笔画下时记进 drawn.page，保存时记进 savedOn
+  const PAGE_VERSION = typeof window.NIPC_PAGE === 'string' ? window.NIPC_PAGE : '';
+  const STORE_KEY = 'nipc-notes:' + location.pathname;
+  const UI_KEY = 'nipc-notes-ui';
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const TEXT_BLOCK_SEL = 'p, li, figcaption, blockquote, pre, summary, dt, dd, td, th, h1, h2, h3, h4, h5, h6, .lead, div';
+  const TARGET_SEL = 'img, video, mjx-container[display="true"], td, th, h1, h2, h3, h4, h5, h6, ' +
+                     'p, li, figcaption, blockquote, pre, summary, dt, dd, .lead';
+
+  const S = {
+    strokes: [], on: false, tool: 'pen', color: 'red', undo: [],
+    domVersion: 0, index: null, cache: new Map(), drawn: new Map(),
+    drawing: null, erasing: null, moving: null, printing: false, orphans: 0, hidden: 0,
+    tombs: {}, lastIds: new Set(),
+  };
+
+  /* ---------- 2. 小工具 ---------- */
+  const norm = s => (s || '').replace(/\s+/g, ' ').trim();
+  const round = (v, k) => Math.round(v * k) / k;
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  /** 两串的编辑距离（Levenshtein），只用于 ≤ 几百字的短串。 */
+  function editDistance(a, b) {
+    if (a === b) return 0;
+    let prev = new Array(b.length + 1), cur = new Array(b.length + 1);
+    for (let j = 0; j <= b.length; j++) prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      cur[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      [prev, cur] = [cur, prev];
+    }
+    return prev[b.length];
+  }
+  /** 相似度 0–1：1 - 编辑距离 / 较长串长度；两串都空算 1。 */
+  function similarity(a, b) {
+    const n = Math.max(a.length, b.length);
+    return n === 0 ? 1 : 1 - editDistance(a, b) / n;
+  }
+  /** text 里 needle 的所有出现位置（最多 limit 个）。 */
+  function allIndexes(text, needle, limit = 200) {
+    const out = [];
+    if (!needle) return out;
+    for (let i = text.indexOf(needle); i >= 0 && out.length < limit; i = text.indexOf(needle, i + 1)) out.push(i);
+    return out;
+  }
+
+  /* ---------- 3. 本机保存（每页一个 localStorage 键） ---------- */
+  /** 本页笔记的完整 JSON（本机保存、导出、同步共用）。tombstones = {被删笔画 id: 删除时刻 ms}，让删除能同步到别的设备。 */
+  function payload() {
+    return { format: 'nipc-notes', version: CFG.version, page: PAGE_NAME, path: location.pathname,
+             colWidth: CFG.colWidth, saved: new Date().toISOString(), savedOn: PAGE_VERSION, strokes: S.strokes, tombstones: S.tombs };
+  }
+  /** 一笔此刻的样子作为「画的」原样（只在收笔、用户移动时调用；深拷贝，之后匹配字段怎么改都碰不到它）。 */
+  function drawnOf(s) {
+    return JSON.parse(JSON.stringify({ page: PAGE_VERSION, pts: s.pts, frame: s.frame, anchor: s.anchor, orig: s.orig,
+                                       ua: navigator.userAgent, at: new Date().toISOString() }));
+  }
+  function validStroke(s) {
+    return !!(s && typeof s.id === 'string' && Array.isArray(s.pts) && s.pts.length && s.anchor && s.orig &&
+              (s.frame === 'px' || s.frame === 'norm'));
+  }
+  function validTombs(t) { return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; }
+  /** 本机存的 {strokes, tombs}。 */
+  // 只读快照页（snapshot/<n>/）：笔记就是页面里嵌的那份（某次画完时的原样），不读写本机存储、不同步笔记仓库
+  const SNAP = window.NIPC_SNAPSHOT && Array.isArray(window.NIPC_SNAPSHOT.strokes) ? window.NIPC_SNAPSHOT : null;
+  function loadStored() {
+    if (SNAP) return { strokes: SNAP.strokes.filter(validStroke), tombs: validTombs(SNAP.tombstones) };
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      const d = raw ? JSON.parse(raw) : null;
+      return { strokes: d && Array.isArray(d.strokes) ? d.strokes.filter(validStroke) : [], tombs: validTombs(d && d.tombstones) };
+    } catch (e) { return { strokes: [], tombs: {} }; }
+  }
+  function saveStored() {
+    if (SNAP) return;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(payload())); }
+    catch (e) { setStatus('本机保存失败（浏览器存储不可用），请及时导出笔记', true); }
+  }
+  function loadUi() { try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function saveUi(ui) { if (SNAP) return; try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { /* 只是界面偏好，丢了无妨 */ } }
+
+  /* ---------- 4. 版式固定与坐标换算 ---------- */
+  function layoutLocked() { return S.on || S.strokes.length > 0; }
+  /** 有笔迹或标注打开时固定正文 920px；放不下目录就隐藏目录；再放不下就 zoom 等比缩小。 */
+  function applyLayout() {
+    const root = document.documentElement, locked = layoutLocked(), w = root.clientWidth;
+    root.classList.toggle('annot-fixed', locked);
+    root.classList.toggle('annot-on', S.on);
+    root.classList.toggle('annot-noaside', locked && w < CFG.asideWidth + CFG.gap + CFG.colWidth + 2 * CFG.sidePad);
+    const z = locked ? Math.min(1, (w - 2 * CFG.narrowPad) / CFG.colWidth) : 1;
+    main.style.zoom = z < 1 ? String(round(z, 1000)) : '';
+  }
+  /** 屏幕坐标 ↔ 正文卡片内未缩放坐标的换算参数：s = 缩放倍数，(x, y) = 图层左上角的屏幕坐标。 */
+  function frame() {
+    const mr = main.getBoundingClientRect(), lr = layer.getBoundingClientRect();
+    return { s: (mr.width / main.offsetWidth) || 1, x: lr.left, y: lr.top };
+  }
+  const toLocal = (cx, cy, f) => ({ x: (cx - f.x) / f.s, y: (cy - f.y) / f.s });
+  const toClient = (x, y, f) => ({ x: f.x + x * f.s, y: f.y + y * f.s });
+  const localRect = (r, f) => ({ x: (r.left - f.x) / f.s, y: (r.top - f.y) / f.s, w: r.width / f.s, h: r.height / f.s });
+  /** el 是否在某个收起的折叠框里（不算该框自己的标题 summary）。新版 Chromium 里收起内容仍有布局矩形，所以要显式判断。 */
+  function inClosedDetails(el) {
+    for (let d = el && el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) {
+      if (d.open) continue;
+      const sum = el.closest('summary');
+      if (!(sum && sum.parentElement === d)) return true;
+    }
+    return false;
+  }
+  /** 元素的屏幕矩形；元素没渲染（如在收起的折叠框里）返回 null。 */
+  function elementRect(el) {
+    if (!el || !el.isConnected || inClosedDetails(el) || el.getClientRects().length === 0) return null;
+    const r = el.getBoundingClientRect();
+    return r.width || r.height ? r : null;
+  }
+
+  /* ---------- 5. 正文文字索引（空白合并成一个空格，跳过公式内部） ---------- */
+  function skipText(node) {
+    const p = node.parentElement;
+    return !p || !!p.closest('mjx-container, script, style, svg, .annot-ui');
+  }
+  /** 把正文所有文字连成一串 text，并记下每个字来自哪个文本节点的哪个位置。 */
+  function buildIndex() {
+    const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+    const nodes = [], chars = [], posNode = [], posOff = [];
+    let lastSpace = true;
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (skipText(n)) continue;
+      const t = n.data, ni = nodes.length;
+      nodes.push(n);
+      for (let i = 0; i < t.length; i++) {
+        const space = /\s/.test(t[i]);
+        if (space && lastSpace) continue;
+        chars.push(space ? ' ' : t[i]);
+        lastSpace = space;
+        posNode.push(ni); posOff.push(i);
+      }
+    }
+    const nodeIdx = new Map(nodes.map((n, i) => [n, i]));
+    return { v: S.domVersion, text: chars.join(''), nodes, nodeIdx,
+             posNode: Int32Array.from(posNode), posOff: Int32Array.from(posOff) };
+  }
+  function ensureIndex() {
+    if (!S.index || S.index.v !== S.domVersion) { S.index = buildIndex(); S.cache.clear(); }
+    return S.index;
+  }
+  /** 第一个「节点序号 ≥ ni 且（同节点时）偏移 ≥ off」的字的位置；没有返回 -1。 */
+  function firstPos(ni, off) {
+    const { posNode, posOff } = S.index;
+    let lo = 0, hi = posNode.length;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (posNode[m] < ni || (posNode[m] === ni && posOff[m] < off)) lo = m + 1; else hi = m;
+    }
+    return lo < posNode.length ? lo : -1;
+  }
+  /** 文本节点 node 的第 off 个字符对应的索引位置（被合并掉的空白取其后第一个字）。 */
+  function posOfCaret(node, off) {
+    const ni = S.index.nodeIdx.get(node);
+    return ni === undefined ? -1 : firstPos(ni, off);
+  }
+  /** el 开始处（el 内部或其后）第一个字的位置。 */
+  function posFromElement(el) {
+    const nodes = S.index.nodes;
+    let lo = 0, hi = nodes.length;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (el.compareDocumentPosition(nodes[m]) & Node.DOCUMENT_POSITION_FOLLOWING) hi = m; else lo = m + 1;
+    }
+    return lo < nodes.length ? firstPos(lo, 0) : -1;
+  }
+  /** el 前面紧挨着的 quoteLen 个字：用来区分 src / TeX / 文字相同的几处。 */
+  function contextBefore(el) {
+    const p = posFromElement(el), t = S.index.text;
+    return p < 0 ? t.slice(-CFG.quoteLen) : t.slice(Math.max(0, p - CFG.quoteLen), p);
+  }
+  /** 位置 pos 的那个字的屏幕矩形；没渲染返回 null。 */
+  function charRect(pos) {
+    const ix = S.index, node = ix.nodes[ix.posNode[pos]];
+    if (!node || !node.isConnected || inClosedDetails(node.parentElement)) return null;
+    const r = document.createRange(), o = ix.posOff[pos];
+    r.setStart(node, o); r.setEnd(node, Math.min(o + 1, node.data.length));
+    for (const q of r.getClientRects()) if (q.width || q.height) return q;
+    return null;
+  }
+  /** 位置 pos 所在的文字块（段落、列表项、图注……）及其在 text 里的 [start, end)。 */
+  function blockSpan(pos) {
+    const ix = S.index, node = ix.nodes[ix.posNode[pos]];
+    const blk = (node.parentElement && node.parentElement.closest(TEXT_BLOCK_SEL)) || article;
+    const el = article.contains(blk) ? blk : article;
+    const start = posFromElement(el);
+    let end = start;
+    while (end >= 0 && end < ix.text.length && el.contains(ix.nodes[ix.posNode[end]])) end++;
+    return { el, start, end };
+  }
+
+  /* ---------- 6. 建锚点（起笔处的内容 → 锚点 + 参考矩形） ---------- */
+  function srcKey(el) {
+    const s = el.getAttribute('src') || el.currentSrc || '';
+    return s.split('#')[0].split('?')[0].split('/').pop();
+  }
+  /** 当前所有陈列公式：[{el, tex}]，TeX 取自 MathJax 的 math 列表。 */
+  /** 页面里全部公式（陈列 + 行内），{el, tex}：圈住的内容可以是行内公式里的符号。 */
+  function allMath() {
+    const out = [];
+    try {
+      for (const m of MathJax.startup.document.math) {
+        if (m.typesetRoot && article.contains(m.typesetRoot)) out.push({ el: m.typesetRoot, tex: norm(m.math) });
+      }
+    } catch (e) { /* MathJax 没加载 */ }
+    return out;
+  }
+  function displayMath() {
+    const out = [];
+    try {
+      for (const m of MathJax.startup.document.math) {
+        if (m.display && m.typesetRoot && article.contains(m.typesetRoot)) out.push({ el: m.typesetRoot, tex: norm(m.math) });
+      }
+    } catch (e) { /* MathJax 没加载：页面没有可锚的公式 */ }
+    return out;
+  }
+  function plainText(el) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let s = '';
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!skipText(n)) s += n.data;
+    return norm(s);
+  }
+  function headerText(cell) {
+    const table = cell.closest('table');
+    const head = table && table.tHead && table.tHead.rows[0];
+    const th = head && head.cells[cell.cellIndex];
+    return th ? plainText(th) : '';
+  }
+  /** 屏幕点下最上面的正文元素（跳过工具栏）；调用前输入层已设为不可点中。 */
+  function topElement(cx, cy) {
+    for (const el of document.elementsFromPoint(cx, cy)) {
+      if (el.closest('.annot-ui')) continue;
+      return el;
+    }
+    return null;
+  }
+  /** 屏幕点处的字符位置（caretRangeFromPoint / caretPositionFromPoint），取点所在那个字而不是字间缝。 */
+  function charAtPoint(cx, cy) {
+    let node = null, off = 0;
+    if (document.caretRangeFromPoint) {
+      const r = document.caretRangeFromPoint(cx, cy);
+      if (r) { node = r.startContainer; off = r.startOffset; }
+    } else if (document.caretPositionFromPoint) {
+      const p = document.caretPositionFromPoint(cx, cy);
+      if (p) { node = p.offsetNode; off = p.offset; }
+    }
+    if (!node || node.nodeType !== Node.TEXT_NODE || !article.contains(node) || skipText(node)) return -1;
+    const after = posOfCaret(node, off);
+    const before = off > 0 ? posOfCaret(node, off - 1) : -1;
+    let best = -1, bestD = Infinity;
+    for (const p of [before, after]) {
+      if (p < 0) continue;
+      const r = charRect(p);
+      if (!r) continue;
+      const dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(r.top - cy, 0, cy - r.bottom);
+      const d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    return best;
+  }
+  /** 离屏幕点最近的、当前可见的可锚元素；返回该元素和夹进其矩形内的点。 */
+  function nearestTarget(cx, cy) {
+    let best = null, bestD = Infinity;
+    const vw = innerWidth, vh = innerHeight;
+    for (const el of article.querySelectorAll(TARGET_SEL)) {
+      const r = elementRect(el);
+      if (!r || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
+      const dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(r.top - cy, 0, cy - r.bottom);
+      const d = dx * dx + dy * dy;
+      if (d < bestD) {
+        bestD = d;
+        const x = Math.min(Math.max(cx, r.left + 1, 1), r.right - 1, vw - 1);
+        const y = Math.min(Math.max(cy, r.top + 1, 1), r.bottom - 1, vh - 1);
+        best = { el, x, y };
+      }
+    }
+    return best;
+  }
+  function textAnchor(pos, f) {
+    const t = S.index.text, r = charRect(pos);
+    if (!r) return null;
+    const { start, end, el } = blockSpan(pos);
+    return {
+      anchor: { type: 'text', exact: t[pos], prefix: t.slice(Math.max(0, pos - CFG.quoteLen), pos),
+                suffix: t.slice(pos + 1, pos + 1 + CFG.quoteLen),
+                blk: { tag: el.tagName.toLowerCase(), head: t.slice(start, Math.min(end, start + 40)), off: pos - start } },
+      frame: 'px', R: localRect(r, f),
+    };
+  }
+  /* 陈列公式里的符号：MathJax SVG 每个字形是一个带 data-c（Unicode 编码，16 进制）的元素。公式上的笔锚到起笔处
+   * 最近的那个符号，存它前后各 glyphLen 个符号（同正文的 TextQuote），笔画坐标相对这个符号；公式别处增删、
+   * 整体变宽或拆成几行都不会把笔拉偏。没有符号锚点的老笔照旧按整块公式的比例坐标画。 */
+  function glyphList(mj) {
+    const els = [...mj.querySelectorAll('[data-c]')];
+    // NFKC：数学斜体 𝑡 → t，这样记号改名表（t → q）也能用在公式符号上
+    return { els, ch: els.map(e => { const c = parseInt(e.getAttribute('data-c'), 16);
+                                     return Number.isFinite(c) ? String.fromCodePoint(c).normalize('NFKC') : '?'; }) };
+  }
+  /** 符号序列 ch 里 seq（字符数组）出现的所有下标。 */
+  function seqIndexes(ch, seq) {
+    const out = [];
+    for (let i = 0; i + seq.length <= ch.length; i++) if (seq.every((c, k) => ch[i + k] === c)) out.push(i);
+    return out;
+  }
+  function glyphQuote(g, i) {
+    return { prefix: g.ch.slice(Math.max(0, i - CFG.glyphLen), i).join(''), exact: g.ch[i],
+             suffix: g.ch.slice(i + 1, i + 1 + CFG.glyphLen).join('') };
+  }
+  /** 公式里离 (cx, cy) 最近的可见符号的下标；没有返回 -1。 */
+  function glyphAt(g, cx, cy) {
+    let best = -1, bestD = Infinity;
+    g.els.forEach((e, i) => {
+      const r = e.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      const dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(r.top - cy, 0, cy - r.bottom);
+      if (dx * dx + dy * dy < bestD) { bestD = dx * dx + dy * dy; best = i; }
+    });
+    return best;
+  }
+  /** 按元素类型建锚点：媒体 / 陈列公式 / 表格单元格 / 标题 / 正文字符。返回 {anchor, frame, R} 或 null。 */
+  function anchorForElement(el, cx, cy, f) {
+    const media = el.closest('img, video');
+    if (media && article.contains(media)) {
+      return { anchor: { type: 'media', src: srcKey(media), ctx: contextBefore(media) }, frame: 'norm',
+               R: localRect(media.getBoundingClientRect(), f) };
+    }
+    const mj = el.closest('mjx-container');
+    if (mj && mj.getAttribute('display') === 'true') {
+      const m = displayMath().find(d => d.el === mj);
+      if (m) {
+        const g = glyphList(mj), i = glyphAt(g, cx, cy);
+        if (i >= 0) return { anchor: { type: 'math', tex: m.tex, ctx: contextBefore(mj), g: glyphQuote(g, i) }, frame: 'px',
+                             R: localRect(g.els[i].getBoundingClientRect(), f) };
+        return { anchor: { type: 'math', tex: m.tex, ctx: contextBefore(mj) }, frame: 'norm',
+                 R: localRect(mj.getBoundingClientRect(), f) };
+      }
+    }
+    if (mj) {   // 行内公式：锚到公式后面紧挨着的那个字
+      const p = posFromElement(mj);
+      return p >= 0 ? textAnchor(p, f) : null;
+    }
+    const cell = el.closest('td, th');
+    if (cell && article.contains(cell)) {
+      return { anchor: { type: 'cell', cell: plainText(cell), head: headerText(cell), ctx: contextBefore(cell) },
+               frame: 'px', R: localRect(cell.getBoundingClientRect(), f) };
+    }
+    const h = el.closest('h1, h2, h3, h4, h5, h6');
+    if (h && article.contains(h)) {
+      return { anchor: { type: 'heading', text: plainText(h), ctx: contextBefore(h) }, frame: 'px',
+               R: localRect(h.getBoundingClientRect(), f) };
+    }
+    const p = charAtPoint(cx, cy);
+    return p >= 0 ? textAnchor(p, f) : null;
+  }
+  /* 一笔圈住了什么（用户 10-25：「我圈画就是圈画在内容上 内容变了没了那就不留那个标记」「这句话是axxxb我圈了ab
+   * 然后变成cxxxaxxxb那我圈的还要在ab上」）。圈住的内容 = 中心落在笔画外框里的正文字 / 公式符号；一个都没有（下划线、
+   * 箭头、旁注）就取离笔画最近、nearPx 以内的那一个。锚点存这串内容本身（cover）：还原时先在全页找它，几处一样再用
+   * 前后文挑，一处都没有就不画（findCover / findCoverGlyph）。主要圈在图上的笔照旧锚整张图。 */
+  /** 页面几何（页面坐标，不随滚动变）：陈列公式的外框与符号、正文文字节点的外框，单字矩形按需量、量过就记。
+   * 一批笔共用一份（reanchorAll），单独一笔现量；排版变了（DOM 版本或窗口宽度变）就重建。 */
+  function pageGeom() {
+    const key = `${S.domVersion}:${innerWidth}`;
+    if (S.geom && S.geom.key === key) return S.geom;
+    const page = q => ({ left: q.left + scrollX, top: q.top + scrollY, right: q.right + scrollX, bottom: q.bottom + scrollY,
+                         width: q.width, height: q.height });
+    const maths = allMath().filter(m => !inClosedDetails(m.el)).map(m => {
+      const g = glyphList(m.el);
+      return { m, g, box: page(m.el.getBoundingClientRect()), q: g.els.map(e => page(e.getBoundingClientRect())) };
+    });
+    const ix = ensureIndex(), rg = document.createRange();
+    const nodes = ix.nodes.map((n, ni) => {
+      if (!n.isConnected || inClosedDetails(n.parentElement)) return null;
+      rg.selectNodeContents(n);
+      return { ni, box: page(rg.getBoundingClientRect()) };
+    }).filter(Boolean);
+    S.geom = { key, page, maths, nodes, chars: new Map() };
+    return S.geom;
+  }
+  function strokeCover(abs, f, padPx = CFG.nearPx) {
+    const G = pageGeom();
+    const P = abs.map(p => { const c = toClient(p[0], p[1], f); return { x: c.x + scrollX, y: c.y + scrollY }; });
+    const l = Math.min(...P.map(p => p.x)), r = Math.max(...P.map(p => p.x));
+    const t = Math.min(...P.map(p => p.y)), b = Math.max(...P.map(p => p.y)), pad = padPx * f.s;
+    const near = q => q.right >= l - pad && q.left <= r + pad && q.bottom >= t - pad && q.top <= b + pad;
+    const inside = q => { const cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2; return cx >= l && cx <= r && cy >= t && cy <= b; };
+    const dist = q => Math.min(...P.map(p => Math.hypot(Math.max(q.left - p.x, 0, p.x - q.right), Math.max(q.top - p.y, 0, p.y - q.bottom))));
+    const items = [];
+    for (const { m, g, box, q } of G.maths) {
+      if (!near(box)) continue;
+      q.forEach((qi, i) => { if ((qi.width || qi.height) && near(qi)) items.push({ kind: 'g', m, g, i, q: qi }); });
+    }
+    const ix = S.index;
+    for (const { ni, box } of G.nodes) {
+      if (!near(box)) continue;
+      if (!G.chars.has(ni)) {
+        const cs = [];
+        for (let p = firstPos(ni, 0); p >= 0 && p < ix.text.length && ix.posNode[p] === ni; p++) {
+          const q = ix.text[p] === ' ' ? null : charRect(p);
+          if (q) cs.push([p, G.page(q)]);
+        }
+        G.chars.set(ni, cs);
+      }
+      for (const [p, q] of G.chars.get(ni)) if (near(q)) items.push({ kind: 't', pos: p, q });
+    }
+    let hit = items.filter(it => inside(it.q));
+    if (!hit.length) {   // 下划线 / 上划线：横向在笔画范围内、竖直方向离笔画最近的那一行
+      const over = items.filter(it => { const cx = (it.q.left + it.q.right) / 2; return cx >= l && cx <= r && dist(it.q) <= pad; });
+      if (over.length) {
+        const dmin = Math.min(...over.map(it => dist(it.q)));
+        hit = over.filter(it => dist(it.q) <= dmin + 0.5 * (it.q.bottom - it.q.top));
+      }
+    }
+    if (!hit.length) {   // 箭头、旁注：离笔画最近的那一个
+      const best = items.map(it => [dist(it.q), it]).filter(([d]) => d <= pad).sort((x, y) => x[0] - y[0])[0];
+      hit = best ? [best[1]] : [];
+    }
+    if (!hit.length) return null;
+    // 核对用：圈住的每个字 / 符号与笔画起点的相对位置（正文卡片 px），按页面上的先后排
+    const hitPos = hit.slice().sort((x, y) => (x.kind === 'g' && y.kind === 'g' && x.m === y.m) ? x.i - y.i : (x.q.top - y.q.top) || (x.q.left - y.q.left))
+      .map(it => [it.kind === 'g' ? it.g.ch[it.i] : ix.text[it.pos], (P[0].x - it.q.left) / f.s, (P[0].y - it.q.top) / f.s]);
+    const got = strokeCoverAnchor(hit, ix, f);
+    if (got) got.hit = hitPos;
+    return got;
+  }
+  /** strokeCover 的后半：圈住的那些字 / 符号 → 锚点（主要是公式符号就锚公式里那一串，否则锚正文那一段字）。 */
+  function strokeCoverAnchor(hit, ix, f) {
+    if (2 * hit.filter(it => it.kind === 'g').length >= hit.length) {   // 主要圈在公式上：符号最多的那个公式里第一个到最后一个
+      const by = new Map();
+      for (const it of hit) if (it.kind === 'g') by.set(it.m.el, (by.get(it.m.el) || []).concat([it]));
+      const gs = [...by.values()].sort((x, y) => y.length - x.length)[0], g = gs[0].g;
+      const i0 = Math.min(...gs.map(it => it.i)), i1 = Math.max(...gs.map(it => it.i));
+      const bp = posFromElement(gs[0].m.el), bs = bp >= 0 ? blockSpan(bp) : null;
+      return { anchor: { type: 'math', tex: gs[0].m.tex, ctx: contextBefore(gs[0].m.el), g: glyphQuote(g, i0),
+                         cover: g.ch.slice(i0, i1 + 1).join(''), gi: i0, gn: g.ch.length,
+                         block: bs ? ix.text.slice(bs.start, bs.end) : '' },
+               frame: 'px', R: localRect(g.els[i0].getBoundingClientRect(), f) };
+    }
+    const ps = hit.filter(it => it.kind === 't').map(it => it.pos), p0 = Math.min(...ps), p1 = Math.max(...ps);
+    const got = textAnchor(p0, f);
+    if (got) {
+      const { start, end } = blockSpan(p0);
+      Object.assign(got.anchor, { cover: ix.text.slice(p0, p1 + 1), block: ix.text.slice(start, end) });
+    }
+    return got;
+  }
+  /** 两段文字的字二元组 Jaccard 相似度（改写措辞、调换语序后仍然高，换成别的段落就低）。 */
+  function bigramSim(a, b) {
+    const grams = s => { const o = new Set(); for (let i = 0; i + 1 < s.length; i++) o.add(s.slice(i, i + 2)); return o; };
+    const A = grams(a), B = grams(b);
+    let n = 0;
+    for (const x of A) if (B.has(x)) n++;
+    return A.size + B.size ? n / (A.size + B.size - n) : 1;
+  }
+  /** 几个候选（文档顺序）里取离原位置 orig 最近的（参考矩形左上角的距离，正文卡片 px）；最近的几处距离平手（≤ 0.5 px）且
+   * 锚点记了 nth（收笔自检 pinIfAmbiguous 写的「落笔那一处在这串候选里排第几」）时按 nth 取——nth 只作最后的平手区分。 */
+  function closestOf(list, rectOf, a, orig, f) {
+    if (list.length === 1) return list[0];
+    const d = list.map(x => { const r = rectOf(x); if (!r) return Infinity; const R = localRect(r, f); return Math.hypot(R.x - orig.x, R.y - orig.y); });
+    const best = Math.min(...d), tied = list.filter((x, k) => d[k] <= best + 0.5);
+    if (tied.length > 1 && Number.isInteger(a.nth) && a.nth >= 0 && a.nth < list.length && tied.includes(list[a.nth])) return list[a.nth];
+    return list[d.indexOf(best)];
+  }
+  /** 正文第 p 个字是否就是锚点 a 落笔时那个字：被锚字连同落笔时存的前后各 quoteLen 字一字不差。 */
+  function quoteAt(p, a) {
+    const t = S.index.text, pre = a.prefix || '', suf = a.suffix || '';
+    return p >= pre.length && t.slice(p - pre.length, p) === pre && t[p] === a.exact && t.slice(p + 1, p + 1 + suf.length) === suf;
+  }
+  /** 正文里圈住的关键词原样出现、且落笔时的完整前后文也原样的那几处（文档顺序）。 */
+  function textSame(a) { return allIndexes(S.index.text, a.cover, 2000).filter(p => quoteAt(p, a)); }
+  /** 公式里圈住的符号串原样出现、且落笔时那一处原样的那几处（文档顺序）：同 TeX、起始符号前后各 glyphLen 个符号一字不差、
+   * 公式前文 ctx 一字不差。返回 [{m, g, i}]。 */
+  function glyphSame(a) {
+    if (!a.g) return [];
+    const seq = Array.from(a.cover.length > 1 ? a.cover.replace(/[.,;:]+$/, '') : a.cover), out = [];
+    for (const m of allMath()) {
+      if (m.tex !== a.tex || contextBefore(m.el) !== a.ctx) continue;
+      const g = glyphList(m.el);
+      for (const i of seqIndexes(g.ch, seq)) {
+        const q = glyphQuote(g, i);
+        if (q.prefix === a.g.prefix && q.exact === a.g.exact && q.suffix === a.g.suffix) out.push({ m, g, i });
+      }
+    }
+    return out;
+  }
+  /** 收笔 / 移动后自检（用户 10-26：「写好了然后跑到边上去了」）：新锚点此刻解回的参考矩形若不是落笔时的 orig（差 > 0.5 px），
+   * 说明落笔前后文原样相同的有好几处、按距离也分不开：记 anchor.nth = 落笔那一处在这几处（文档顺序）里排第几，
+   * 供 closestOf 平手时区分（只作最后的平手区分，不压过前后文）。只管圈住内容的正文 / 公式锚点。 */
+  function pinIfAmbiguous(s, f) {
+    const a = s.anchor;
+    if (!a.cover || (a.type !== 'text' && a.type !== 'math')) return;
+    const at = r => { if (!r) return false; const R = localRect(r, f); return Math.hypot(R.x - s.orig.x, R.y - s.orig.y) <= 0.5; };
+    const t = findTarget(a, s.orig, f);
+    if (t && at(t.glyph ? elementRect(t.glyph) : t.pos !== undefined ? charRect(t.pos) : null)) return;
+    const k = a.type === 'text' ? textSame(a).findIndex(p => at(charRect(p)))
+                                : glyphSame(a).findIndex(x => at(elementRect(x.g.els[x.i])));
+    if (k >= 0) a.nth = k;
+  }
+  /** 正文里圈住的关键词（用户 10-25：内容挪了跟着走、改写了关键词没变还圈在关键词上），三步：
+   * 1. 全页找这串字；落笔时存的完整前后文（prefix / exact / suffix）原样还在的那几处优先，有就只在它们里取（closestOf）——
+   *    内容没改时一定认回落笔那一处（用户 10-26：表格里两格都是「1 / 0」，以前会跳到上一行那格）；
+   * 2. 原样前后文一处都没有（内容改写过）：照旧按关键词跟着走，不因前后文变了就隐藏——每一处比紧挨着的前后各 10 字和周围段落，
+   *    前后 10 字优先、段落其次；「段落」短到只是这几个字（如一个表格单元格）时不比段落；
+   * 3. 关键词本身找不到（再按改名表换写法也找不到）返回 null，这笔不画。 */
+  function findCover(a, orig, f) {
+    const t = S.index.text;
+    let cover = a.cover, hits = allIndexes(t, cover, 2000);
+    if (!hits.length) { const r = renamedText(cover, 0); if (r) { cover = r.s; hits = allIndexes(t, cover, 2000); } }
+    if (!hits.length) return null;
+    const out = pos => {   // 关键词或它前后的字按改名表换了写法：存的锚点一并改成新写法
+      const rn = s => { const r = renamedText(s || '', 0); return r ? r.s : (s || ''); };
+      const m = { cover, exact: cover[0], prefix: rn(a.prefix), suffix: rn(a.suffix), block: rn(a.block) };
+      return Object.keys(m).every(k => m[k] === (a[k] || '')) ? { pos } : { pos, migrated: Object.assign({}, a, m) };
+    };
+    const same = cover === a.cover ? textSame(a) : [];
+    if (same.length) return out(closestOf(same, charRect, a, orig, f));
+    if (hits.length === 1 || !a.block) return out(nearestPos(hits, orig, f));
+    // 每一处比两样：紧挨着的前后各 10 字（只改了段落别处时原样不变），和周围与原段落等长的一段（改写、换语序、拆段也认得出）。
+    // 认它的条件：前或后 10 字几乎原样（≥ coverNearAccept），或段落相似（≥ coverCtxAccept）且前后 10 字也不差（≥ coverCtxAccept）。
+    // 几处都认：先挑前后 10 字原样的，再比前后 10 字相似度，最后比段落相似度
+    const L = 10, pre = a.prefix.slice(-L), suf = a.suffix.slice(cover.length - 1, cover.length - 1 + L);
+    const half = Math.max(40, a.block.length >> 1), useBlock = a.block.length >= 2 * cover.length + 4;
+    let best = null, key = null;
+    for (const p of hits) {
+      const sp = similarity(pre, t.slice(Math.max(0, p - L), p)), ss = similarity(suf, t.slice(p + cover.length, p + cover.length + L));
+      const sb = useBlock ? bigramSim(a.block, t.slice(Math.max(0, p - half), p + cover.length + half)) : 0;
+      const near = Math.max(sp, ss) >= CFG.coverNearAccept;
+      if (!near && !(sb >= CFG.coverCtxAccept && (sp + ss) / 2 >= CFG.coverCtxAccept)) continue;
+      const k = [near ? 1 : 0, sp + ss, sb];
+      if (!key || k[0] > key[0] || (k[0] === key[0] && (k[1] > key[1] + 1e-9 || (Math.abs(k[1] - key[1]) <= 1e-9 && k[2] > key[2])))) { best = p; key = k; }
+    }
+    return key ? out(best) : null;
+  }
+  /** 公式里圈住的符号串：先在原公式（TeX 相同或按改名表换过）里找，找不到再在全页陈列公式里找；几处就挑整个公式与原公式
+   * 最像的（符号二元组 Jaccard），一处都没有返回 null。返回 {el: 公式, glyph: 起始符号元素}。 */
+  function findCoverGlyph(a, orig, f) {
+    // 圈住的末尾标点（句号、逗号）不算内容：公式里「sin θ.」改成「sin ψ,」仍是同一处
+    const all = allMath(), seq = Array.from(a.cover.length > 1 ? a.cover.replace(/[.,;:]+$/, '') : a.cover);
+    const renamed = renamedTex(a.tex);
+    const own = all.filter(m => m.tex === a.tex || (renamed && m.tex === renamed));
+    // 找到的位置（公式 m 的第 i 个符号）；公式换了（改名、并进别的公式）就把存的锚点一并改成新公式里的这一处
+    const found = (m, g, i) => {
+      const r = { el: m.el, glyph: g.els[i] };
+      if (m.tex === a.tex) return r;
+      const n = Array.from(a.cover).length, bp = posFromElement(m.el), bs = bp >= 0 ? blockSpan(bp) : null;
+      r.migrated = Object.assign({}, a, { tex: m.tex, ctx: contextBefore(m.el), g: glyphQuote(g, i), gi: i, gn: g.ch.length,
+                                           cover: g.ch.slice(i, i + n).join(''), block: bs ? S.index.text.slice(bs.start, bs.end) : a.block });
+      return r;
+    };
+    const search = list => {
+      const out = [];
+      for (const m of list) {
+        const g = glyphList(m.el);
+        let idx = seqIndexes(g.ch, seq);
+        if (!idx.length) { const r = renamedText(a.cover, 0); if (r) idx = seqIndexes(g.ch, Array.from(r.s)); }
+        for (const i of idx) out.push({ m, g, i });
+      }
+      return out;
+    };
+    let hits = search(own);
+    // 落笔时那一处原样还在（同 TeX、起始符号前后各 glyphLen 个符号一字不差、公式前文 ctx 一字不差）：只在这些里取，离原位置最近
+    const same = glyphSame(a);
+    if (same.length) { const h = closestOf(same, x => elementRect(x.g.els[x.i]), a, orig, f); return found(h.m, h.g, h.i); }
+    if (!hits.length && own.length) {
+      // 原公式还在（TeX 相同或按改名表认出），只是字母改了（t → q）：符号个数没变就按原序号，否则这笔不画；不去别的公式里乱找
+      const m = own.find(o => glyphList(o.el).ch.length === a.gn);
+      if (m && a.gi !== undefined) { const g = glyphList(m.el); return found(m, g, a.gi); }
+      // 符号个数也变了（改名表把它连到改写后的公式）：圈住的符号串按改名表里的字母换名（t → q、θ → ψ，一次用一组）
+      // 换过后在这个公式里原样找；找不到就是圈的内容改了，不画
+      for (const lm of letterMaps()) {
+        const mseq = seq.map(c => lm.get(c) || c);
+        if (mseq.every((c, k) => c === seq[k])) continue;
+        const hs = own.flatMap(o => { const g = glyphList(o.el); return seqIndexes(g.ch, mseq).map(i => ({ m: o, g, i })); });
+        if (hs.length) { hits = hs; break; }
+      }
+      if (!hits.length) return null;
+    }
+    // 原公式没了（并进了更长的公式）：原公式短到符号锚点存下了它的全部符号时，全页找这整串，恰好一处就按原序号放
+    if (!hits.length && a.g && a.gi !== undefined && a.g.prefix.length === a.gi && a.gi + 1 + a.g.suffix.length === a.gn) {
+      const whole = Array.from(a.g.prefix + a.g.exact + a.g.suffix);
+      const at = all.flatMap(m => { const g = glyphList(m.el); return seqIndexes(g.ch, whole).map(i => ({ m, g, i: i + a.gi })); });
+      if (at.length === 1) return found(at[0].m, at[0].g, at[0].i);
+    }
+    // 原公式改写了（拆行、加步骤）：全页找这串符号；只圈一个符号的不找（别的公式里同样的单个符号到处都是，认不出是哪个）
+    if (!hits.length && seq.length >= 2) hits = search(all);
+    if (!hits.length) return null;
+    // 几处一样（短的行内公式常见）：依次比公式前面的字、公式里前后的符号、所在段落（局部前后文优先）
+    const origG = a.g.prefix + a.g.exact + a.g.suffix, t = S.index.text;
+    const score = h => {
+      const p = posFromElement(h.m.el), bs = p >= 0 ? blockSpan(p) : null, q = glyphQuote(h.g, h.i);
+      return [similarity(a.ctx || '', contextBefore(h.m.el)), bigramSim(origG, q.prefix + q.exact + q.suffix),
+              a.block && bs ? bigramSim(a.block, t.slice(bs.start, bs.end)) : 0];
+    };
+    const keyed = hits.map(h => [score(h), h]);
+    keyed.sort((x, y) => (y[0][0] - x[0][0]) || (y[0][1] - x[0][1]) || (y[0][2] - x[0][2]));
+    const h = keyed[0][1];
+    return found(h.m, h.g, h.i);
+  }
+  /** 一整笔（正文卡片坐标的点）的锚点：主要落在图 / 视频里就锚整张图；否则锚圈住的内容；没圈住也不挨着内容（页边旁注）
+   * 就逐级放宽到离它最近的那个字 / 符号（按页面几何算，不靠屏幕上点到的元素：笔在视口外时点不到它）；都不行退回起笔点规则。 */
+  function anchorForStroke(abs) {
+    if (!S.geomBatch) S.geom = null;   // 单独一笔：现量（折叠框开合会改排版）；批量迁移时共用一份
+    const f = frame(), P = abs.map(p => toClient(p[0], p[1], f));
+    for (const m of article.querySelectorAll('img, video')) {
+      const q = elementRect(m);   // 收起的折叠里的图仍有布局矩形，要跳过（否则画在折叠框后面正文上的笔会挂到它上面）
+      if (q && 2 * P.filter(p => p.x >= q.left && p.x <= q.right && p.y >= q.top && p.y <= q.bottom).length > P.length) {
+        return { anchor: { type: 'media', src: srcKey(m), ctx: contextBefore(m) }, frame: 'norm', R: localRect(q, f) };
+      }
+    }
+    for (const px of [CFG.nearPx, 120, 480, 1920]) { const got = strokeCover(abs, f, px); if (got) return got; }
+    return anchorAt(Math.min(Math.max(P[0].x, 1), innerWidth - 1), Math.min(Math.max(P[0].y, 1), innerHeight - 1));
+  }
+  /** 起笔处（屏幕坐标）的锚点；点不在正文内容上就取最近的可锚元素；实在没有就锚到正文卡片本身。 */
+  function anchorAt(cx, cy) {
+    ensureIndex();
+    const f = frame();
+    capture.classList.add('probe');   // 让命中测试穿过输入层
+    try {
+      let el = topElement(cx, cy), got = null;
+      if (el && article.contains(el)) got = anchorForElement(el, cx, cy, f);
+      if (!got) {
+        const near = nearestTarget(cx, cy);
+        if (near) {
+          const inner = topElement(near.x, near.y);
+          got = anchorForElement(inner && near.el.contains(inner) ? inner : near.el, near.x, near.y, f);
+        }
+      }
+      return got || { anchor: { type: 'page' }, frame: 'px', R: { x: 0, y: 0, w: 1, h: 1 } };
+    } finally {
+      capture.classList.remove('probe');
+    }
+  }
+
+  /* ---------- 7. 还原锚点（锚点 → 当前页面上的元素 / 字符） ---------- */
+  /** 几个同样匹配的候选里挑一个：先比前文 ctx 的相似度，再比离原位置的竖直距离。 */
+  function pickCandidate(cands, a, orig, f) {
+    if (cands.length <= 1) return cands[0] || null;
+    let best = null, bestKey = null;
+    for (const el of cands) {
+      const sc = a.ctx ? similarity(a.ctx, contextBefore(el)) : 0;
+      const r = elementRect(el), dy = r ? Math.abs(localRect(r, f).y - orig.y) : Infinity;
+      if (!best || sc > bestKey[0] + 0.01 || (Math.abs(sc - bestKey[0]) <= 0.01 && dy < bestKey[1])) {
+        best = el; bestKey = [sc, dy];
+      }
+    }
+    return best;
+  }
+  function nearestPos(hits, orig, f) {
+    if (hits.length === 1) return hits[0];
+    let best = hits[0], bestD = Infinity;
+    for (const p of hits) {
+      const r = charRect(p), d = r ? Math.abs(localRect(r, f).y - orig.y) : Infinity;
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    return best;
+  }
+  /* ---------- 7b. 记号改名表：内容只是换了写法（如 d → δ），笔记跟着改名后的内容走 ----------
+   * build_site 把 docs/drafts/notation_renames_<页>.json 嵌进页面 <script id="annot-renames">：
+   * {"tex": {旧 TeX: 新 TeX}, "text": {旧文字: 新文字}}。只用于有圈住内容（cover）的笔：圈住的那串按原样找不到时，
+   * 按改名表（可连续改名）换成新写法再找（findCover / findCoverGlyph），找到就把存的锚点改成新写法；还找不到就隐藏。 */
+  const collapse = s => (s || '').replace(/\s+/g, ' ');
+  function renameMap() {
+    const el = document.getElementById('annot-renames');
+    const raw = el ? el.textContent : '';
+    if (renameMap.raw !== raw) {
+      let m = {};
+      try { m = JSON.parse(raw || '{}') || {}; } catch (e) { m = {}; }
+      const pick = (o, fn) => new Map(Object.entries(o && typeof o === 'object' ? o : {})
+        .filter(([k, v]) => k && typeof v === 'string').map(([k, v]) => [fn(k), fn(v)]));
+      renameMap.raw = raw;
+      renameMap.val = { tex: pick(m.tex, norm), text: pick(m.text, collapse) };
+    }
+    return renameMap.val;
+  }
+  /** 改名表里「只差字母一一换名」的那些公式对，各自换了哪些字母（公式符号字符 → 新字符，如 t → q、θ → ψ）。
+   * 两边按 TeX 记号切开、记号数相同、不同处全是字母才算；每一对给一组，按出现顺序去重。 */
+  const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ϵ', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ',
+                  vartheta: 'ϑ', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ',
+                  phi: 'ϕ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω' };
+  function letterMaps() {
+    const raw = renameMap();
+    if (letterMaps.of === raw) return letterMaps.val;
+    const tok = s => s.match(/\\[A-Za-z]+|\S/g) || [];
+    const glyph = t => (/^[A-Za-z]$/.test(t) ? t : (t[0] === '\\' && GREEK[t.slice(1)]) || null);
+    const out = [], seen = new Set();
+    for (const [o, n] of raw.tex) {
+      const A = tok(o), B = tok(n);
+      if (A.length !== B.length) continue;
+      const m = new Map();
+      let ok = true;
+      A.forEach((x, k) => { if (!ok || x === B[k]) return; const gx = glyph(x), gy = glyph(B[k]);
+                            if (!gx || !gy || (m.has(gx) && m.get(gx) !== gy)) ok = false; else m.set(gx, gy); });
+      const key = [...m].join(';');
+      if (ok && m.size && !seen.has(key)) { seen.add(key); out.push(m); }
+    }
+    letterMaps.of = raw; letterMaps.val = out;
+    return out;
+  }
+  /** TeX 沿改名表走到底（a→b→c；有环就停）；没改名返回 null。 */
+  function renamedTex(tex) {
+    const m = renameMap().tex, seen = new Set([tex]);
+    let t = tex;
+    while (m.has(t) && !seen.has(m.get(t))) { t = m.get(t); seen.add(t); }
+    return t === tex ? null : t;
+  }
+  /** 文字按改名表逐个替换、重复到不再变化（最多 20 轮）；mark = 被锚字在 s 里的位置，随替换平移
+   * （被锚字本身被替换时落到替换后的第一个字）。没有任何替换返回 null。 */
+  function renamedText(s, mark) {
+    const m = renameMap().text;
+    let changed = false;
+    for (let pass = 0; pass < 20 && m.size; pass++) {
+      let any = false;
+      for (const [o, n] of m) {
+        if (o === n) continue;
+        for (let i = s.indexOf(o); i >= 0; i = s.indexOf(o, i + n.length)) {
+          if (i + o.length <= mark) mark += n.length - o.length; else if (i <= mark) mark = i;
+          s = s.slice(0, i) + n + s.slice(i + o.length);
+          any = changed = true;
+        }
+      }
+      if (!any) break;
+    }
+    return changed ? { s, mark } : null;
+  }
+  function exactQuote(a, orig, f) {
+    const hits = allIndexes(S.index.text, a.prefix + a.exact + a.suffix).map(i => i + a.prefix.length);
+    return hits.length ? nearestPos(hits, orig, f) : -1;
+  }
+  /** 按锚点类型在当前页面找目标：有圈住内容（cover）的跟着这串内容走，其余只按原样精确找。
+   * 返回 {el} / {pos} / {el, glyph}（按改名表迁移了的另带 migrated = 新锚点），找不到返回 null。 */
+  function findTarget(a, orig, f) {
+    if (a.type === 'page') return { el: main };
+    if (a.type === 'text' && a.cover) return findCover(a, orig, f);
+    if (a.type === 'math' && a.cover) return findCoverGlyph(a, orig, f);
+    return findExact(a, orig, f);
+  }
+  /** 没有圈住内容（cover）的锚点（用户 10-25 确认过的第 2 次画完的笔，画笔时还没有 cover）：只按原样精确找——正文前后文
+   * 一字不差、公式 TeX 相同且符号前后文原样出现、图 src 相同、标题 / 表格文字相同；不用改名表、不模糊匹配。
+   * 找不到返回 null（这笔隐藏）。 */
+  function findExact(a, orig, f) {
+    if (a.gone) return null;   // 迁移时判出内容在新版里没了（repair_notes_positions --apply-snapshot），不画
+    if (a.type === 'text') { const p = exactQuote(a, orig, f); return p >= 0 ? { pos: p } : null; }
+    let cands = [];
+    if (a.type === 'media') {
+      cands = [...article.querySelectorAll('img, video')].filter(e => srcKey(e) === a.src);
+    } else if (a.type === 'math') {
+      const els = displayMath().filter(m => m.tex === a.tex).map(m => m.el);
+      if (!a.g) cands = els;
+      else {   // 符号锚点：前后各 glyphLen 个符号连同被锚符号原样出现在这个公式里，几处取第一处
+        const seq = Array.from(a.g.prefix + a.g.exact + a.g.suffix), k = Array.from(a.g.prefix).length;
+        const hits = els.map(el => { const g = glyphList(el), i = seqIndexes(g.ch, seq)[0]; return i === undefined ? null : { el, glyph: g.els[i + k] }; })
+                        .filter(Boolean);
+        const el = pickCandidate(hits.map(h => h.el), a, orig, f);
+        return el ? hits.find(h => h.el === el) : null;
+      }
+    } else if (a.type === 'cell') {
+      cands = [...article.querySelectorAll('td, th')].filter(c => plainText(c) === a.cell && headerText(c) === a.head);
+    } else if (a.type === 'heading') {
+      cands = [...article.querySelectorAll('h1, h2, h3, h4, h5, h6')].filter(h => plainText(h) === a.text);
+    }
+    const el = pickCandidate(cands, a, orig, f);
+    return el ? { el } : null;
+  }
+  /** 一笔当前该画在哪：{state: 'ok' | 'hidden' | 'orphan', R（正文卡片内坐标的参考矩形）, el（所在元素）}。 */
+  function place(s, f) {
+    let c = S.cache.get(s.id);
+    if (!c) { c = { target: findTarget(s.anchor, s.orig, f) }; S.cache.set(s.id, c); }
+    const t = c.target;
+    if (t && t.migrated) {   // 按改名表迁到新写法：改存的锚点，渲染完统一保存并同步
+      s.anchor = t.migrated; s.updatedAt = Date.now(); delete t.migrated; S.migrated = true;
+    }
+    if (!t) return { state: 'orphan', R: s.orig, el: main };
+    if (t.el === main) return { state: 'ok', R: s.orig, el: main };
+    if (t.glyph) {   // 圈住的公式符号串：画在找到的起始符号上
+      const r = elementRect(t.glyph);
+      return r ? { state: 'ok', R: localRect(r, f), el: t.el } : { state: 'hidden' };
+    }
+    if (t.pos !== undefined) {
+      const r = charRect(t.pos), node = S.index.nodes[S.index.posNode[t.pos]];
+      return r ? { state: 'ok', R: localRect(r, f), el: node.parentElement } : { state: 'hidden' };
+    }
+    const r = elementRect(t.el);
+    return r ? { state: 'ok', R: localRect(r, f), el: t.el } : { state: 'hidden' };
+  }
+
+  /* ---------- 8. 笔画几何 ---------- */
+  /** 存储坐标 → 正文卡片内坐标 [x, y, 压感]。 */
+  function absPoints(s, R) {
+    return s.frame === 'norm' ? s.pts.map(p => [R.x + p[0] * R.w, R.y + p[1] * R.h, p[2]])
+                              : s.pts.map(p => [R.x + p[0], R.y + p[1], p[2]]);
+  }
+  /** 正文卡片内坐标 → 存储坐标（norm 存 4 位小数，px 存 2 位）。 */
+  function framePoints(abs, R, frameKind) {
+    if (frameKind === 'norm') {
+      return abs.map(p => [round((p[0] - R.x) / (R.w || 1), 1e4), round((p[1] - R.y) / (R.h || 1), 1e4), round(p[2], 100)]);
+    }
+    return abs.map(p => [round(p[0] - R.x, 100), round(p[1] - R.y, 100), round(p[2], 100)]);
+  }
+  /** 一点的半径：笔随压感变粗细（鼠标等无压感记作 -1，用固定粗细）；荧光笔固定。 */
+  function radius(s, p) {
+    if (s.tool === 'hl') return s.w / 2;
+    return p < 0 ? s.w / 2 : (s.w / 2) * (0.35 + 1.3 * Math.max(0.12, Math.min(1, p)));
+  }
+  const fmt = v => (Math.round(v * 10) / 10).toString();
+  /** 笔：每个点一个圆 + 相邻两点间一个梯形，全部同一绕向，nonzero 填充得到粗细可变的连续笔画。 */
+  function penPath(s, abs) {
+    let d = '';
+    for (let i = 0; i < abs.length; i++) {
+      const [x, y, p] = abs[i], r = radius(s, p);
+      d += `M${fmt(x - r)} ${fmt(y)}a${fmt(r)} ${fmt(r)} 0 1 0 ${fmt(2 * r)} 0a${fmt(r)} ${fmt(r)} 0 1 0 ${fmt(-2 * r)} 0Z`;
+      if (i === 0) continue;
+      const [x0, y0, p0] = abs[i - 1], r0 = radius(s, p0), len = Math.hypot(x - x0, y - y0);
+      if (len < 0.01) continue;
+      const nx = -(y - y0) / len, ny = (x - x0) / len;
+      let q = [[x0 + nx * r0, y0 + ny * r0], [x + nx * r, y + ny * r], [x - nx * r, y - ny * r], [x0 - nx * r0, y0 - ny * r0]];
+      let area = 0;
+      for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4]; area += a[0] * b[1] - b[0] * a[1]; }
+      if (area > 0) q = q.reverse();   // 与圆的绕向（面积为负）一致，避免重叠处出现空洞
+      d += 'M' + q.map(v => fmt(v[0]) + ' ' + fmt(v[1])).join('L') + 'Z';
+    }
+    return d;
+  }
+  /** 荧光笔：一条等宽折线。 */
+  function hlPath(abs) {
+    return abs.length === 1 ? `M${fmt(abs[0][0])} ${fmt(abs[0][1])}h0.1`
+                            : 'M' + abs.map(v => fmt(v[0]) + ' ' + fmt(v[1])).join('L');
+  }
+  function styleStrokePath(path, s, abs) {
+    if (s.tool === 'hl') {
+      path.setAttribute('d', hlPath(abs));
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', s.color); path.setAttribute('stroke-width', s.w);
+      path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+      path.setAttribute('opacity', '0.38');
+    } else {
+      path.setAttribute('d', penPath(s, abs));
+      path.setAttribute('fill', s.color); path.setAttribute('fill-rule', 'nonzero');
+    }
+    path.setAttribute('class', s.tool === 'hl' ? 'hl' : 'pen');
+  }
+  function bbox(abs, pad) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of abs) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+  }
+  function segDist(px, py, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0;
+    return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy);
+  }
+  /** 正文卡片内坐标 (x, y) 半径 rad 内碰到的第一笔（只看当前显示的笔）。 */
+  function strokeAt(x, y, rad) {
+    for (let i = S.strokes.length - 1; i >= 0; i--) {
+      const s = S.strokes[i], d = S.drawn.get(s.id);
+      if (!d || !d.abs) continue;
+      const pad = rad + s.w;
+      const b = d.box;
+      if (x < b.x0 - pad || x > b.x1 + pad || y < b.y0 - pad || y > b.y1 + pad) continue;
+      const pts = d.abs;
+      if (pts.length === 1 && Math.hypot(x - pts[0][0], y - pts[0][1]) <= pad) return s;
+      for (let k = 1; k < pts.length; k++) if (segDist(x, y, pts[k - 1], pts[k]) <= rad + s.w / 2) return s;
+    }
+    return null;
+  }
+
+  /* ---------- 9. 渲染（锚点变化或排版变化时重放所有笔；书写中只重画当前这一笔） ---------- */
+  let renderQueued = false;
+  function scheduleRender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => { renderQueued = false; renderAll(); });
+  }
+  // 核对页（check/<版本>/）：只显示在这一版上画的笔（NIPC_ONLY = 笔 id 列表），其余笔不画也不动
+  const ONLY = Array.isArray(window.NIPC_ONLY) ? new Set(window.NIPC_ONLY) : null;
+  function renderAll() {
+    ensureIndex();
+    const f = frame(), alive = new Set();
+    let orphans = 0, hidden = 0;
+    for (const s of S.strokes) {
+      if (ONLY && !ONLY.has(s.id)) continue;
+      alive.add(s.id);
+      let d = S.drawn.get(s.id);
+      if (!d) {
+        const path = document.createElementNS(SVGNS, 'path');
+        path.dataset.id = s.id;
+        layer.appendChild(path);
+        d = { path, key: '' };
+        S.drawn.set(s.id, d);
+      }
+      const pl = place(s, f);
+      d.state = pl.state; d.el = pl.el;
+      // 圈的内容在本页找不到（orphan）和在收起的折叠里（hidden）一样不画：任何页面都不显示灰色笔，也擦不到、拖不动、打印不出
+      d.path.classList.toggle('orphan', pl.state === 'orphan');
+      if (pl.state !== 'ok') {
+        d.path.style.display = 'none'; d.abs = null; d.key = '';
+        if (pl.state === 'orphan') orphans++; else hidden++;
+        continue;
+      }
+      d.path.style.display = '';
+      const R = pl.R, key = [R.x, R.y, R.w, R.h].map(v => v.toFixed(2)).join(',');
+      if (key !== d.key) {
+        d.abs = absPoints(s, R); d.box = bbox(d.abs, 0); d.key = key;
+        styleStrokePath(d.path, s, d.abs);
+      }
+    }
+    for (const [id, d] of S.drawn) if (!alive.has(id)) { d.path.remove(); S.drawn.delete(id); }
+    S.orphans = orphans; S.hidden = hidden;
+    if (ONLY && !S.printing) {
+      // 核对页上（笔画的那一版、用户自己的设备和字体）：显示出来的笔就地算出圈住的内容，笔不动，存回笔记
+      const todo = S.strokes.filter(s => ONLY.has(s.id) && !s.coverOn && s.anchor.type !== 'media' && s.anchor.type !== 'page');
+      if (coverOnDevice(todo, window.NIPC_CHECK_VERSION || PAGE_VERSION).length) { commit(); return; }
+    }
+    if (S.migrated) { S.migrated = false; saveStored(); schedulePush(); }
+    updateStatus();
+  }
+
+  /** 在用户设备上（当前页面的排版、字体）把 list 里此刻显示着的笔按它们显示的位置重新算圈住的内容，只改匹配字段
+   * （anchor / frame / orig / pts）并记 coverOn = {page: 在哪一版上算的, at, ua}；drawn 不动。返回算了的笔。 */
+  function coverOnDevice(list, page) {
+    const todo = list.filter(s => { const d = S.drawn.get(s.id); return d && d.state === 'ok' && d.abs; });
+    S.geom = null; S.geomBatch = true;
+    for (const s of todo) {
+      reanchor(s, S.drawn.get(s.id).abs);
+      s.coverOn = { page, at: new Date().toISOString(), ua: navigator.userAgent };
+    }
+    S.geomBatch = false; S.geom = null;
+    return todo;
+  }
+
+  /* ---------- 10. 操作：书写、橡皮擦、移动、撤销、清空 ---------- */
+  function snapshot() { return JSON.stringify(S.strokes); }
+  function pushUndo(snap) { S.undo.push(snap); if (S.undo.length > CFG.undoLimit) S.undo.shift(); }
+  /** 笔画集合变了：记删除（墓碑）、存本机、更新版式（第一笔会锁定版式）、重画，并安排同步。 */
+  function commit() { trackDeletions(); saveStored(); applyLayout(); S.cache.clear(); scheduleRender(); schedulePush(); }
+  /** 与上次提交相比消失的笔记墓碑；被撤销恢复、但已有墓碑的笔换新 id（否则同步时会被墓碑删掉）。 */
+  function trackDeletions() {
+    const now = Date.now(), ids = new Set();
+    for (const s of S.strokes) {
+      if (S.tombs[s.id]) { s.id = newId(); s.updatedAt = now; }
+      ids.add(s.id);
+    }
+    for (const id of S.lastIds) if (!ids.has(id)) S.tombs[id] = now;
+    S.lastIds = ids;
+  }
+  function forget(id) { S.cache.delete(id); const d = S.drawn.get(id); if (d) d.key = ''; }
+
+  function eventPoints(e) {
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    return list.length ? list : [e];
+  }
+  function pressureOf(e) { return e.pointerType === 'pen' ? e.pressure : -1; }
+
+  function startStroke(e) {
+    const hl = S.tool === 'hl';
+    const s = { tool: hl ? 'hl' : 'pen', color: hl ? CFG.colors.yellow : CFG.colors[S.color], w: hl ? CFG.hlWidth : CFG.penWidth };
+    const path = document.createElementNS(SVGNS, 'path');
+    layer.appendChild(path);
+    const f = frame(), q = toLocal(e.clientX, e.clientY, f);
+    S.drawing = { id: e.pointerId, s, path, abs: [[q.x, q.y, pressureOf(e)]], queued: false };
+    drawActive();
+  }
+  function extendStroke(e) {
+    const dr = S.drawing, f = frame();
+    for (const ev of eventPoints(e)) {
+      const q = toLocal(ev.clientX, ev.clientY, f), last = dr.abs[dr.abs.length - 1];
+      if (Math.hypot(q.x - last[0], q.y - last[1]) < 0.6 / f.s) continue;   // 太密的点不要
+      dr.abs.push([q.x, q.y, pressureOf(ev)]);
+    }
+    if (!dr.queued) { dr.queued = true; requestAnimationFrame(drawActive); }
+  }
+  function drawActive() {
+    const dr = S.drawing;
+    if (!dr) return;
+    dr.queued = false;
+    styleStrokePath(dr.path, dr.s, dr.abs);
+  }
+  /** 收笔：按起笔点建锚点，把点换成锚点坐标存起来。 */
+  function finishStroke() {
+    const dr = S.drawing;
+    S.drawing = null;
+    dr.path.remove();
+    const got = anchorForStroke(dr.abs);
+    const s = Object.assign(dr.s, { id: newId(), updatedAt: Date.now(), anchor: got.anchor, frame: got.frame,
+                                    orig: roundRect(got.R), pts: framePoints(dr.abs, got.R, got.frame) });
+    pinIfAmbiguous(s, frame());
+    s.drawn = drawnOf(s);
+    pushUndo(snapshot());
+    S.strokes.push(s);
+    commit();
+  }
+  const roundRect = R => ({ x: round(R.x, 100), y: round(R.y, 100), w: round(R.w, 100), h: round(R.h, 100) });
+
+  function eraseAt(e) {
+    const f = frame(), q = toLocal(e.clientX, e.clientY, f);
+    const s = strokeAt(q.x, q.y, CFG.eraseRadius / f.s);
+    if (!s) return;
+    S.strokes = S.strokes.filter(t => t !== s);
+    S.erasing.changed = true;
+    scheduleRender();
+  }
+  function startMove(e) {
+    const f = frame(), q = toLocal(e.clientX, e.clientY, f);
+    const s = strokeAt(q.x, q.y, CFG.eraseRadius / f.s);
+    if (s) S.moving = { id: e.pointerId, s, x: q.x, y: q.y, dx: 0, dy: 0, snap: snapshot() };
+  }
+  function dragMove(e) {
+    const mv = S.moving, q = toLocal(e.clientX, e.clientY, frame());
+    mv.dx = q.x - mv.x; mv.dy = q.y - mv.y;
+    S.drawn.get(mv.s.id).path.setAttribute('transform', `translate(${fmt(mv.dx)} ${fmt(mv.dy)})`);
+  }
+  /** 放下被拖动的笔：在新起笔点重新建锚点（灰色的笔拖到对应内容上就重新挂上）。 */
+  function finishMove() {
+    const mv = S.moving;
+    S.moving = null;
+    const d = S.drawn.get(mv.s.id);
+    d.path.removeAttribute('transform');
+    if (Math.hypot(mv.dx, mv.dy) < 0.5 || !d.abs) return;
+    reanchor(mv.s, d.abs.map(p => [p[0] + mv.dx, p[1] + mv.dy, p[2]]));
+    mv.s.drawn = drawnOf(mv.s);   // 用户移动 = 新的「画的」原样
+    pushUndo(mv.snap);
+    commit();
+  }
+  /** 一笔放到新位置 abs（正文卡片坐标）：按它在新位置圈住的内容重新建锚点，点换成新锚点坐标。 */
+  function reanchor(s, abs) {
+    const got = anchorForStroke(abs);
+    Object.assign(s, { updatedAt: Date.now(), anchor: got.anchor, frame: got.frame, orig: roundRect(got.R),
+                       pts: framePoints(abs, got.R, got.frame) });
+    pinIfAmbiguous(s, frame());
+    forget(s.id);
+  }
+  function undo() {
+    if (!S.undo.length) return setStatus('没有可以撤销的操作');
+    S.strokes = JSON.parse(S.undo.pop());
+    commit();
+  }
+  function clearPage() {
+    if (!S.strokes.length) return;
+    if (!confirm(`清空本页全部 ${S.strokes.length} 笔笔记？（之后仍可点「撤销」恢复）`)) return;
+    pushUndo(snapshot());
+    S.strokes = [];
+    commit();
+  }
+
+  /* ---------- 11. 输入：笔 / 鼠标画；手指交给浏览器原生滚动（带惯性） ----------
+   * 输入层是 touch-action: pan-x pan-y，手指拖动由浏览器自己滚页面，这里不处理手指的指针事件（浏览器开始滚动时会发
+   * pointercancel）。Apple Pencil 在 Safari 里的触摸 touchType 是 'stylus'：onTouch 只对笔触（以及正在写字时的任何触摸，
+   * 防手掌把页面拖走）调用 preventDefault，页面就不滚，笔的 pointer 事件照常用来画线。 */
+  function onDown(e) {
+    if (e.pointerType === 'touch') return;
+    if (e.button !== 0 || S.drawing || S.erasing || S.moving) return;
+    if (S.tool === 'eraser') { S.erasing = { id: e.pointerId, snap: snapshot(), changed: false }; eraseAt(e); }
+    else if (S.tool === 'move') { startMove(e); if (!S.moving) return; }
+    else startStroke(e);
+    e.preventDefault();
+    try { capture.setPointerCapture(e.pointerId); } catch (err) { /* 指针已结束 */ }
+  }
+  function onTouch(e) {
+    const stylus = Array.prototype.some.call(e.changedTouches, t => t.touchType === 'stylus');
+    if (stylus || S.drawing || S.erasing || S.moving) e.preventDefault();
+  }
+  function onMove(e) {
+    if (S.drawing && e.pointerId === S.drawing.id) extendStroke(e);
+    else if (S.erasing && e.pointerId === S.erasing.id) eraseAt(e);
+    else if (S.moving && e.pointerId === S.moving.id) dragMove(e);
+  }
+  function onUp(e) {
+    if (S.drawing && e.pointerId === S.drawing.id) finishStroke();
+    else if (S.erasing && e.pointerId === S.erasing.id) {
+      const er = S.erasing;
+      S.erasing = null;
+      if (er.changed) { pushUndo(er.snap); commit(); }
+    } else if (S.moving && e.pointerId === S.moving.id) finishMove();
+  }
+
+  /* ---------- 12. 导出 / 导入 ---------- */
+  function dateStamp() {
+    const d = new Date(), z = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+  }
+  /** 下载 <页面名>_notes_<日期>.json（iPad Safari 上会进「文件」App，可以 AirDrop）。 */
+  function exportNotes() {
+    const blob = new Blob([JSON.stringify(payload())], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${PAGE_NAME.replace(/\.html?$/, '')}_notes_${dateStamp()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
+    setStatus(`已导出 ${S.strokes.length} 笔：${a.download}`);
+  }
+  let pendingImport = null;
+  async function readImportFile(file) {
+    let data;
+    try { data = JSON.parse(await file.text()); } catch (e) { return setStatus('这个文件不是笔记 JSON', true); }
+    if (!data || data.format !== 'nipc-notes' || !Array.isArray(data.strokes) || data.version > CFG.version) {
+      return setStatus('这个文件不是本网页导出的笔记（或版本更新），没有导入', true);
+    }
+    if (data.page !== PAGE_NAME && !confirm(`这个笔记来自 ${data.page}，当前是 ${PAGE_NAME}，仍然导入？`)) return;
+    pendingImport = data.strokes.filter(validStroke);
+    choice.querySelector('p').textContent = `文件里有 ${pendingImport.length} 笔。本页现有 ${S.strokes.length} 笔：`;
+    choice.hidden = false;
+  }
+  /** mode = 'replace'：用文件里的笔替换本页；'merge'：加进本页（同一笔不重复）。 */
+  function applyImport(mode) {
+    choice.hidden = true;
+    const incoming = pendingImport;
+    pendingImport = null;
+    if (!incoming || mode === 'cancel') return;
+    pushUndo(snapshot());
+    if (mode === 'replace') S.strokes = incoming;
+    else { const have = new Set(S.strokes.map(s => s.id)); S.strokes = S.strokes.concat(incoming.filter(s => !have.has(s.id))); }
+    commit();
+    setStatus(`已导入 ${incoming.length} 笔（${mode === 'replace' ? '替换' : '合并'}）`);
+  }
+
+  /* ---------- 12b. 同步到 GitHub 私有仓库（填了 token 才启用；没填一切照旧只存本机） ----------
+   * 每页一个文件 notes/<页名>.json，内容 = payload()（含墓碑）。用 GitHub REST Contents API：
+   * GET /repos/{owner}/{repo}/contents/{path} 取 base64 内容和 sha；PUT 同一路径（message、base64 content、sha；新建不带 sha）。
+   * https://docs.github.com/en/rest/repos/contents
+   * 合并而不覆盖：按 id 取并集，同一 id 取 updatedAt 新的；墓碑（id → 删除时刻）胜过同 id 的笔。
+   * token 只存在 localStorage 的 SYNC_KEY 下，不写进日志、不进导出文件。 */
+  const SYNC_KEY = 'nipc-notes-sync';
+  const DEFAULT_REPO = 'delluluwxy/neural-ipc-notes';
+  const PUSH_DELAY_MS = 3000;
+  const SYNC_RETRIES = 3;
+  const SY = { sha: null, timer: null, busy: false, again: false, dirty: false, state: '', warn: false };
+
+  function syncCfg() {
+    if (SNAP) return { token: '', repo: DEFAULT_REPO };   // 快照页从不同步
+    try { const c = JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') || {}; return { token: c.token || '', repo: c.repo || DEFAULT_REPO }; }
+    catch (e) { return { token: '', repo: DEFAULT_REPO }; }
+  }
+  function saveSyncCfg(cfg) {
+    try { localStorage.setItem(SYNC_KEY, JSON.stringify(cfg)); return true; } catch (e) { return false; }
+  }
+  const notesPath = () => 'notes/' + PAGE_NAME.replace(/\.html?$/, '') + '.json';
+  /** UTF-8 安全的 base64（笔记里有中文锚点文字，btoa 不能直接处理）。 */
+  function b64EncodeUtf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64DecodeUtf8(b64) {
+    const bin = atob(String(b64).replace(/\s/g, ''));
+    return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+  }
+  function ghRequest(cfg, init) {
+    return fetch(`https://api.github.com/repos/${cfg.repo}/contents/${notesPath()}`, Object.assign({
+      cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    }, init));
+  }
+  /** 远端文件：{data（解析后的 JSON 或 null）, sha（不存在为 null）}。 */
+  async function ghGet(cfg) {
+    const r = await ghRequest(cfg, { method: 'GET' });
+    if (r.status === 404) return { data: null, sha: null };
+    if (!r.ok) throw new Error('读取 ' + r.status);
+    const j = await r.json();
+    let b64 = j.content;
+    if (!b64 && j.sha) {   // 文件超过 1 MB 时 contents API 不给 content，改按 sha 取 blob（上限 100 MB）
+      const rb = await fetch(`https://api.github.com/repos/${cfg.repo}/git/blobs/${j.sha}`, {
+        cache: 'no-store',
+        headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      });
+      if (!rb.ok) throw new Error('读取 blob ' + rb.status);
+      b64 = (await rb.json()).content;
+    }
+    return { data: JSON.parse(b64DecodeUtf8(b64)), sha: j.sha };
+  }
+  /** 写远端文件；sha 过期（409 / 422）返回 {conflict: true}。 */
+  async function ghPut(cfg, data, sha, keepalive) {
+    const body = { message: `notes: ${PAGE_NAME} ${new Date().toISOString()}`, content: b64EncodeUtf8(JSON.stringify(data)) };
+    if (sha) body.sha = sha;
+    const r = await ghRequest(cfg, { method: 'PUT', body: JSON.stringify(body), keepalive: !!keepalive });
+    if (r.status === 409 || r.status === 422) return { conflict: true };
+    if (!r.ok) throw new Error('写入 ' + r.status);
+    const j = await r.json();
+    return { sha: j.content && j.content.sha };
+  }
+  /** 合并本机与远端：并集；同 id 取 updatedAt 新的；墓碑取较晚的删除时刻且胜过同 id 的笔。 */
+  function mergeNotes(local, remote) {
+    const tombs = Object.assign({}, validTombs(remote && remote.tombstones));
+    for (const [id, t] of Object.entries(local.tombs)) tombs[id] = Math.max(tombs[id] || 0, t);
+    const byId = new Map();
+    const remoteStrokes = remote && Array.isArray(remote.strokes) ? remote.strokes.filter(validStroke) : [];
+    for (const s of local.strokes.concat(remoteStrokes)) {
+      const o = byId.get(s.id);
+      // drawn 只随用户画 / 移动产生：选中的那份没有 drawn（老格式）而另一份有，就带上另一份的，绝不丢
+      if (!o || (s.updatedAt || 0) > (o.updatedAt || 0)) byId.set(s.id, !s.drawn && o && o.drawn ? Object.assign({}, s, { drawn: o.drawn }) : s);
+      else if (!o.drawn && s.drawn) byId.set(s.id, Object.assign({}, o, { drawn: s.drawn }));
+    }
+    return { strokes: [...byId.values()].filter(s => !tombs[s.id]), tombs };
+  }
+  /** 只比笔画和墓碑（忽略保存时间），判断远端是否已经是这个内容。 */
+  function sameNotes(a, b) {
+    const key = d => JSON.stringify([d.strokes.map(s => s.id + ':' + (s.updatedAt || 0)).sort(),
+                                     Object.keys(validTombs(d.tombstones || d.tombs)).sort()]);
+    return key(a) === key(b);
+  }
+  /** 把合并结果装进页面（不触发再次同步）。 */
+  function applyMerged(m) {
+    S.strokes = m.strokes; S.tombs = m.tombs; S.lastIds = new Set(m.strokes.map(s => s.id));
+    saveStored(); applyLayout(); S.cache.clear(); scheduleRender();
+  }
+  function setSync(state, warn) { SY.state = state; SY.warn = !!warn; updateStatus(); }
+  /** 拉取 → 合并 → 需要时推送；sha 冲突时重新拉取合并再推，最多重试 SYNC_RETRIES 次。 */
+  async function syncNow() {
+    const cfg = syncCfg();
+    if (!cfg.token) return;
+    if (SY.busy) { SY.again = true; return; }
+    clearTimeout(SY.timer);   // 这次同步已包含所有本机改动，取消还没到点的防抖推送
+    SY.busy = true; SY.dirty = false;
+    setSync('同步中');
+    try {
+      for (let attempt = 0; attempt <= SYNC_RETRIES; attempt++) {
+        const remote = await ghGet(cfg);
+        const merged = mergeNotes({ strokes: S.strokes, tombs: S.tombs }, remote.data);
+        applyMerged(merged);
+        if (remote.data && sameNotes(remote.data, merged)) { SY.sha = remote.sha; setSync('已同步'); return; }
+        const put = await ghPut(cfg, payload(), remote.sha, false);
+        if (!put.conflict) { SY.sha = put.sha; setSync('已同步'); return; }
+      }
+      throw new Error(`冲突重试 ${SYNC_RETRIES} 次仍失败`);
+    } catch (e) {
+      SY.dirty = true;
+      setSync('失败（' + (e && e.message ? e.message : '网络错误') + '）', true);
+    } finally {
+      SY.busy = false;
+      if (SY.again) { SY.again = false; schedulePush(); }
+    }
+  }
+  /** 本机改动后约 3 s 推送（连续改动只推一次）。 */
+  function schedulePush() {
+    if (!syncCfg().token) return;
+    SY.dirty = true;
+    clearTimeout(SY.timer);
+    SY.timer = setTimeout(syncNow, PUSH_DELAY_MS);
+  }
+  /** 页面切到后台：有没推的改动就立刻用 keepalive 推一次（按已知 sha；冲突留给下次打开时合并）。 */
+  function pushOnHide() {
+    const cfg = syncCfg();
+    if (document.visibilityState !== 'hidden' || !cfg.token || !SY.dirty || SY.busy) return;
+    clearTimeout(SY.timer);
+    ghPut(cfg, payload(), SY.sha, true).then(r => { if (!r.conflict) { SY.dirty = false; SY.sha = r.sha; } }, () => {});
+  }
+  function wireSync() {
+    const cfg = syncCfg();
+    $('#annot-token').value = cfg.token;
+    $('#annot-repo').value = cfg.repo;
+    $('#annot-sync').addEventListener('click', () => { $('#annot-sync-panel').hidden = !$('#annot-sync-panel').hidden; });
+    $('#annot-sync-save').addEventListener('click', () => {
+      const ok = saveSyncCfg({ token: $('#annot-token').value.trim(), repo: $('#annot-repo').value.trim() || DEFAULT_REPO });
+      setSync(ok ? (syncCfg().token ? '设置已保存' : '已清除 token，只存本机') : '设置保存失败（浏览器存储不可用）', !ok);
+      if (syncCfg().token) syncNow();
+    });
+    $('#annot-sync-now').addEventListener('click', syncNow);
+    document.addEventListener('visibilitychange', pushOnHide);
+  }
+
+  /* ---------- 13. 打印：每一笔挪进它所在的块，分页后仍跟着内容 ---------- */
+  function hostFor(el) {
+    if (!el || el === main) return main;
+    const wrap = el.closest('.tablewrap');
+    if (wrap) return wrap;
+    const h = el.closest('figure, p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, summary, dt, dd, .demo, .lead');
+    return h && article.contains(h) ? h : main;
+  }
+  function enterPrint() {
+    if (S.printing) return;
+    renderAll();
+    S.printing = true;
+    const f = frame();
+    for (const s of S.strokes) {
+      const d = S.drawn.get(s.id);
+      if (!d || !d.abs) continue;
+      const host = hostFor(d.el);
+      const hr = localRect(host.getBoundingClientRect(), f);
+      const svg = document.createElementNS(SVGNS, 'svg');
+      svg.setAttribute('class', 'annot-print');
+      svg.style.left = fmt(-(hr.x + host.clientLeft)) + 'px';
+      svg.style.top = fmt(-(hr.y + host.clientTop)) + 'px';
+      svg.appendChild(d.path.cloneNode(true));
+      host.classList.add('annot-host');
+      host.appendChild(svg);
+    }
+    document.documentElement.classList.add('annot-printing');
+  }
+  function exitPrint() {
+    if (!S.printing) return;
+    document.querySelectorAll('svg.annot-print').forEach(n => n.remove());
+    document.querySelectorAll('.annot-host').forEach(n => n.classList.remove('annot-host'));
+    document.documentElement.classList.remove('annot-printing');
+    S.printing = false;
+    scheduleRender();
+  }
+
+  /* ---------- 14. 工具栏 ---------- */
+  const ui = document.createElement('div');
+  ui.className = SNAP ? 'annot-ui snap' : 'annot-ui';   // 快照页只读：CSS 藏掉画笔、撤销、导入、同步
+  ui.id = 'annot-ui';
+  ui.innerHTML = `
+    <button type="button" id="annot-fab" aria-label="展开笔记工具栏">✎ 笔记</button>
+    <div id="annot-panel" role="toolbar" aria-label="手写笔记">
+      <div class="annot-row">
+        <button type="button" id="annot-toggle" aria-pressed="false">标注 关</button>
+        <button type="button" id="annot-collapse" aria-label="收起工具栏">收起</button>
+      </div>
+      <div class="annot-row" id="annot-tools">
+        <button type="button" class="annot-swatch" data-tool="pen" data-color="red" style="--c:${CFG.colors.red}" aria-label="红笔"></button>
+        <button type="button" class="annot-swatch" data-tool="pen" data-color="blue" style="--c:${CFG.colors.blue}" aria-label="蓝笔"></button>
+        <button type="button" class="annot-swatch" data-tool="pen" data-color="black" style="--c:${CFG.colors.black}" aria-label="黑笔"></button>
+        <button type="button" class="annot-swatch hl" data-tool="hl" style="--c:${CFG.colors.yellow}" aria-label="荧光笔"></button>
+        <button type="button" data-tool="eraser">橡皮</button>
+        <button type="button" data-tool="move">移动</button>
+      </div>
+      <div class="annot-row">
+        <button type="button" id="annot-undo">撤销</button>
+        <button type="button" id="annot-clear">清空本页</button>
+        <button type="button" id="annot-export">导出</button>
+        <button type="button" id="annot-import">导入</button>
+        <button type="button" id="annot-sync">同步</button>
+        <input type="file" id="annot-file" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+      </div>
+      <div id="annot-sync-panel" hidden>
+        <label>GitHub token <input type="password" id="annot-token" autocomplete="off" spellcheck="false"></label>
+        <label>仓库 <input type="text" id="annot-repo" autocomplete="off" spellcheck="false"></label>
+        <button type="button" id="annot-sync-save">保存</button>
+        <button type="button" id="annot-sync-now">立即同步</button>
+      </div>
+      <div id="annot-choice" hidden><p></p>
+        <button type="button" data-import="replace">替换</button>
+        <button type="button" data-import="merge">合并</button>
+        <button type="button" data-import="cancel">取消</button>
+      </div>
+      <div id="annot-status" aria-live="polite"></div>
+    </div>`;
+  const $ = sel => ui.querySelector(sel);
+  const choice = $('#annot-choice');
+  let statusMsg = '', statusWarn = false;
+
+  function setStatus(msg, warn) { statusMsg = msg; statusWarn = !!warn; updateStatus(); }
+  function updateStatus() {
+    const box = $('#annot-status');
+    box.textContent = '';
+    const line = document.createElement('div');
+    line.textContent = `本页 ${S.strokes.length} 笔` + (S.hidden ? `（${S.hidden} 笔在收起的折叠框里）` : '');
+    box.appendChild(line);
+    if (SY.state) {
+      const s = document.createElement('div');
+      s.id = 'annot-sync-state';
+      if (SY.warn) s.className = 'warn';
+      s.textContent = SY.state;
+      box.appendChild(s);
+    }
+    if (S.orphans) {
+      const w = document.createElement('div');
+      w.className = 'warn';
+      w.textContent = `有 ${S.orphans} 笔圈的内容已改或删，已隐藏`;
+      box.appendChild(w);
+    }
+    if (statusMsg) {
+      const m = document.createElement('div');
+      if (statusWarn) m.className = 'warn';
+      m.textContent = statusMsg;
+      box.appendChild(m);
+    }
+    $('#annot-fab').textContent = S.orphans ? `✎ 笔记 · ${S.orphans} 笔已隐藏` : '✎ 笔记';
+  }
+  function setOn(on) {
+    S.on = on;
+    const t = $('#annot-toggle');
+    t.setAttribute('aria-pressed', String(on));
+    t.textContent = on ? '标注 开' : '标注 关';
+    applyLayout();
+    scheduleRender();
+  }
+  function selectTool(tool, color) {
+    S.tool = tool;
+    if (color) S.color = color;
+    ui.querySelectorAll('[data-tool]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.tool === tool && (tool !== 'pen' || b.dataset.color === S.color)));
+    });
+    if (!S.on) setOn(true);
+  }
+  function setCollapsed(c) {
+    ui.dataset.collapsed = c ? '1' : '0';
+    const pref = loadUi(); pref.collapsed = c; saveUi(pref);
+  }
+  function wireToolbar() {
+    $('#annot-fab').addEventListener('click', () => setCollapsed(false));
+    $('#annot-collapse').addEventListener('click', () => setCollapsed(true));
+    $('#annot-toggle').addEventListener('click', () => setOn(!S.on));
+    $('#annot-tools').addEventListener('click', e => {
+      const b = e.target.closest('[data-tool]');
+      if (b) selectTool(b.dataset.tool, b.dataset.color);
+    });
+    $('#annot-undo').addEventListener('click', undo);
+    $('#annot-clear').addEventListener('click', clearPage);
+    $('#annot-export').addEventListener('click', exportNotes);
+    $('#annot-import').addEventListener('click', () => $('#annot-file').click());
+    $('#annot-file').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (file) readImportFile(file);
+    });
+    choice.addEventListener('click', e => { const b = e.target.closest('[data-import]'); if (b) applyImport(b.dataset.import); });
+  }
+
+  /* ---------- 15. 启动：等 MathJax 排完公式再挂图层（公式会改变正文文字和高度） ---------- */
+  const layer = document.createElementNS(SVGNS, 'svg');
+  layer.id = 'annot-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  const capture = document.createElement('div');
+  capture.id = 'annot-capture';
+
+  function whenMathReady(cb) {
+    const t0 = Date.now();
+    let done = false;
+    const go = () => { if (!done) { done = true; cb(); } };
+    (function wait() {
+      const mj = window.MathJax;
+      if (mj && mj.startup && mj.startup.promise) mj.startup.promise.then(go, go);
+      else if (Date.now() - t0 > 15000) go();          // MathJax 没加载上（离线）：照样启用，只是没有公式锚点
+      else setTimeout(wait, 100);
+    })();
+  }
+  function start() {
+    main.appendChild(layer);
+    document.body.appendChild(capture);
+    document.body.appendChild(ui);
+    wireToolbar();
+    const pref = loadUi();
+    ui.dataset.collapsed = pref.collapsed === false ? '0' : '1';
+    selectTool('pen', 'red');
+    setOn(false);
+    const stored = loadStored();
+    S.strokes = stored.strokes; S.tombs = stored.tombs; S.lastIds = new Set(S.strokes.map(s => s.id));
+    wireSync();
+    applyLayout();
+    renderAll();
+    syncNow();   // 填了 token 才会联网：打开页面先拉取合并
+
+    capture.addEventListener('pointerdown', onDown);
+    capture.addEventListener('pointermove', onMove);
+    capture.addEventListener('pointerup', onUp);
+    capture.addEventListener('pointercancel', onUp);
+    capture.addEventListener('touchstart', onTouch, { passive: false });   // 非被动：preventDefault 才能阻止滚动
+    capture.addEventListener('touchmove', onTouch, { passive: false });
+    addEventListener('resize', () => { applyLayout(); scheduleRender(); });
+    new ResizeObserver(scheduleRender).observe(article);
+    article.addEventListener('toggle', scheduleRender, true);
+    new MutationObserver(() => { if (!S.printing) { S.domVersion++; scheduleRender(); } })
+      .observe(article, { childList: true, subtree: true, characterData: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleRender);
+    addEventListener('load', scheduleRender);
+    addEventListener('beforeprint', enterPrint);
+    addEventListener('afterprint', exitPrint);
+    const printMq = matchMedia('print');
+    const onPrintMq = () => (printMq.matches ? enterPrint() : exitPrint());
+    if (printMq.addEventListener) printMq.addEventListener('change', onPrintMq); else printMq.addListener(onPrintMq);
+
+    /** 核对旁注用：这笔此刻挂在正文哪个字上——那个字前后各 10 字，和笔画起点相对它的位置（px）；不是挂在正文字上返回 null。 */
+    /** 核对用：这笔此刻挂在哪——从挂靠点起、和圈住内容一样长的那串字 / 公式符号，和笔画起点相对第一个的位置（px）。 */
+    function targetOf(id, d, a) {
+      const c = S.cache.get(id), t = c && c.target, n = Array.from(a.cover || '').length;
+      if (!t || !n) return null;
+      const f = frame(), off = r => { const R = localRect(r, f); return [Math.round((d.abs[0][0] - R.x) * 2) / 2, Math.round((d.abs[0][1] - R.y) * 2) / 2]; };
+      if (t.glyph) {
+        const g = glyphList(t.el), i = g.els.indexOf(t.glyph), r = elementRect(t.glyph);
+        return i >= 0 && r ? { ch: g.ch.slice(i, i + n).join(''), off: off(r) } : null;
+      }
+      if (t.pos === undefined) return null;
+      const r = charRect(t.pos);
+      return r ? { ch: S.index.text.slice(t.pos, t.pos + n), off: off(r) } : null;
+    }
+    function anchorCtx(id, d) {
+      const c = S.cache.get(id), t = c && c.target;
+      if (!t || t.pos === undefined) return null;
+      const r = charRect(t.pos), f = frame();
+      if (!r) return null;
+      const R = localRect(r, f), tx = S.index.text;
+      return { ctx: tx.slice(Math.max(0, t.pos - 10), t.pos + 11),
+               off: [Math.round((d.abs[0][0] - R.x) * 2) / 2, Math.round((d.abs[0][1] - R.y) * 2) / 2] };
+    }
+    // 给自动化测试读状态用（tools/test_annotate.py）；页面本身不依赖它
+    window.__nipcNotes = {
+      // 正文里全部公式（陈列 + 行内），按文档先后：[{el, tex, display}]
+      mathsInOrder() {
+        let out = [];
+        try {
+          out = [...MathJax.startup.document.math].filter(m => m.typesetRoot && article.contains(m.typesetRoot))
+            .map(m => ({ el: m.typesetRoot, tex: norm(m.math), display: !!m.display }));
+        } catch (e) { /* MathJax 没加载 */ }
+        return out.sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1);
+      },
+      contentIndex() {
+        const ix = ensureIndex();
+        const s = frame().s;   // width：公式在本机排版下的宽（正文卡片 px），只用来估一笔压住了几个记号
+        return { text: ix.text, maths: this.mathsInOrder().map(m => ({ tex: m.tex, display: !!m.display, ch: glyphList(m.el).ch, pos: posFromElement(m.el),
+                                                                     width: m.el.getBoundingClientRect().width / s })),
+                 media: [...article.querySelectorAll('img, video')].map(srcKey) };
+      },
+      where(ids) {
+        ensureIndex();
+        const f = frame(), M = this.mathsInOrder(), media = [...article.querySelectorAll('img, video')];
+        return Object.fromEntries(ids.map(id => {
+          const s = S.strokes.find(t => t.id === id);
+          if (!s) return [id, null];
+          if (!S.cache.get(id)) place(s, f);
+          const c = S.cache.get(id), t = c && c.target, d = S.drawn.get(id), state = d ? d.state : 'none';
+          if (!t) return [id, { state }];
+          if (t.el === main) return [id, { state, kind: 'page' }];
+          if (t.pos !== undefined) {   // w：锚字在本机排版下的宽（正文卡片 px）
+            const r = charRect(t.pos);
+            return [id, { state, kind: 'text', pos: t.pos, w: r ? r.width / f.s : 0 }];
+          }
+          const k = M.findIndex(m => m.el === t.el), glyph = t.glyph || c.glyph;
+          if (k >= 0) return [id, { state, kind: glyph ? 'glyph' : 'math', math: k, gi: glyph ? glyphList(t.el).els.indexOf(glyph) : -1 }];
+          const mi = media.indexOf(t.el);
+          if (mi >= 0) return [id, { state, kind: 'media', src: srcKey(t.el), nth: media.slice(0, mi).filter(e => srcKey(e) === srcKey(t.el)).length }];
+          return [id, { state, kind: 'other' }];
+        }));
+      },
+
+      strokes: () => S.strokes, render: renderAll, frame,
+      placed: id => { const d = S.drawn.get(id); return d ? { state: d.state, abs: d.abs } : null; },
+      status: () => ({ orphans: S.orphans, hidden: S.hidden, on: S.on, sync: SY.state, tombs: Object.keys(S.tombs).length }),
+      // 修位置用（tools/check_notes_anchors.py --repair）：同「移动」工具，把一笔平移 (dx, dy)（正文卡片坐标）后重新建锚点；
+      // 调用前要把新起笔点滚进视口。返回新锚点类型，找不到这一笔返回 null。
+      // 核对用（只读，不改笔记）：这些笔此刻各圈住了什么——锚点类型、圈住的内容串、笔画起点相对内容起点的位置（px）
+      coverOf: ids => {
+        S.geom = null; S.geomBatch = true;
+        const out = {};
+        for (const id of ids) {
+          const d = S.drawn.get(id);
+          if (!d || !d.abs || d.state !== 'ok') { out[id] = { state: d ? d.state : 'none' }; continue; }
+          const got = anchorForStroke(d.abs), a = got.anchor;
+          out[id] = { state: 'ok', type: a.type, cover: a.cover || a.src || a.text || a.cell || '',
+                      hit: (got.hit || []).map(([c, x, y]) => [c, Math.round(x * 2) / 2, Math.round(y * 2) / 2]),
+                      exact: a.cover ? '' : (a.exact || ''), tex: a.tex || '', at: anchorCtx(id, d),
+                      target: targetOf(id, d, (S.strokes.find(s => s.id === id) || {}).anchor || {}),
+                      off: [Math.round((d.abs[0][0] - got.R.x) * 2) / 2, Math.round((d.abs[0][1] - got.R.y) * 2) / 2],
+                      rel: got.frame === 'norm' ? [Math.round((d.abs[0][0] - got.R.x) / got.R.w * 1000) / 1000,
+                                                   Math.round((d.abs[0][1] - got.R.y) / got.R.h * 1000) / 1000] : null };
+        }
+        S.geomBatch = false; S.geom = null;
+        return out;
+      },
+      texList: () => allMath().map(m => m.tex),
+      // 核对字体排版用（只读）：每笔存的锚点此刻在本机排版下的参考矩形（正文卡片 px），与笔里存的画笔设备上的 orig 比
+      anchorRects: ids => Object.fromEntries(ids.map(id => {
+        const s = S.strokes.find(t => t.id === id);
+        if (!s) return [id, null];
+        const pl = place(s, frame());
+        return [id, pl.state === 'ok' ? { x: pl.R.x, y: pl.R.y, w: pl.R.w, h: pl.R.h, type: s.anchor.type } : null];
+      })),
+      // 查原因用（只读）：一笔圈住的关键词在当前页面每一处出现的位置、所在段落相似度、是否在收起的折叠里
+      explain: id => {
+        const s = S.strokes.find(t => t.id === id);
+        if (!s || !s.anchor.cover) return null;
+        ensureIndex();
+        const a = s.anchor, t = S.index.text, half = Math.max(40, (a.block || '').length >> 1);
+        if (a.type === 'math') {
+          const seq = Array.from(a.cover);
+          return { type: 'math', tex: a.tex, cover: a.cover, renamed: renamedTex(a.tex),
+                   own: allMath().filter(m => m.tex === a.tex).length,
+                   hits: allMath().filter(m => seqIndexes(glyphList(m.el).ch, seq).length).map(m => m.tex) };
+        }
+        return { type: 'text', cover: a.cover, hits: allIndexes(t, a.cover, 2000).map(p => ({
+          pos: p, sb: Math.round(bigramSim(a.block || '', t.slice(Math.max(0, p - half), p + a.cover.length + half)) * 1000) / 1000,
+          closed: !charRect(p), around: t.slice(Math.max(0, p - 15), p + a.cover.length + 15) })) };
+      },
+      // 旧笔迁移用（repair_notes_positions.py --reanchor-origin，在它当初画的那版页面上调）：这些笔原地不动，
+      // 按它们此刻圈住的内容重新建锚点。返回实际改了的笔的 id（此刻不在页面上显示的笔不动）。
+      reanchorAll: ids => {
+        const done = [];
+        S.geom = null; S.geomBatch = true;   // 这一批笔逐个处理时排版不变，页面几何只量一次
+        const byId = new Map(S.strokes.map(s => [s.id, s]));
+        for (const id of ids) {
+          const s = byId.get(id), d = S.drawn.get(id);
+          if (s && d && d.abs && d.state === 'ok') { reanchor(s, d.abs); done.push(id); }
+        }
+        S.geomBatch = false; S.geom = null;
+        commit();
+        return done;
+      },
+      moveBy: (id, dx, dy) => {
+        const s = S.strokes.find(t => t.id === id), d = S.drawn.get(id);
+        if (!s || !d || !d.abs) return null;
+        reanchor(s, d.abs.map(p => [p[0] + dx, p[1] + dy, p[2]]));
+        commit();
+        return s.anchor.type;
+      },
+      syncNow,
+    };
+  }
+  whenMathReady(start);
+})();
+</script>
