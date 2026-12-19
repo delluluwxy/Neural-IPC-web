@@ -1172,7 +1172,124 @@ html.annot-on #annot-capture { display: block; }
 <li><strong>问题 10（12-18 全量支线清算与已验证提速）：GIPC 解析高斯牛顿（<code>5b8294e0</code>，已入队 <code>#189</code>）与淘汰项实测汇总。</strong> ① <strong>GIPC 解析高斯牛顿</strong>（Huang et al. 2024，<code>--barrier_hessian gauss_newton</code>）：严格对照实测（<code>gn_wallclock_ab_strict_bebebec_1211</code>）<strong>牛顿步 −62.4%（<code>177/154</code> vs <code>401/480</code>）、墙钟耗时 −50.5%（<code>159.7s/143.1s</code> vs <code>280.7s/331.3s</code>）、收敛到更低能量驻点</strong>（\(\Pi=72185\text{–}72190\) vs \(72227\text{–}72231\)）；现已线性移植至 <code>main 5b89585b</code> 上（<code>5b8294e0</code>，默认仍为 <code>psd</code> 零回归），非作者审 <strong>PASS（§16991）</strong>，<code>test_gpu_solvers</code> <strong>54/54 绿（131.6s）</strong> + <code>test_contact_modules</code> <strong>336/336 绿（406.6s）</strong>，已入 <code>merge_queue #189</code>。② <strong>11-27 至今已实测淘汰项（均因更差或零增益否决）</strong>：Anderson 加速（墙钟慢 <code>+9%–+28%</code>）、True-Hessian/Auto-Switch（450 步不收敛或与 <code>psd</code> 打平）、3D Boussinesq 切向柔度（接触区误差变差 <code>+2.08 pp</code>：<code>53.13%→66.91%</code>）、cuDSS 重排（<code>0.999×–3.7×</code> 更慢）、<code>adaptive_kappa</code>（8/8 不收敛）、<code>#2901 A1</code>（<code>1.0021×</code> 零增益）。</li>
 </ul></section>
 <section id="w14"><h2>下一步与全部已验证方法总览</h2>
-<p><strong>口径说明</strong>：当前主线 <code>main</code> 冻结在 <code>5b89585b</code>（已含 C++/CUDA 提速栈）；下表汇集了 11-27 至今<strong>全部经实测验证有效或修复真实 bug、拟合入 <code>main</code> 的方法与改进</strong>（含正在合并队列中、已完成双审待入队、以及已有实测依据待落生产的条目），待全部合齐冻结后统一重跑 37 格总表与最新 demo。</p>
+<p><strong>口径说明</strong>：当前主线 <code>main</code> 冻结在 <code>5b89585b</code>（已含 C++/CUDA 提速栈）；下图与下表汇集了 11-27 至今<strong>全部经实测验证有效或修复真实 bug、拟合入 <code>main</code> 的方法与改进</strong>（含非正式模拟合入预览分支 <code>preview/all-verified-merged-unofficial-1218</code> <code>5bc205e3</code>），待正式队列全部合齐冻结后统一重跑 37 格总表与新版 demo。</p>
+<figure style="margin:16px 0;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px">
+<svg viewBox="0 0 920 265" width="100%" style="max-width:920px;display:block;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" role="img" aria-label="Neural-IPC 完整合入后四阶段方法架构示意图">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <text x="460" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">合并后 Neural-IPC 完整 Pipeline 架构示意图（绿=已合 main / 蓝=双审就绪在队 / 紫=下阶段核心物理）</text>
+  <!-- Stage 1 -->
+  <rect x="14" y="42" width="204" height="198" rx="8" fill="#f8fafc" stroke="#3b82f6" stroke-width="1.6"/>
+  <rect x="14" y="42" width="204" height="28" rx="8" fill="#1d4ed8"/>
+  <text x="116" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">① 离线标签与 3D 模态</text>
+  <text x="24" y="88" font-size="11" fill="#1e293b" font-weight="600">• GIPC 解析高斯牛顿 (#189)</text>
+  <text x="32" y="103" font-size="10.5" fill="#047857">步数 −62.4% / 耗时 −50.5%</text>
+  <text x="24" y="123" font-size="11" fill="#1e293b" font-weight="600">• A3 SNH 本构对齐 GT</text>
+  <text x="32" y="138" font-size="10.5" fill="#475569">53/53 绿 + 1678be4a</text>
+  <text x="24" y="158" font-size="11" fill="#1e293b" font-weight="600">• B3 伴随 dU/dc + Armijo 修</text>
+  <text x="32" y="173" font-size="10.5" fill="#047857">24-DoF FD 3.4e-7 / 4.1e-7</text>
+  <text x="24" y="193" font-size="11" fill="#6d28d9" font-weight="600">• 3D 残差模态 r_tan_res</text>
+  <text x="32" y="208" font-size="10.5" fill="#6d28d9">载荷 B@r.T，与法向同口径</text>
+  <text x="24" y="228" font-size="10.5" fill="#475569">• o=0 252 标签骨架重算</text>
+  <!-- Arrow 1->2 -->
+  <line x1="218" y1="141" x2="240" y2="141" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+  <!-- Stage 2 -->
+  <rect x="244" y="42" width="210" height="198" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <rect x="244" y="42" width="210" height="28" rx="8" fill="#15803d"/>
+  <text x="349" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">② 在线接触骨架 (main+队列)</text>
+  <text x="254" y="88" font-size="11" fill="#1e293b" font-weight="600">• C++/CUDA 提速栈 (5b89585b)</text>
+  <text x="262" y="103" font-size="10.5" fill="#047857">K=8 再提速 19.1% (B/A=0.8092)</text>
+  <text x="254" y="123" font-size="11" fill="#1e293b" font-weight="600">• T. Chan 预条件 + rfft2</text>
+  <text x="262" y="138" font-size="10.5" fill="#047857">CG 25715→6566 / 面积因子 c_D</text>
+  <text x="254" y="158" font-size="11" fill="#1d4ed8" font-weight="600">• P0-4b o=0 (#183) + #4155</text>
+  <text x="262" y="173" font-size="10.5" fill="#475569">修 step-72 zone_fail 与 18G OOM</text>
+  <text x="254" y="193" font-size="11" fill="#1d4ed8" font-weight="600">• P0-2b 部署真解 k=0 (#4103)</text>
+  <text x="262" y="208" font-size="10.5" fill="#475569">特征 2 = log(U80/U0) + U0 力</text>
+  <text x="254" y="228" font-size="11" fill="#6d28d9" font-weight="600">• A1 包络解析力 (9.5e-9–1.3e-6)</text>
+  <!-- Arrow 2->3 -->
+  <line x1="454" y1="141" x2="476" y2="141" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+  <!-- Stage 3 -->
+  <rect x="480" y="42" width="204" height="198" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <rect x="480" y="42" width="204" height="28" rx="8" fill="#2563eb"/>
+  <text x="582" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">③ 小网络修正与动力学</text>
+  <text x="490" y="88" font-size="11" fill="#1e293b" font-weight="600">• B4 删冗余列 11 (c2=1-c1)</text>
+  <text x="498" y="103" font-size="10.5" fill="#047857">S2/S3/S5/S4' 全不劣化且 E 降</text>
+  <text x="490" y="123" font-size="11" fill="#1e293b" font-weight="600">• 集成改 mean3 (替代 median)</text>
+  <text x="498" y="138" font-size="10.5" fill="#047857">卸载力跳变 −19%～−82%</text>
+  <text x="490" y="158" font-size="11" fill="#1e293b" font-weight="600">• A5 回放跳过积分 (#4160/#184)</text>
+  <text x="498" y="173" font-size="10.5" fill="#047857">消除翻转 / T2 三场景差 0.0</text>
+  <text x="490" y="193" font-size="11" fill="#6d28d9" font-weight="600">• 下阶段 B1 动态采态</text>
+  <text x="498" y="208" font-size="10.5" fill="#6d28d9">+ B3 Sobolev 24 维广义力</text>
+  <text x="490" y="228" font-size="10.5" fill="#475569">• 覆盖 A≠I/卸载/斜撞/高刚度</text>
+  <!-- Arrow 3->4 -->
+  <line x1="684" y1="141" x2="706" y2="141" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+  <!-- Stage 4 -->
+  <rect x="710" y="42" width="196" height="198" rx="8" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <rect x="710" y="42" width="196" height="28" rx="8" fill="#7c3aed"/>
+  <text x="808" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">④ 3D 局部形变读出</text>
+  <text x="720" y="88" font-size="11" fill="#991b1b" font-weight="600">旧：仅法向 r_hat = −u_n n</text>
+  <text x="728" y="103" font-size="10.5" fill="#991b1b">丢掉 81.36% 切向分量</text>
+  <text x="728" y="118" font-size="10.5" fill="#991b1b">鸭 S2 接触区 MSEN 53.13%</text>
+  <line x1="720" y1="128" x2="896" y2="128" stroke="#ddd6fe" stroke-width="1"/>
+  <text x="720" y="146" font-size="11" fill="#047857" font-weight="600">新：法向 + 3D 切向分解</text>
+  <text x="728" y="162" font-size="10.5" fill="#1e293b">u_tan = u_tan_hs(p)</text>
+  <text x="728" y="177" font-size="10.5" fill="#1e293b">      + R Σ g_m r_tan_res[m]</text>
+  <text x="720" y="199" font-size="11" fill="#047857" font-weight="700">12-17 小实验实测：</text>
+  <text x="728" y="215" font-size="11" fill="#047857" font-weight="700">53.13% → 31.88% (−21.25 pp)</text>
+  <text x="728" y="231" font-size="10" fill="#475569">（单加 Boussinesq 66.91% 淘汰）</text>
+</svg>
+<figcaption>图 A：全部已验证有效方法与下阶段核心物理在完整 Neural-IPC Pipeline 中的位置与小实验实测收益。</figcaption>
+</figure>
+<figure style="margin:16px 0;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px">
+<svg viewBox="0 0 920 210" width="100%" style="max-width:920px;display:block;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" role="img" aria-label="四项核心方法小实验实测对比可视化">
+  <text x="460" y="20" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">关键小实验实测提升对比（均为已复现真数，非正式整套合入后再统一重跑 37 格）</text>
+  <!-- Panel 1: GIPC GN -->
+  <rect x="12" y="34" width="215" height="162" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="119" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. GIPC 高斯牛顿 (or029 t7)</text>
+  <text x="24" y="78" font-size="10.5" fill="#475569">PSD 步数: 401/480</text>
+  <rect x="24" y="83" width="180" height="14" rx="3" fill="#94a3b8"/>
+  <text x="24" y="114" font-size="10.5" fill="#047857" font-weight="600">GN 步数: 177/154 (−62.4%)</text>
+  <rect x="24" y="119" width="68" height="14" rx="3" fill="#10b981"/>
+  <text x="24" y="150" font-size="10.5" fill="#475569">PSD 耗时: 281–331 s</text>
+  <rect x="24" y="155" width="180" height="10" rx="2" fill="#94a3b8"/>
+  <text x="24" y="180" font-size="10.5" fill="#047857" font-weight="600">GN 耗时: 143–160 s (−50.5%)</text>
+  <rect x="24" y="184" width="89" height="8" rx="2" fill="#059669"/>
+  <!-- Panel 2: 3D Modal Readout -->
+  <rect x="239" y="34" width="215" height="162" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="346" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">2. 3D 模态读出 (鸭 S2 MSEN)</text>
+  <text x="251" y="78" font-size="10.5" fill="#991b1b">单加 Boussinesq: 66.91% (差)</text>
+  <rect x="251" y="83" width="167" height="13" rx="3" fill="#ef4444"/>
+  <text x="251" y="113" font-size="10.5" fill="#475569">标量法向读出: 53.13%</text>
+  <rect x="251" y="118" width="133" height="13" rx="3" fill="#94a3b8"/>
+  <text x="251" y="148" font-size="10.5" fill="#047857" font-weight="600">3D 残差模态: 31.88% (−21.3pp)</text>
+  <rect x="251" y="153" width="80" height="13" rx="3" fill="#10b981"/>
+  <text x="251" y="182" font-size="10" fill="#6d28d9">表示上界 (Oracle): 1.37% | S3: 28.2%</text>
+  <!-- Panel 3: A1 + B3 -->
+  <rect x="466" y="34" width="215" height="162" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="573" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">3. 梯度一致性 (A1 &amp; B3)</text>
+  <text x="478" y="80" font-size="10.5" fill="#991b1b">旧骨架 F vs −∇U: 0.07–0.90</text>
+  <rect x="478" y="85" width="175" height="13" rx="3" fill="#f87171"/>
+  <text x="478" y="116" font-size="10.5" fill="#047857" font-weight="600">A1 包络力(无重铺): ≤ 1.3×10⁻⁶</text>
+  <rect x="478" y="121" width="6" height="13" rx="2" fill="#10b981"/>
+  <text x="478" y="152" font-size="10.5" fill="#047857" font-weight="600">B3 伴随 dU/dc vs FD: ≤ 4.1×10⁻⁷</text>
+  <rect x="478" y="157" width="4" height="13" rx="2" fill="#2563eb"/>
+  <text x="478" y="184" font-size="10" fill="#475569">均远严于 10⁻³ 验收红线（49/49 绿）</text>
+  <!-- Panel 4: Speed + B4 -->
+  <rect x="693" y="34" width="215" height="162" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="800" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">4. 提速与力平滑 (5b89585b+B4)</text>
+  <text x="705" y="80" font-size="10.5" fill="#475569">旧栈 21d4f2d4 相对耗时: 1.000</text>
+  <rect x="705" y="85" width="175" height="13" rx="3" fill="#94a3b8"/>
+  <text x="705" y="115" font-size="10.5" fill="#047857" font-weight="600">CUDA 栈 5b89585b: 0.809 (−19.1%)</text>
+  <rect x="705" y="120" width="142" height="13" rx="3" fill="#10b981"/>
+  <text x="705" y="150" font-size="10.5" fill="#2563eb" font-weight="600">B4 mean3 卸载力跳变: −19%～−82%</text>
+  <text x="705" y="168" font-size="10.5" fill="#2563eb" font-weight="600">B4 删列 11: 4/4 动态场景 E 均降</text>
+  <text x="705" y="185" font-size="10" fill="#475569">T2 回放跳过积分 3 场景差全 0.0</text>
+</svg>
+<figcaption>图 B：四组核心方法的小实验实测提升对比（所有数值均来自已归档实测日志与单测链）。</figcaption>
+</figure>
 <table>
 <thead><tr><th>阶段</th><th>方法 / 改动（分支或提交）</th><th>真实实测效果 / 解决的问题</th><th>当前状态</th></tr></thead>
 <tbody>
