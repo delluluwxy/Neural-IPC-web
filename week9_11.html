@@ -517,7 +517,7 @@ html.annot-on #annot-capture { display: block; }
 <p><img alt="力与梯度" src="assets/images/w911_force_vs_gradient.png" /></p>
 <p><em>图 8　接触力与能量梯度的相对差。</em></p>
 <p><strong>时间积分。</strong> 用辛欧拉法，先更新速度、再更新位置，每帧 10 个子步。矩阵 \(A\) 的惯性为 \(J=\sum m\,\rho\rho^{\top}\)，其中 \(\rho=\bar x-\bar c\)。刚接触的那一帧能量从零跳到非零，这一帧按冲量处理（参照 Alder &amp; Wainwright 1959 对硬球碰撞的处理），避免出现过大的力。</p>
-<p><strong>动态碰撞留出几何对比（鸭撞兔，统一 \(o=0\) 训练模型）。</strong> 在 6 个覆盖基准、高刚度比（100×、1000×、刚体）、低质量比（0.1×）与大倾角（75°）的动态碰撞场景上，与纯物理基线、Hydroelastic（基于穿透深度的压力场基线，详见第 9 节）、Winkler 弹簧床及纯仿射体（PureABD）同口径对比如下（表中 12-DoF L2 为 12 维仿射位移相对 \(L^2\) 误差；所有场景全轨迹仿射行列式 \(\min\det A = 1.00\)，零翻转）：</p>
+<p><strong>动态碰撞留出几何对比（鸭撞兔，统一 \(o=0\) 训练模型，12 格全轴扫描）。</strong> 在 12 个覆盖基准、低速（0.5×）、高刚度比（100×、1000×、刚体）、质量比（0.1×、10×）、大时间步（\(\Delta t = 0.04\)）、斜碰倾角（45°、75°）、近不可压（\(\nu = 0.45\)）与带自旋（\(\omega_z = 0.26\,\text{rad/s}\)）的留出几何动态碰撞场景上，与纯物理基线、Hydroelastic（基于穿透深度的压力场基线，详见第 9 节）、Winkler 弹簧床及纯仿射体（PureABD）同口径对比如下（表中 12-DoF L2 为 12 维仿射位移相对 \(L^2\) 误差；全部 12 个场景全轨迹仿射行列式 \(\min\det A = 1.00\)，零翻转；本文方法在 <strong>9/12</strong> 个场景中质心 L2 误差居五方法最优）：</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -539,6 +539,15 @@ html.annot-on #annot-capture { display: block; }
 <td>10.48%</td>
 <td>16.57%</td>
 <td>12.39%</td>
+</tr>
+<tr>
+<td>低速碰撞（0.5×）</td>
+<td><strong>3.15%</strong></td>
+<td>7.17%</td>
+<td>19.67%</td>
+<td>5.76%</td>
+<td>16.27%</td>
+<td>7.16%</td>
 </tr>
 <tr>
 <td>刚度比 100×</td>
@@ -577,18 +586,62 @@ html.annot-on #annot-capture { display: block; }
 <td>8.57%</td>
 </tr>
 <tr>
-<td>75° 倾角碰撞*</td>
+<td>质量比 10×</td>
+<td><strong>9.81%</strong></td>
+<td>24.16%</td>
+<td>11.84%</td>
+<td>19.50%</td>
+<td>45.27%</td>
+<td>20.83%</td>
+</tr>
+<tr>
+<td>大时间步（\(\Delta t=0.04\)）</td>
+<td><strong>6.76%</strong></td>
+<td>15.50%</td>
+<td>18.55%</td>
+<td>12.55%</td>
+<td>14.38%</td>
+<td>14.72%</td>
+</tr>
+<tr>
+<td>75° 倾角碰撞</td>
 <td><strong>0.40%</strong></td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
+<td><strong>0.40%</strong></td>
+<td><strong>0.40%</strong></td>
+<td><strong>0.40%</strong></td>
 <td>11.51%</td>
 <td>0.49%</td>
 </tr>
+<tr>
+<td>45° 斜碰（边界）</td>
+<td>6.98%</td>
+<td>4.88%</td>
+<td>4.04%</td>
+<td><strong>3.70%</strong></td>
+<td>25.42%</td>
+<td>10.22%</td>
+</tr>
+<tr>
+<td>近不可压（\(\nu=0.45\)，边界）</td>
+<td>18.47%</td>
+<td><strong>14.54%</strong></td>
+<td>17.77%</td>
+<td>17.29%</td>
+<td>15.96%</td>
+<td>22.39%</td>
+</tr>
+<tr>
+<td>带初自旋（\(\omega_z=0.26\)，边界）</td>
+<td>40.32%</td>
+<td>38.05%</td>
+<td><strong>15.55%</strong></td>
+<td>36.64%</td>
+<td>47.17%</td>
+<td>64.41%</td>
+</tr>
 </tbody>
 </table></div>
-<p><em>注：* 75° 倾角碰撞聚焦本文方法与全网格 IPC / PureABD 的大倾角斜碰稳定性对照，未重复列出其余三项基线。</em></p>
-<p><strong>适用边界与局限：</strong>（1）在质量比 0.1× 场景中，本文方法将质心轨迹误差压至 6.59%（五方法最优），但局部表面重构归一化均方误差（MSEN）仍偏高（398.67%）；（2）所有无摩擦碰撞场景的接触区三维表面分分量相对误差呈法/切向分离（法向 54.7%–59.2%，切向 99.8%，注：第 6 节为总均方误差的加性占比分解，口径不同）；（3）在高速撞击（初速 \(5\,\text{m/s}\)）下，物理+网络方法完整跑通 330/330 步，而纯物理基线在第 313 步因局部接触格数超过百万上限中止。</p>
+<p><strong>适用边界与局限：</strong>（1）<strong>强自旋与中斜角切向耦合</strong>：在带初自旋（\(\omega_z = 0.26\,\text{rad/s}\)，质心 L2 40.32% vs Hydroelastic 15.55%）与 45° 斜碰（6.98% vs Winkler 3.70%，仍优于 PureABD 的 25.42%）中，接触过程由切向滑移与转动耦合主导，而当前接触基采用无摩擦法向半空间，未建模切向力；（2）<strong>近不可压材料（\(\nu = 0.45\)）</strong>：质心 L2 误差 18.47% 略高于纯物理基线（14.54%），但峰值接触能量比（1.14）仍为五方法最接近参考解（纯物理 1.19，Hydroelastic 0.49）；（3）<strong>局部表面重构与高速网格上限</strong>：在质量比 0.1× 场景中，本文方法将质心轨迹误差压至 6.59%（五方法最优），但局部表面重构归一化均方误差（MSEN）仍偏高（398.67%）；其余无摩擦场景的接触区三维表面分分量相对误差呈法/切向分离（法向 46.2%–92.0%，切向 99.8%–100.0%，注：第 6 节为总均方误差的加性占比分解，口径不同）；在高速撞击（初速 \(5\,\text{m/s}\)）下，物理+网络方法完整跑通 330/330 步，而纯物理基线在第 313 步因局部接触格数超过百万上限中止。</p>
 <blockquote>
 <p>ref：Milgrom &amp; Segal (2002), <em>Envelope Theorems for Arbitrary Choice Sets</em>, Econometrica 70(2)；Alder &amp; Wainwright (1959), J. Chem. Phys. 31:459。</p>
 </blockquote>
