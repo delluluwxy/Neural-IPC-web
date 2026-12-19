@@ -245,7 +245,7 @@ html.annot-on #annot-capture { display: block; }
 }
 </style>
 <script>window.NIPC_PAGE = "3e3072848fc2";</script>
-<script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
+<script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">N</span> Neural-IPC <span class="brand-separator">/</span> <span class="brand-note">研究记录</span></a><nav aria-label="各周页面"><a href="index.html">所有周</a><a href="week9_11.html" aria-current="page">Week 9–11</a><a href="week9_10.html">Week 9–10</a><a href="week7_8.html">Week 7–8</a><a href="week5.html">Week 5–6</a><a href="week3_4.html">Week 3–4</a><a href="week2.html">Week 2</a><a href="week1.html">Week 1</a></nav></header>
@@ -272,6 +272,7 @@ html.annot-on #annot-capture { display: block; }
 <h1 id="s-Neural-IPC-周汇报-Week-9-11">Neural-IPC 周汇报 · Week 9–11</h1>
 <p><strong>从静态压入到动态碰撞：骨架的误差来源、力与能量的一致性、提速</strong></p>
 <blockquote>
+<p>图片约定：<code>assets/images/w911_*.png</code> 是本次新画的示意图和数据图（随本文一起给出）；<code>assets/images/fig_*.png</code> 等是网页仓库里已有的图；标「【缺图】」的位置写明了需要补什么图，由实验同学出。</p>
 <p>数据说明：标「初步」的数字来自单个或少量样本的小实验，只用来说明这一步为什么有用，不是正式评测结果；正式结果要等所有改动完成、网络重训后统一重跑。</p>
 </blockquote>
 <hr />
@@ -496,6 +497,7 @@ html.annot-on #annot-capture { display: block; }
 <p>同一个网络、同样 211 条样本，只换随机种子，留一中位误差就会差 9.69 个百分点（同系列内）到 18.38 个百分点（跨系列）。所以真实网格上「网络比不修正好 2.7 个百分点」这样的差别，在统计上分辨不出来。特征消融（每次去掉一组特征重训）的结果也落在这个波动范围内，只能说明「去掉这组影响不超过种子噪声」，不能说明这组特征没有物理作用。</p>
 <p><img alt="种子噪声" src="assets/images/w911_seed_noise.png" /></p>
 <p><em>图 8　种子噪声与要分辨的效果大小。</em></p>
+<p>【缺图】<strong>训练数据覆盖图</strong>：横轴压深 / 接触半径，纵轴刚度比（对数），散点画出 211 条训练样本（参数化与真实网格用不同颜色），再叠加一条动态基准算例在整段碰撞中网络被调用时的特征轨迹，把超出训练范围的点（76 次调用中有 17 次）标红。用来直观说明「动态时网络在外推」。</p>
 <blockquote>
 <p>ref：Kingma &amp; Ba (2015), <em>Adam</em>, ICLR；Loshchilov &amp; Hutter (2017), <em>SGDR</em>, ICLR（余弦退火）。</p>
 </blockquote>
@@ -506,7 +508,7 @@ html.annot-on #annot-capture { display: block; }
 <p>\(n_z\) 是该接触区的法向，\(f_t\) 是作用在质心 \(t\) 上的合力，\(f_A\) 是作用在矩阵 \(A\) 上的广义力（\(\otimes\) 是外积，\(\bar x_c\) 是格子在静止构型里的位置）。网络法再按链式法则乘上倍率并加上倍率本身对状态的导数项。</p>
 <p><strong>已知不精确之处。</strong> 包络定理给出的完整导数是</p>
 <p>$$\frac{\partial U}{\partial q}=\underbrace{-\,p^{\top}\frac{\partial \delta}{\partial q}}_{\text{已实现}}\;+\;\underbrace{\tfrac12\,p^{\top}\frac{\partial C}{\partial q}\,p}_{\text{缺}}\;+\;(\text{格子移动带来的项}).$$</p>
-<p>柔度矩阵 \(C\) 随状态变化（斜面系数、模态插值），格子也随物体移动，这两项原来都没算进力里。有限差分核验显示，不加网络时力与能量梯度就相差 7%–90%。补上中间一项的参考实现〔初步〕在格子没有重铺的分量上把差距压到 \(9.5\times10^{-9}\)–\(1.3\times10^{-6}\)；格子重铺的部分还没处理。</p>
+<p>柔度矩阵 \(C\) 随状态变化（斜面系数、模态插值），格子也随物体移动，这两项原来都没算进力里。有限差分核验显示，不加网络时力与能量梯度就相差 6.8%–174.3%（鸭压兔两个时刻、6 个块）。补上中间一项的参考实现〔初步〕在格子没有重铺的分量上把差距压到 \(9.5\times10^{-9}\)–\(1.3\times10^{-6}\)；格子重铺的部分还没处理。</p>
 <p><img alt="力与梯度" src="assets/images/w911_force_vs_gradient.png" /></p>
 <p><em>图 9　接触力与能量梯度的相对差（初步）。</em></p>
 <p><strong>时间积分。</strong> 用辛欧拉法（先更新速度、再更新位置），每帧分 10 个子步；矩阵 \(A\) 的惯性用 \(J=\sum m\,\rho\rho^{\top}\)，\(\rho=\bar x-\bar c\)。刚接触的那一帧能量从零跳到非零，用冲量式处理（类似 Alder &amp; Wainwright 1959 硬球碰撞的处理方式），避免第一帧力过大。</p>
@@ -559,6 +561,7 @@ html.annot-on #annot-capture { display: block; }
 <li>龙压龙两个算例只有一个接触区，所以大误差不是多区接触造成的；真正两区接触的兔压龙为 +24.6%。</li>
 <li>深压宽接触偏低的候选成因见下一节。</li>
 </ul>
+<p>【缺图】<strong>薄板弯曲的位移场对比</strong>：同一算例（如龙压龙 +650.1%）下，标准答案与骨架的表面位移云图并排，把鳍片整片折弯的区域圈出来。需要从标准答案的细网格结果里导出渲染。</p>
 <hr />
 <h2 id="s-5-局部大转动与共旋能量">5. 局部大转动与共旋能量</h2>
 <p>深压时接触区附近的单元会有明显的局部转动。线弹性能量把转动也当成变形，会虚高；共旋（corotational）做法先把每个单元的转动去掉再算能量。在 12 个物体上对比：</p>
@@ -585,6 +588,7 @@ html.annot-on #annot-capture { display: block; }
 <p><em>图 12　左：误差拆分。右：鸭子 33 个共同接触步上不同读出方式的小实验（非正式）。</em></p>
 <p>小实验结果：只用法向 69.72%，标量读出 53.13%，完整三维模态读出 31.88%，表示能力上界 1.37%。<strong>单加半空间切向反而变差</strong>（66.91%），已否决。这还没有在正式基线上验证。</p>
 <p>另外，碰撞分离后标准答案的物体内部仍有自由振动（第 80/85 步弹性能 1054 / 697），准静态模型几乎归零（21.5），这部分不是读出能解决的。</p>
+<p>【缺图】<strong>接触区切向位移的矢量图</strong>：鸭子接触区表面，标准答案的切向位移用箭头画出，旁边是三维模态读出的结果，直观说明「切向不是小量」。</p>
 <blockquote>
 <p>ref：Romero et al. (2023), <em>Learning Contact Deformations with General Collider Descriptors</em>, SIGGRAPH Asia, DOI 10.1145/3610548.3618229（MSEN 指标）。</p>
 </blockquote>
@@ -619,6 +623,7 @@ html.annot-on #annot-capture { display: block; }
 </tbody>
 </table>
 <p>最大的开销在接触区准备，不在网络。</p>
+<p>【缺图】<strong>每步耗时堆叠条形图</strong>：新代码上重测上表，按环节堆叠，旁边并排放全网格 IPC 与 Hydro 的每步耗时。需要在同一台机器、同一轮、同一口径下测。</p>
 <h3 id="s-7-2-GPU-实现的相对提速">7.2 GPU 实现的相对提速</h3>
 <p>把各环节移到 C++/CUDA 后，与上一版严格交替对照（同样样本，A/B 交替各跑 8 次，取每步最小值），新版耗时是旧版的 0.809 倍（快 19.1%）；同版本自比为 1.001，可作为噪声底。这是<strong>相对比</strong>，和下面各表的绝对耗时不能互相换算。</p>
 <h3 id="s-7-3-网格加密时的增长-旧代码">7.3 网格加密时的增长〔旧代码〕</h3>
