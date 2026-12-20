@@ -280,6 +280,81 @@ html.annot-on #annot-capture { display: block; }
 </ol>
 <p><img alt="方法总览" src="assets/images/w911_pipeline.png" /></p>
 <p><em>图 1　方法总览。上排为离线部分，每个物体或每个训练样本只做一次；下排为运行时每一帧的计算。</em></p>
+<p><strong>核心术语速查（按 Pipeline 顺序）：</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>直观定义与作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>仿射体动力学（ABD / 12-DoF）</strong></td>
+<td>用 3 维质心平移 \(t\) + \(3\times 3\) 线性变换矩阵 \(A\)（共 12 个数）描述物体的整体平移、旋转、拉伸与剪切；\(\det A &gt; 0\) 表示无内外翻转。</td>
+</tr>
+<tr>
+<td><strong>稳定 Neo-Hookean（SNH）与泊松比 \(\nu\)</strong></td>
+<td>非线性橡胶弹性能模型，在极度压缩接近翻转时能量趋于无穷以防反转；泊松比 \(\nu\in[0,0.5)\) 衡量受压时向侧面鼓出的程度，\(\nu\to 0.5\) 趋近不可压缩。</td>
+</tr>
+<tr>
+<td><strong>KKT 系统 / 拉格朗日乘子 \(\lambda_{\text{lock}}\)</strong></td>
+<td>把「目标函数最小化」与「等式/不等式约束」联立成统一方程组；\(\lambda_{\text{lock}}\) 是维持细网格仿射锁定约束所需的反作用广义力。</td>
+</tr>
+<tr>
+<td><strong>连续碰撞检测（CCD）</strong></td>
+<td>在顶点从旧位置到新位置的整条运动路径上求最早碰撞时刻，截断步长确保一步内零穿模。</td>
+</tr>
+<tr>
+<td><strong>Hessian / 半正定（PSD）/ 高斯牛顿</strong></td>
+<td>Hessian 是能量二阶导矩阵，必须半正定（向上开口）牛顿法才稳定下降；高斯牛顿只保留天然半正定的梯度外积项，省去逐对特征分解。</td>
+</tr>
+<tr>
+<td><strong>半空间（Love 核）与静态凝聚</strong></td>
+<td>半空间把物体近似为无限大弹性平地（解析解可用 FFT 加速）；静态凝聚把内部四面体自由度消元，只保留表面点之间的受力-位移柔度矩阵 \(C\)。</td>
+</tr>
+<tr>
+<td><strong>随机化特征分解与表面模态（\(\Phi,\Sigma\)）</strong></td>
+<td>用少量随机向量探测大矩阵，以极低代价提取「真实 FEM 柔度 − 半空间柔度」中能量最大的前 80 个表面变形形状基 \(\Phi\) 及权重 \(\Sigma\)。</td>
+</tr>
+<tr>
+<td><strong>Signorini QP / 主动集 / CG / <code>kkt_tol</code></strong></td>
+<td>求解单边接触压强（只能推不能拉、不能穿模、有缝无力）；主动集法迭代确定受力格子，内层用共轭梯度（CG）解线性方程，<code>kkt_tol</code> 控制停止精度。</td>
+</tr>
+<tr>
+<td><strong>Toeplitz 与块循环预条件（FFT）</strong></td>
+<td>规则格网上的半空间矩阵每条对角线元素相同（Toeplitz）；用循环矩阵近似后可用二维 FFT 在 \(O(n\log n)\) 内求逆，将 CG 迭代降 3.9×。</td>
+</tr>
+<tr>
+<td><strong>低秩近似（ACA）与重叠通量法向</strong></td>
+<td>ACA 用少量行/列低秩分解压缩远距离跨接触区柔度块以省显存；重叠通量法向把重叠区所有表面三角形外法向按面积加权平均，得到平滑主法向。</td>
+</tr>
+<tr>
+<td><strong>包络定理与广义力 \(f_A\)</strong></td>
+<td>最优值函数对位姿求导时可将最优压强 \(p^*\) 视为常数，免去对 QP 求解器反传；\(f_A\) 是接触推力换算到仿射矩阵 \(A\) 各分量上的等效广义力。</td>
+</tr>
+<tr>
+<td><strong>留一形状对（LOPO）/ P90 / Sobolev 训练</strong></td>
+<td>LOPO 留出整对未见物体测泛化；P90 是误差从小到大排第 90% 的尾部指标；Sobolev 训练同时用能量标签 \(U\) 与梯度标签 \(dU/dq\) 监督网络。</td>
+</tr>
+<tr>
+<td><strong>共旋（Corotational）与极分解 \(F=RS\)</strong></td>
+<td>把单元变形梯度 \(F\) 拆为纯旋转 \(R\) 与纯拉伸 \(S\)，只用净拉伸 \((S-I)\) 算弹性能，消除大角度转动造成的线弹性能量虚高。</td>
+</tr>
+<tr>
+<td><strong>3D 切向耦合模态与 MSEN</strong></td>
+<td>法向压强通过泊松效应同时引起表面法向凹陷和切向鼓出，三维模态读出同步还原两者；MSEN 是局部表面位移预测与真值的归一化均方误差。</td>
+</tr>
+<tr>
+<td><strong>CFL 稳定条件与 9-DoF 隐式步</strong></td>
+<td>显式时间积分要求步长满足 \(\Delta t\cdot\omega_{\max}&lt;2\)，刚度极高时必然算翻；隐式步求解下一步力平衡的 9×9 牛顿方程，实现 \(E=10^9\text{–}10^{11}\,\text{Pa}\) 零翻转。</td>
+</tr>
+<tr>
+<td><strong>CUDA Graph 与 FP64 GPU 核</strong></td>
+<td>CUDA Graph 将连续 GPU 算子录制成单次发射图消除 Python/驱动调度开销；FP64 核在显卡上以双精度并行执行最近顶点搜索（与 CPU 误差 \(\le 10^{-14}\)）。</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="s-2-问题定义">2. 问题定义</h2>
 <p>粗模型用 12 个数描述一个物体：一个 \(3\times3\) 矩阵 \(A\)，描述整体的转动、拉伸和剪切；以及质心位置 \(t\)。物体上一点的位置为</p>
