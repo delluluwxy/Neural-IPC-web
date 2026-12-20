@@ -321,7 +321,7 @@ html.annot-on #annot-capture { display: block; }
 
 <p>拿到接触力之后，求解器推进 12 维仿射体动力学积分。这里我们解决了高刚度下显式积分容易翻转炸掉的痛点：通过推导仿射弹性势能对矩阵 \(A\) 的精确二阶导数，求解器会根据时间步稳定性判据自动切换——软体继续走原来的显式步零改动，高刚度则自动切入隐式仿射步并配合保行列式为正的线搜索，在 \(E=10^9\text{–}10^{11}\,\text{Pa}\) 的刚体极限下实现了全程零翻转，能量守恒误差不到 1%。</p>
 
-<p>下面三条视频全部由最新主线代码实跑渲染，直观展示了整条 Pipeline 跑通后的动态效果（画面均已统一深度排序，无跳色闪烁）：</p>
+<p>下面三条视频全部由最新主线代码实跑渲染，直观展示了整条 Pipeline 跑通后的动态效果：</p>
 
 <div style="margin: 14px 0;">
 <video controls autoplay loop muted playsinline style="width:100%; border-radius:6px; border:1px solid #ddd;">
