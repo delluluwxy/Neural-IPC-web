@@ -277,18 +277,18 @@ html.annot-on #annot-capture { display: block; }
 
 <h2 id="s-2-离线准备">2. 第一步：离线准备（真值与表面模态）</h2>
 
-<p>在开始仿真之前，我们需要完成两件只算一次的离线工作。第一件是用全网格无穿透有限元求解器（FEM-IPC）生成训练与评测用的标准答案。全网格仿真精度最高，但在牛顿法求解平衡态时如果一直做精确半正定投影会比较慢，而直接采用解析高斯–牛顿近似（略去势垒曲率项）在常规一般网格上能把牛顿迭代次数减少两成到近一半，只是在高曲率曲面或近不可压大压深下容易切向过冲。因此我们改用保护型混合策略，默认先走高斯–牛顿提速，一旦步长被防穿透线搜索卡死就自动切回精确投影兜底，兼顾了速度与收敛率。同时在真值求解中，我们直接从仿射锁定约束里读出拉格朗日乘子，几乎零额外开销就能拿到精确的 24 维广义力标签，供后续带导数监督的训练使用。</p>
+<p>在开始仿真之前，我们需要完成两件只算一次的离线工作。第一件是用全网格无穿透有限元求解器 FEM-IPC（Li et al. 2020；稳定 Neo-Hookean 本构，Smith et al. 2018）生成训练与评测用的标准答案。全网格仿真精度最高，但在牛顿法求解平衡态时如果一直做精确半正定投影会比较慢，而直接采用解析高斯–牛顿近似（GIPC，Huang et al. 2024，略去势垒曲率项）在常规一般网格上能把牛顿迭代次数减少两成到近一半，只是在高曲率曲面或近不可压大压深下容易切向过冲。因此我们改用保护型混合策略（Nocedal &amp; Wright 2006），默认先走高斯–牛顿提速，一旦步长被防穿透线搜索卡死就自动切回精确投影兜底，兼顾了速度与收敛率。同时在真值求解中，我们直接从仿射锁定约束里读出拉格朗日乘子，几乎零额外开销就能拿到精确的 24 维广义力标签，供后续带导数监督的 Sobolev 训练（Czarnecki et al. 2017）使用。</p>
 
-<p>第二件离线工作是提取每个物体的「有限体表面模态」。经典的弹性半空间理论假设物体像一块无限大的海绵，会忽略物体的真实外形轮廓（比如鸭子的细脖子或兔子的耳朵）。为此我们对每个物体预先做一次静态凝聚（把内部节点消去，只保留表面受力与表面位移之间的响应关系），挑出前 80 阶最容易弯曲变形的表面模态存下来。运行时直接查表，就能以很低的代价把物体真实外形对应的整体柔度补进接触计算里。</p>
+<p>第二件离线工作是提取每个物体的「有限体表面模态」。经典的弹性半空间理论（Johnson 1985）假设物体像一块无限大的海绵，会忽略物体的真实外形轮廓（比如鸭子的细脖子或兔子的耳朵）。为此我们对每个物体预先做一次静态凝聚（把内部节点消去，只保留表面受力与表面位移之间的响应关系），再用随机化特征分解（Halko et al. 2011）挑出前 80 阶最容易弯曲变形的表面模态存下来。运行时直接查表，就能以很低的代价把物体真实外形对应的整体柔度补进接触计算里。</p>
 <hr />
 
 <h2 id="s-3-物理求解">3. 第二步：在线物理求解与局部形变</h2>
 
-<p>进入运行时，我们的低自由度代理模型采用仿射体动力学（Affine Body Dynamics），每个物体只用 12 个数来描述整体位姿——一个负责整体旋转、拉伸和剪切的 \(3\times 3\) 矩阵 \(A\)，加上一个负责质心平移的三维向量 \(t\)，物体上任意一点在参考形状下的坐标 \(X\) 变形后就变成 \(x = AX + t\)。每一帧只要检测到两个物体的包围盒重叠，求解器就会先在接触区铺设一张随物体平滑旋转的自适应二维格网，并把这一步里最耗时的「表面最近顶点距离查询」放进 GPU 核里加速完成。</p>
+<p>进入运行时，我们的低自由度代理模型采用仿射体动力学（Affine Body Dynamics，Lan et al. 2022），每个物体只用 12 个数来描述整体位姿——一个负责整体旋转、拉伸和剪切的 \(3\times 3\) 矩阵 \(A\)，加上一个负责质心平移的三维向量 \(t\)，物体上任意一点在参考形状下的坐标 \(X\) 变形后就变成 \(x = AX + t\)。每一帧只要检测到两个物体的包围盒重叠，求解器就会先在接触区铺设一张随物体平滑旋转的自适应二维格网，并把这一步里最耗时的「表面最近顶点距离查询」放进 GPU 核里加速完成。</p>
 
-<p>铺好格子后，求解器把半空间局部压陷柔度 \(C_{\text{Love}}\) 和第一步离线算好的 80 阶表面模态柔度合起来组成总柔度 \(C\)，在接触格网上求解经典的单边接触二次规划，算出每个格子的法向压强 \(p\) 以及对应的物理接触能 \(U_{\text{phys}}\)：</p>
+<p>铺好格子后，求解器把半空间局部压陷柔度 \(C_{\text{Love}}\)（Johnson 1985）和第一步离线算好的 80 阶表面模态柔度合起来组成总柔度 \(C\)，在接触格网上求解经典的单边接触二次规划，算出每个格子的法向压强 \(p\) 以及对应的物理接触能 \(U_{\text{phys}}\)：</p>
 \[\min_{p \ge 0}\;\frac{1}{2}\,p^\top C\,p - g^\top p,\qquad \text{满足}\quad p \ge 0,\quad C p - g \ge 0,\quad p^\top(C p - g) = 0.\]
-<p>式中的 \(g\) 是两物体未变形前的几何穿透深度，后面三条合称 Signorini 互补条件，物理含义很直观：接触面只能推不能拉（\(p \ge 0\)），压变形后不能再互相穿透（\(Cp \ge g\)），而且只有真正贴着的地方才有压力、一旦分开压力必须立刻归零。在求解加速上，我们组合了三项策略：一是利用半空间核的平移不变性加入二维快速傅里叶变换块循环预条件，把内层共轭梯度的迭代步数压低近 4 倍；二是在外层活动集丢掉单行约束时直接复用上轮矩阵乘积 \(Cp\)，并配合按显存预算自适应缓存的 CUDA Graph 减少尺寸切换时的重捕开销；三是在接触面相对投影平面倾斜时计入真实表面积缩放因子，保证斜压场景下的能量精度。此外，当两个物体都硬到刚体极限（\(E \ge 10^9\,\text{Pa}\)）时，接触区会自然变浅塌缩，我们正在开发此时直接绕开三维软体格网、改用预计算距离场处理刚体碰撞的原型方案（目前 59 万四面体网格上接触核心已压到约 2 ms，正继续完善精确弹性恢复）。</p>
+<p>式中的 \(g\) 是两物体未变形前的几何穿透深度，后面三条合称 Signorini 互补条件，物理含义很直观：接触面只能推不能拉（\(p \ge 0\)），压变形后不能再互相穿透（\(Cp \ge g\)），而且只有真正贴着的地方才有压力、一旦分开压力必须立刻归零。在求解加速上，我们组合了三项策略：一是利用半空间核的平移不变性加入二维快速傅里叶变换块循环预条件（Chan 1988），把内层共轭梯度的迭代步数压低近 4 倍；二是在外层活动集丢掉单行约束时直接复用上轮矩阵乘积 \(Cp\)，并配合按显存预算自适应缓存的 CUDA Graph 减少尺寸切换时的重捕开销；三是在接触面相对投影平面倾斜时计入真实表面积缩放因子，保证斜压场景下的能量精度。此外，当两个物体都硬到刚体极限（\(E \ge 10^9\,\text{Pa}\)）时，接触区会自然变浅塌缩，我们正在开发此时直接绕开三维软体格网、改用预计算距离场与冲量（Macklin et al. 2020; Baraff 1997）处理刚体碰撞的原型方案（目前 59 万四面体网格上接触核心已压到约 2 ms，正继续完善精确弹性恢复）。</p>
 
 <p>拿到这一步算出的接触法向压强 \(p\) 后，还可以直接还原接触区的三维局部表面形变：我们将基于弹性半空间解析解（Johnson 1985）的 GPU 批处理切向位移与完整的三维有限体表面模态向量联合读出，零额外训练就能还原出接触区凹陷和周围鼓包，接触区三维形变误差达到 <strong>31.88%</strong>，并且原生支持任意材料参数以及软–软、软–刚双向碰撞。</p>
 
@@ -317,7 +317,7 @@ html.annot-on #annot-capture { display: block; }
 
 <h2 id="s-5-动力学积分">5. 第四步：求力、动力学积分与演示视频</h2>
 
-<p>得到校准后的接触能量 \(U_{\text{pred}}\) 后，需要求它对 24 维位姿的负梯度来拿到推动物体反弹和旋转的接触力。如果直接穿过二次规划求解器做反向传播会非常慢，因此我们利用优化理论中的包络定理——在最优压强处，目标函数对压强微小变化的一阶导数恰好为零，所以求接触力时可以直接把最优压强当作常数固定住，只需要对几何穿透深度求导就能得到精确接触力，既准又快。</p>
+<p>得到校准后的接触能量 \(U_{\text{pred}}\) 后，需要求它对 24 维位姿的负梯度来拿到推动物体反弹和旋转的接触力。如果直接穿过二次规划求解器做反向传播会非常慢，因此我们利用优化理论中的包络定理（Milgrom &amp; Segal 2002）——在最优压强处，目标函数对压强微小变化的一阶导数恰好为零，所以求接触力时可以直接把最优压强当作常数固定住，只需要对几何穿透深度求导就能得到精确接触力，既准又快。</p>
 
 <p>拿到接触力之后，求解器推进 12 维仿射体动力学积分。这里我们解决了高刚度下显式积分容易翻转炸掉的痛点：通过推导仿射弹性势能对矩阵 \(A\) 的精确二阶导数，求解器会根据时间步稳定性判据自动切换——软体继续走原来的显式步零改动，高刚度则自动切入隐式仿射步并配合保行列式为正的线搜索，在 \(E=10^9\text{–}10^{11}\,\text{Pa}\) 的刚体极限下实现了全程零翻转，能量守恒误差不到 1%。在覆盖刚度比（100×/1000×）、质量比（0.1×/10×）、初速度、斜撞角度（45°/75°）、大时间步与高速自旋的 10 轴留出动态压力测试中，全部 10 轴均保持零翻转、零求解失败，中位质心轨迹误差为 <strong>6.74%</strong>（同时如实暴露出极轻质量比下的能量漂移与高速自旋的切向误差，列入第 6 节局限继续攻关）。</p>
 
@@ -368,11 +368,11 @@ html.annot-on #annot-capture { display: block; }
 <div class="table-wrap"><table>
 <thead><tr><th>对比方法</th><th>适用范围</th><th>公平对比结论</th></tr></thead>
 <tbody>
-<tr><td>全网格 FEM-IPC</td><td>高精度全网格软体仿真</td><td>作为本文的真值基准，本文在保持 1.8% 轨迹精度的同时速度快 2–5 倍。</td></tr>
-<tr><td>Hydroelastic（重点对比）</td><td>双向软体与准刚体压力场接触</td><td>本文动态轨迹精度领先 6.3 倍，中位速度也已经反超。</td></tr>
-<tr><td>Winkler 局部弹簧</td><td>各点独立的法向弹簧近似</td><td>单步 32 ms 但缺少弹性耦合，大压深和复杂形状下误差显著偏大。</td></tr>
-<tr><td>Romero et al. (2023)</td><td>固定软体、固定材料的软–刚后处理</td><td>无材料参数输入也不回传接触力，在其官方固定材料基准上近接触区误差约 20%–23%；本文零训练支持任意材料与双向软–软动力学。</td></tr>
-<tr><td>MuJoCo / RigidFormer</td><td>纯刚体碰撞基线</td><td>MuJoCo 凸包刚体极快（0.02–0.03 ms/步）但不支持软体与凹面精确弹性；RigidFormer 为纯刚体网络（32.6 ms/步）。本文在同一框架内兼顾软体精度与刚体退化。</td></tr>
+<tr><td>全网格 FEM-IPC（Li et al. 2020）</td><td>高精度全网格软体仿真</td><td>作为本文的真值基准，本文在保持 1.8% 轨迹精度的同时速度快 2–5 倍。</td></tr>
+<tr><td>Hydroelastic（Elandt et al. 2019; Masterjohn et al. 2022，重点对比）</td><td>双向软体与准刚体压力场接触</td><td>本文动态轨迹精度领先 6.3 倍，中位速度也已经反超。</td></tr>
+<tr><td>Winkler 局部弹簧（Johnson 1985）</td><td>各点独立的法向弹簧近似</td><td>单步 32 ms 但缺少弹性耦合，大压深和复杂形状下误差显著偏大。</td></tr>
+<tr><td>Romero et al. (2023)（SIGGRAPH Asia）</td><td>固定软体、固定材料的软–刚后处理</td><td>无材料参数输入也不回传接触力，在其官方固定材料基准上近接触区误差约 20%–23%；本文零训练支持任意材料与双向软–软动力学。</td></tr>
+<tr><td>MuJoCo（Todorov et al. 2012）/ RigidFormer（Dou et al. 2026）</td><td>纯刚体碰撞基线</td><td>MuJoCo 凸包刚体极快（0.02–0.03 ms/步）但不支持软体与凹面精确弹性；RigidFormer 为纯刚体网络（32.6 ms/步）。本文在同一框架内兼顾软体精度与刚体退化。</td></tr>
 </tbody>
 </table></div>
 
@@ -389,15 +389,20 @@ html.annot-on #annot-capture { display: block; }
 <li>Baraff, D. (1997). An Introduction to Physically Based Modeling: Rigid Body Simulation. <em>SIGGRAPH Course Notes</em>.</li>
 <li>Chan, T. F. (1988). An optimal circulant preconditioner for Toeplitz systems. <em>SIAM J. Sci. Stat. Comput.</em> 9(4):766–771.</li>
 <li>Czarnecki, W. M. et al. (2017). Sobolev Training for Neural Networks. <em>NeurIPS</em>.</li>
+<li>Dou, Z. et al. (2026). RigidFormer: Learning Rigid Dynamics using Transformers. <em>arXiv</em>.</li>
 <li>Elandt, R. et al. (2019). A pressure field model for fast, robust approximation of net contact force and moment between nominally rigid objects. <em>IROS</em>.</li>
+<li>Halko, N., Martinsson, P.-G., Tropp, J. A. (2011). Finding structure with randomness. <em>SIAM Review</em> 53(2).</li>
 <li>Huang, K., Chitalu, F. M., Lin, H., Komura, T. (2024). GIPC: Fast and Stable Gauss-Newton Optimization of IPC Barrier Energy. <em>ACM TOG</em> 43(2).</li>
 <li>Johnson, K. L. (1985). <em>Contact Mechanics</em>. Cambridge University Press.</li>
 <li>Lan, L. et al. (2022). Affine Body Dynamics. <em>ACM TOG</em> 41(4).</li>
 <li>Li, M. et al. (2020). Incremental Potential Contact. <em>ACM TOG</em> 39(4).</li>
 <li>Macklin, M. et al. (2020). Local Optimization for Robust Signed Distance Field Collision. <em>SIGGRAPH</em>.</li>
+<li>Masterjohn, J. et al. (2022). Velocity Level Approximation of Pressure Field Contact Patches. <em>IEEE RA-L</em>.</li>
 <li>Milgrom, P., Segal, I. (2002). Envelope Theorems for Arbitrary Choice Sets. <em>Econometrica</em> 70(2).</li>
+<li>Nocedal, J., Wright, S. J. (2006). <em>Numerical Optimization</em>, 2nd ed., §10.3. Springer.</li>
 <li>Romero, C. et al. (2023). Learning Contact Deformations with General Collider Descriptors. <em>SIGGRAPH Asia</em>.</li>
 <li>Smith, B., de Goes, F., Kim, T. (2018). Stable Neo-Hookean Flesh Simulation. <em>ACM TOG</em> 37(2).</li>
+<li>Todorov, E., Erez, T., Tassa, Y. (2012). MuJoCo: A physics engine for model-based control. <em>IROS</em>.</li>
 </ul>
 </article><footer class="pagefoot"><span>Neural-IPC 周汇报</span><a href="#content">返回顶部 ↑</a></footer></main></div>
 <dialog id="image-viewer" aria-label="放大查看图片"><button type="button" id="close-viewer" aria-label="关闭大图">关闭 ×</button><img alt=""><p>点击图片外区域或按 Esc 关闭</p></dialog>
