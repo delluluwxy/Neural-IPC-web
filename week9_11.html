@@ -263,7 +263,7 @@ html.annot-on #annot-capture { display: block; }
 <h2 id="s-0-总览">总体进展总览</h2>
 <p>这三周我们将接触仿真框架从静态单区压入推进到了三维动态多区碰撞，本页按导师最关心的五个核心主题汇报目前已经实测落地的主要进展（所有数字和视频均来自最新主线代码）：</p>
 <ul>
-<li><strong>端到端提速</strong>：在 59 万四面体网格的同口径热身评测中，单步中位数已提速到快于 Hydroelastic（纯物理 35.4 ms、物理加 4 维网络 44.5 ms，对比 Hydroelastic 46.9 ms），且杨氏模量增大时接触区缩小还能进一步变快。</li>
+<li><strong>端到端提速</strong>：在 59 万四面体网格的同口径热身评测中，单步中位数已提速到快于 Hydroelastic（纯物理 34.7 ms、物理加 4 维网络 44.6 ms，对比 Hydroelastic 46.9 ms），且杨氏模量增大时接触区缩小还能进一步变快。</li>
 <li><strong>软体到纯刚体的自然退化</strong>：同一套求解器在高刚度下自动切入隐式仿射步，在刚体极限（\(E=10^9\text{–}10^{11}\,\text{Pa}\)）下完全稳定零翻转且能量误差不到 1%；但走软体分支仍明显慢于 MuJoCo、Drake 等纯刚体算法，因此我们正开发高刚度下直接退化到纯刚体分支的方案（原型接触核心已压至约 2 ms/步）。</li>
 <li><strong>数据集扩充与准确率优化</strong>：针对极浅压、大刚度比和近不可压泊松比三类盲区补充数据至 257 条，配合只含 4 个可解释物理量的轻量残差网络，未见几何中位能量误差降至 <strong>10.99%</strong>（尾部 P90 误差砍半），动态轨迹质心误差保持 <strong>1.8%</strong>（比 Hydroelastic 准确 6 倍以上）。</li>
 <li><strong>局部表面形变与局部旋转</strong>：零额外训练即可从接触压强直接还原接触区三维凹陷与周围鼓包；同时通过离线极分解证实，深压与细长薄壁结构能量误差偏大的主要原因是局部大转动，在线局部旋转模型正在开发中。</li>
@@ -287,7 +287,7 @@ html.annot-on #annot-capture { display: block; }
 
 <p><strong>阶段 5：接触力计算与轻量网络推断。</strong> 如果直接穿过二次规划求解器做反向传播求接触力会非常耗时，我们利用优化理论中的包络定理（Milgrom &amp; Segal 2002）：在最优压强处，目标函数对压强微小变化的一阶导数恰好为零，因此求 24 维广义接触力时可以直接将最优压强当作常数固定，只对几何穿透深度求导即可，几乎零额外开销。同时，轻量 4 维多层感知机的前向与求导总计只占不到 2 ms。</p>
 
-<p><strong>端到端实测结果、淘汰项与下一步提速瓶颈。</strong> 在 59 万四面体的鸭撞兔动态碰撞上（独占单卡 GPU、热身后同口径对比），最新主线在标准加速配置（\(N_a=16,\;\text{kkt}=10^{-2}\)）下，纯物理单步中位数已压到 <strong>35.4 ms</strong>（P90 39.6 ms），叠加 4 维残差网络后为 <strong>44.5 ms</strong>（P90 48.2 ms），两者中位数均已快于 Hydroelastic（46.9 ms），远快于全网格 FEM-IPC（93.6 ms，活跃接触步均值 241.2 ms）。我们在探索中也严格对照实测并淘汰了 Anderson 加速、纯精确 Hessian 替代半正定投影、cuDSS 矩阵重排等带来墙钟变慢或误差恶化的方案，只保留实测净收益项。当前逐段剖析表明，除接触准备外的所有求解环节合计只剩约 10 ms，下一步将剩余 Python 侧接触准备（包括粗筛选与射线求交）迁入 GPU，就能让软体单步直接冲击 15 ms 以内。</p>
+<p><strong>端到端实测结果、淘汰项与下一步提速瓶颈。</strong> 在 59 万四面体的鸭撞兔动态碰撞上（独占单卡 GPU、热身后同口径对比），最新主线在标准加速配置（\(N_a=16,\;\text{kkt}=10^{-2}\)）下，纯物理单步中位数已压到 <strong>34.7 ms</strong>（P90 39.4 ms），叠加 4 维残差网络后为 <strong>44.6 ms</strong>（P90 48.3 ms），两者中位数均已快于 Hydroelastic（46.9 ms），远快于全网格 FEM-IPC（93.6 ms，活跃接触步均值 241.2 ms）。我们在探索中也严格对照实测并淘汰了 Anderson 加速、纯精确 Hessian 替代半正定投影、cuDSS 矩阵重排等带来墙钟变慢或误差恶化的方案，只保留实测净收益项。当前逐段剖析表明，除接触准备外的所有求解环节合计只剩约 10 ms，下一步将剩余 Python 侧接触准备（包括粗筛选与射线求交）迁入 GPU，就能让软体单步直接冲击 15 ms 以内。</p>
 
 <div class="table-wrap"><table>
 <thead><tr><th>方法（59 万四面体鸭撞兔）</th><th>单步中位数 (ms)</th><th>活跃接触步均值 (ms)</th><th>动态质心误差</th></tr></thead>
@@ -295,14 +295,14 @@ html.annot-on #annot-capture { display: block; }
 <tr><td>全网格 FEM-IPC（Li et al. 2020，真值标准）</td><td>93.6</td><td>241.2</td><td>0%</td></tr>
 <tr><td>Hydroelastic（Elandt et al. 2019; Masterjohn et al. 2022，重点基线）</td><td>46.9</td><td>42.3</td><td>11.4%</td></tr>
 <tr><td>Winkler 局部弹簧（Johnson 1985）</td><td>32.0</td><td>51.0</td><td>&gt; 15%</td></tr>
-<tr><td><strong>本文纯物理（同口径热身，P90 39.6 ms）</strong></td><td><strong>35.4</strong></td><td>48.2</td><td><strong>1.85%</strong></td></tr>
-<tr><td><strong>本文物理 + 4 维网络（同口径热身，P90 48.2 ms）</strong></td><td><strong>44.5</strong></td><td><strong>45.1</strong></td><td><strong>1.81%</strong></td></tr>
+<tr><td><strong>本文纯物理（同口径热身，P90 39.4 ms）</strong></td><td><strong>34.7</strong></td><td><strong>43.7</strong></td><td><strong>1.85%</strong></td></tr>
+<tr><td><strong>本文物理 + 4 维网络（同口径热身，P90 48.3 ms）</strong></td><td><strong>44.6</strong></td><td><strong>44.8</strong></td><td><strong>1.81%</strong></td></tr>
 </tbody>
 </table></div>
-<p class="small muted">注：轻量网络串接在物理求解器之后用于残差校准（在相同配置下多出约 9 ms 的特征组装、网络前向与接触力求导开销，换取未见几何中位能量误差从 23.54% 降至 10.99%），因此稳态单步中位数与 P90 均为纯物理更快。活跃接触步均值受 44 步里偶发 1 步重铺格/重新捕图尖峰（可达数百毫秒）拉高 10–15 ms 属于正常波动，不代表网络本身比纯物理更快，因此稳态速度对比以单步中位数和 P90 为准。</p>
+<p class="small muted">注：轻量网络串接在物理求解器之后用于残差校准（同配置下多出约 9–10 ms 的特征组装、网络前向与接触力求导开销，换取未见几何中位能量误差从 23.54% 降至 10.99%），因此中位数、P90 与活跃接触步均值均为纯物理更快；同时纯物理的活跃接触步均值受极少数重铺格尖峰影响略高于中位数，稳态对比以中位数和 P90 为准。</p>
 
 <p><img alt="同轮五方法测速对比" src="assets/images/w911_mesh_scaling.png" /></p>
-<p><em>图 2　五方法单步耗时对比（橙色虚线为 Hydroelastic 参考线）：左图单步中位数显示本文纯物理（35.4 ms）与物理加 4 维网络（44.5 ms）均已快于 Hydroelastic（46.9 ms），且大幅快于全网格 FEM-IPC。</em></p>
+<p><em>图 2　五方法单步耗时对比（橙色虚线为 Hydroelastic 参考线）：左图单步中位数显示本文纯物理（34.7 ms）与物理加 4 维网络（44.6 ms）均已快于 Hydroelastic（46.9 ms），且大幅快于全网格 FEM-IPC。</em></p>
 <hr />
 
 <h2 id="s-2-软刚退化">软体到纯刚体的自然退化</h2>
