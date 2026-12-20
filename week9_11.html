@@ -695,6 +695,14 @@ html.annot-on #annot-capture { display: block; }
 <p><em>图 9c　典型失败算例②：多凸起复杂曲面（龙压龙），单区平面投影低估柔度导致能量偏高 108%–541%。</em></p>
 <p><img alt="薄板弯曲失败算例对比" src="assets/images/w911_fail_thin_bending.png" /></p>
 <p><em>图 9d　典型失败算例③：薄结构整体弯曲（鸭压龙），超出半空间局部假设导致能量偏高 124%–650%。</em></p>
+<p><strong>静/动态全轴误差分布、细长几何对照与特征越界归因。</strong> 将全部 211 个统一 \(o=0\) 静态样本按压深、刚度比、泊松比与几何形态分组，并与留出几何 12 轴动态碰撞的质心 L2 误差联合分析如下：</p>
+<p><img alt="静动态按物理轴误差与特征越界归因" src="assets/images/w911_axis_error_analysis.png" /></p>
+<p><em>图 9e　(a) 211 个静态样本按物理轴的中位能量误差对比（纯物理 vs 物理+网络）；(b) 留出几何 12 轴动态质心 L2 误差对比及 3 个边界轴的特征越界/无摩擦切向归因。</em></p>
+<ul>
+<li><strong>不带细长/薄壁部分的块状几何准确率显著更高：</strong>在 211 个静态样本中，非细长块状几何（\(n=123\)）纯物理中位误差为 <strong>41.69%</strong>，网络修正后压至 <strong>6.81%</strong>（P90 为 23.43%）；而含细长或薄壁结构的几何（\(n=88\)）纯物理中位误差高达 <strong>57.63%</strong>（高出 16 个百分点），网络修正后为 <strong>9.03%</strong>（P90 为 28.38%）。</li>
+<li><strong>静态高误差轴：</strong>纯物理误差最大集中在深压（\(d\ge 30\%\)，中位 55.20%）与近不可压（\(\nu\ge 0.45\)，中位 50.95%）；网络修正后全轴压至 3.30%–11.92%，其中异刚度比（3×–10×，11.12%）与真实一般网格（11.92%）相对最难。</li>
+<li><strong>动态误差轴与数据集覆盖缺口：</strong>在留出几何 12 轴中，3 个相对高误差轴均有明确特征与数据归因——（1）<strong>近不可压 \(\nu=0.45\)</strong>（18.47%）因训练集泊松比上限仅 0.4484，运行时 51/51 次调用全部越界，单步外推能量畸变最高达 61.7%；（2）<strong>浅压起触/回弹</strong>在全部 12 格均触发相对深度特征越界（训练集 \(\ln(d/H)\) 最低仅 \(-3.555\)，即 \(d/H\approx 2.86\%\)，缺极浅压样本）；（3）<strong>初自旋（40.32%）与 45° 斜碰（6.98%）</strong>由无摩擦法向半空间未建模切向滑移耦合导致。上述缺口对应既定的浅压采样、高泊松比与软-刚样本扩容计划。</li>
+</ul>
 <hr />
 <h2 id="s-5-局部大转动与共旋能量">5. 局部大转动与共旋能量</h2>
 <p>深压时，接触区附近的单元会有明显的局部转动。线弹性能量把转动也当作变形，因此会偏大；共旋方法先去掉每个单元的转动，再计算能量。在 12 个物体上的对比结果：</p>
@@ -805,7 +813,7 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>速度瓶颈定位：</strong> 纯物理基线单步中位数已达 57.74 ms，快于全网格 IPC 1.62× 且峰值压深误差仅 2.60%（显著优于 Hydroelastic 6.77% 与 Winkler 16.72%）。本文方法中的神经网络前向与反传本身仅占 <strong>4.1 ms/步</strong>；当前总耗时偏高（205.78 ms 中位数）源于网络的模态能量比特征 \(\ln(U_{80}/U_0)\)（80 模态与 0 模态纯半空间接触能量之比）每步在收敛格上额外重解了一次 0 模态半空间 Signorini QP 及其梯度。移除或替换该二次 QP 特征并将剩余 Python 编排迁入 C++/CUDA 是后续提速的直接抓手。</p>
+<p><strong>速度瓶颈定位与 <code>kkt_tol</code> 消融（同卡 GPU 5 预热实测）：</strong> 上表默认单轮冷跑中，物理+网络首轮耗时偏高（205.78 ms 中位数 / 398.99 ms 均值）主要受首次 CUDA Graph 捕获编译影响（神经网络前向与反传本身仅占 <strong>1.84 ms/步</strong>，且第 2 轮预热后立即消除）。在预热同口径下对内层 Signorini QP 容差 <code>kkt_tol</code> 做系统消融（参照 Benson &amp; Moré 2001 GPCG 与 Hintermüller et al. 2002 PDAS）：将 <code>kkt_tol</code> 由默认 \(10^{-10}\) 放宽至 \(10^{-3}\)，CG 总迭代由 <strong>2907 降至 518–531（降幅 5.5×）</strong>，质心轨迹误差保持 <strong>1.74%</strong>（纯物理 1.85%，零精度退化），纯物理单步中位数压至 <strong>46.93 ms</strong>（追平 Hydroelastic 中位数 46.93 ms），物理+网络在图缓存命中时接触步均值降至 <strong>62.08 ms</strong>（中位数 59.61 ms，较全网格 IPC 快 <strong>3.9×</strong>）。剩余主要耗时集中在接触区追踪准备（<code>prep_tracked</code> ~20 ms）、FP64 CG 迭代（13–23 ms）以及尺寸切换时的 CUDA Graph 重捕尖刺，是下一阶段系统迁入 C++/CUDA 全面超越 Hydroelastic 的直接抓手。</p>
 <p><strong>网格加密时的增长。</strong> 边界缩减物理模型的规模由接触区的格子数决定，与体网格大小基本无关。网格加密时，全网格 IPC 每步耗时增长约 3.8 倍，纯物理基线只增长约 1.4 倍。</p>
 <p><img alt="同轮五方法测速对比" src="assets/images/w911_mesh_scaling.png" /></p>
 <p><em>图 12　鸭撞兔（\(e=0.08\)，独占单卡与单线程 BLAS）五方法单步中位数与活跃接触步均值耗时对比。</em></p>
@@ -849,52 +857,73 @@ html.annot-on #annot-capture { display: block; }
 </table>
 <hr />
 <h2 id="s-9-与已有方法的关系">9. 与已有方法的关系</h2>
-<table>
+<p>按接触双方刚柔属性（软-软、软-刚、刚-刚）与力学建模口径，汇总已接入同口径评测及可公平对比的代表性基线：</p>
+<div class="tablewrap"><table>
 <thead>
 <tr>
 <th>方法</th>
-<th>接触模型</th>
-<th>与本文的区别</th>
+<th>适用范围</th>
+<th>接触模型与动力学口径</th>
+<th>与本文的区别 / 对比定位</th>
 <th>ref</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>IPC</td>
-<td>全网格势垒</td>
-<td>本文用它生成标准答案</td>
+<td>全网格 FEM-IPC（libuipc）</td>
+<td>软-软 / 软-刚</td>
+<td>全网格势垒 + BDF2 / 隐式牛顿</td>
+<td>本文的参考真值与速度基准</td>
 <td>Li et al. 2020</td>
 </tr>
 <tr>
-<td>Hydroelastic（Drake）</td>
-<td>压力场，按穿透深度给出压强</td>
-<td>各点之间互不影响，不求解耦合方程</td>
+<td>Hydroelastic（Drake SAP）</td>
+<td>软-软 / 软-刚</td>
+<td>按穿透深度定义的压力场接触面</td>
+<td>各点压强解耦，无弹性体内部柔度耦合；当前速度标杆</td>
 <td>Elandt et al. 2019；Masterjohn et al. 2022</td>
 </tr>
 <tr>
 <td>Winkler 弹簧床</td>
-<td>每点一根独立弹簧</td>
-<td>同上，形式更简单</td>
-<td>Bei &amp; Fregly 2004</td>
+<td>软-软 / 软-刚</td>
+<td>每点独立线性弹性地基弹簧 \(p = K d / h\)，\(K = \frac{(1-\nu)E}{(1+\nu)(1-2\nu)}\)</td>
+<td>解析解耦基线，无侧向柔度耦合</td>
+<td>Bei &amp; Fregly 2004 (Eq. 1)；León Baldelli &amp; Bourdin 2015；Popov, Heß &amp; Willert 2019</td>
 </tr>
 <tr>
-<td>Hertz</td>
-<td>两个光滑曲面的解析解</td>
-<td>只适用于二次曲面、小接触区</td>
-<td>Hertz 1882；Johnson 1985</td>
+<td>Hertz 解析模型</td>
+<td>软-软 / 软-刚</td>
+<td>光滑二次曲面小应变解析接触</td>
+<td>仅适用单区二次曲面与小压深</td>
+<td>Hertz 1882</td>
 </tr>
 <tr>
-<td>学习接触形变</td>
-<td>网络直接预测形变</td>
-<td>本文学习的是对边界缩减物理模型的修正倍率</td>
+<td>PureABD（libuipc）</td>
+<td>刚-刚 / 高刚度</td>
+<td>12 自由度仿射体，无局部接触柔度</td>
+<td>对照纯仿射基座（软体碰撞缺少局部柔度误差显著）</td>
+<td>Lan et al. 2022</td>
+</tr>
+<tr>
+<td>Romero et al. 2023</td>
+<td>软-刚</td>
+<td>给定刚体位姿后的局部表面形变后处理网络</td>
+<td>无双向接触力与能量回传；用于软-刚局部表面形变结构对照</td>
 <td>Romero et al. 2023</td>
 </tr>
+<tr>
+<td>RigidFormer</td>
+<td>刚-刚</td>
+<td>6 自由度刚体接触神经代理（Kabsch 刚体变换）</td>
+<td>无弹性变形；用于刚-刚接触结构对照</td>
+<td>Dou et al. 2026</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="s-10-下一步">10. 下一步</h2>
 <ol>
-<li>移除或替换依赖二次 0 模态 QP 求解的输入特征，并将非网络求解与接触准备模块系统迁入 C++/CUDA，缩小与 Hydroelastic 的速度差距；</li>
+<li>消除尺寸切换时的 CUDA Graph 重捕尖刺，推进混合精度 CG（FP32/FP64）并将接触区追踪准备（<code>prep_tracked</code>）与非网络求解模块系统迁入 C++/CUDA，使物理+网络单步耗时稳定反超 Hydroelastic（&lt; 35 ms）；</li>
 <li>在三维模态读出基础上研究局部模态惯性（\(M\ddot{u}_{\text{loc}}\)）耦合，缓解分离后的自由振动误差；</li>
 <li>利用已导出的伴随法广义力标签 \(dU/dq\) 开展带导数监督训练（Sobolev 训练，Czarnecki et al. 2017）；</li>
 <li>在更细网格与多物体/连续碰撞场景上扩展动态评测覆盖面。</li>
@@ -904,7 +933,8 @@ html.annot-on #annot-capture { display: block; }
 <ul>
 <li>Alder, B. J., Wainwright, T. E. (1959). Studies in Molecular Dynamics. I. General Method. <em>J. Chem. Phys.</em> 31:459.</li>
 <li>Bebendorf, M. (2000). Approximation of boundary element matrices. <em>Numer. Math.</em> 86.</li>
-<li>Bei, Y., Fregly, B. J. (2004). Multibody dynamic simulation of knee contact mechanics. <em>Med. Eng. Phys.</em> 26(9).</li>
+<li>Bei, Y., Fregly, B. J. (2004). Multibody dynamic simulation of knee contact mechanics. <em>Med. Eng. Phys.</em> 26(9):777–789. (PMC1680082)</li>
+<li>Benson, S. J., Moré, J. J. (2001). A Limited-Memory Variable-Metric Algorithm for Bound-Constrained Minimization. <em>Argonne National Laboratory</em>, ANL/MCS-P909-0901.</li>
 <li>Chan, T. F. (1988). An optimal circulant preconditioner for Toeplitz systems. <em>SIAM J. Sci. Stat. Comput.</em> 9(4):766–771.</li>
 <li>Czarnecki, W. M. et al. (2017). Sobolev Training for Neural Networks. <em>NeurIPS</em>.</li>
 <li>Elandt, R. et al. (2019). A pressure field model for fast, robust approximation of net contact force and moment between nominally rigid objects. <em>IROS</em>.</li>
@@ -915,6 +945,7 @@ html.annot-on #annot-capture { display: block; }
 <li>Johnson, K. L. (1985). <em>Contact Mechanics</em>. Cambridge University Press.</li>
 <li>Kingma, D. P., Ba, J. (2015). Adam: A Method for Stochastic Optimization. <em>ICLR</em>.</li>
 <li>Lan, L. et al. (2022). Affine Body Dynamics. <em>ACM TOG</em> 41(4). DOI 10.1145/3528223.3530064.</li>
+<li>León Baldelli, A. A., Bourdin, B. (2015). On the asymptotic derivation of Winkler-type energies from 3D elasticity. <em>J. Elasticity</em> 121:275–301. (arXiv:1410.0629)</li>
 <li>Li, M. et al. (2020). Incremental Potential Contact. <em>ACM TOG</em> 39(4). DOI 10.1145/3386569.3392425.</li>
 <li>Loshchilov, I., Hutter, F. (2017). SGDR: Stochastic Gradient Descent with Warm Restarts. <em>ICLR</em>.</li>
 <li>Masterjohn, J. et al. (2022). Velocity Level Approximation of Pressure Field Contact Patches. <em>IEEE RA-L</em>.</li>
@@ -922,6 +953,7 @@ html.annot-on #annot-capture { display: block; }
 <li>Müller, M., Gross, M. (2004). Interactive Virtual Materials. <em>Graphics Interface</em>.</li>
 <li>Nocedal, J., Wright, S. J. (2006). <em>Numerical Optimization</em>, 2nd ed., §10.3. Springer.</li>
 <li>Pechstein, C. (2013). <em>Finite and Boundary Element Tearing and Interconnecting Solvers for Multiscale Problems</em>. Springer LNCSE 90.</li>
+<li>Popov, V. L., Heß, M., Willert, E. (2019). <em>Handbook of Contact Mechanics: Exact Solutions of Axisymmetric Contact Problems</em>, §9.1.8. Springer.</li>
 <li>Romero, C. et al. (2023). Learning Contact Deformations with General Collider Descriptors. <em>SIGGRAPH Asia</em>. DOI 10.1145/3610548.3618229.</li>
 <li>Smith, B., de Goes, F., Kim, T. (2018). Stable Neo-Hookean Flesh Simulation. <em>ACM TOG</em> 37(2).</li>
 <li>libuipc: https://github.com/spiriMirror/libuipc</li>
