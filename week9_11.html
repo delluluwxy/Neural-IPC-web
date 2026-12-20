@@ -545,7 +545,80 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<p>这一对照暴露出一个重要的小样本现象：在当前每折仅约 164 条训练样本的规模下，加入局部曲率等高维几何特征（11 维）在留出未见几何上反而不如低维的「仅压深」（17.37%，P90 95.86%）或「压深 + 泊松比」（17.90%，跨种子方差最低仅 ±0.30%），主要原因是曲率特征在少量形状对间方差大、1200 轮训练更易对训练形状过拟合导致未见几何 P90 尾部拉高（125.95%）。这与第 4 节的学习曲线结论一致：扩大形状对覆盖度并配合更强正则/早停，才能充分发挥高维几何特征的增益。</p>
+<p>这一对照暴露出一个重要的小样本现象：在当前每折仅约 164 条训练样本的规模下，加入局部曲率等高维几何特征（11 维）在留出未见几何上反而不如低维的「仅压深」（17.37%，P90 95.86%）或「压深 + 泊松比」（17.90%，跨种子方差最低仅 ±0.30%），主要原因是曲率特征在少量形状对间方差大、1200 轮训练更易对训练形状过拟合导致未见几何 P90 尾部拉高（125.95%）。</p>
+<p><strong>盲区扩充重训（\(n=211 \to 257\)，新增 46 条浅压、软硬大刚度比与近不可压 \(\nu\in\{0.45,0.47\}\) 盲区样本）：</strong> 在完全相同的原 47 条留出一般网格（<code>orig47 or</code> LOPO）及全量扩充一般网格（<code>all_or</code>）上对比 11 维全特征与可解释 4 维特征（<code>depth + nu</code>）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>训练集与输入特征</th>
+<th>样本数 \(n\)</th>
+<th>原 47 条留出中位 (%)</th>
+<th>原 47 条留出 P90 (%)</th>
+<th>全量留出中位 (%)</th>
+<th>全量留出 P90 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原数据集 + 全 11 维特征</td>
+<td>211</td>
+<td>16.29</td>
+<td>137.50</td>
+<td>16.29</td>
+<td>137.50</td>
+</tr>
+<tr>
+<td>盲区扩充 + 全 11 维特征</td>
+<td>257</td>
+<td>13.53</td>
+<td>116.62</td>
+<td>19.52</td>
+<td>99.00</td>
+</tr>
+<tr>
+<td><strong>盲区扩充 + 可解释 4 维（<code>depth + nu</code>）</strong></td>
+<td><strong>257</strong></td>
+<td><strong>10.99</strong></td>
+<td><strong>68.95</strong></td>
+<td><strong>13.48</strong></td>
+<td><strong>56.71</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>结果非常清晰：补充 46 条盲区样本并切换为理论可解释的 4 维低维输入（<code>depth + nu</code>）后，原 47 条未见一般网格的中位误差由 16.29% 降至 <strong>10.99%</strong>（降幅 5.30 pp），长尾 P90 误差直接腰斩（137.50% → <strong>68.95%</strong>，降幅 <strong>68.55 pp</strong>）；全量扩充未见一般网格（含新增盲区）的 P90 进一步压至 <strong>56.71%</strong>。</p>
+<p><strong>物理骨架先验消融（5 组配对留出验证，211 条样本，800 轮）：</strong> 为验证边界缩减物理骨架的必要性，我们在相同数据划分与网络结构下对比三档先验输入：（1）无物理先验黑盒 MLP（直接预测能量）；（2）仅半空间先验（\(k=0\) 模态）加网络；（3）完整骨架（半空间 + 80 阶表面模态）加网络：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>先验方案</th>
+<th>留出一般网格 LOPO 中位 (%)</th>
+<th>5 组区间 [min, max] (%)</th>
+<th>留出 P90 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无物理先验黑盒 MLP（\(U_{\text{prior}}=1\)）</td>
+<td>99.46 ± 0.07</td>
+<td>[99.36, 99.55]</td>
+<td>99.92</td>
+</tr>
+<tr>
+<td>仅半空间先验（\(k=0\)）+ 网络</td>
+<td>34.57 ± 1.52</td>
+<td>[32.32, 36.89]</td>
+<td>118.99</td>
+</tr>
+<tr>
+<td><strong>完整骨架（\(k=80\)）+ 网络（本文）</strong></td>
+<td><strong>14.64 ± 1.54</strong></td>
+<td><strong>[12.55, 17.00]</strong></td>
+<td>138.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>结果表明：去掉物理骨架后，纯黑盒 MLP 在未见几何上的中位误差高达 99.46%；加入半空间先验降至 34.57%；进一步加入 80 阶表面模态后降至 <strong>14.64%</strong>（较无先验降低 <strong>6.8×</strong>，较仅半空间降低 <strong>2.36×</strong>）。</p>
+<p><strong>软压硬与硬压软不对称性验证（31 对刚度互换算例）：</strong> 当两个形状不同且刚度差 10× 时，把硬材料放在物体 A（<code>Ax10</code>）与放在物体 B（<code>Bx10</code>）的真实接触能量并不相等（因接触侧局部弯曲与厚度不同）。在 31 对 <code>Ax10 / Bx10</code> 互换算例上实测，真实能量比 \(U_{\text{Ax10}}/U_{\text{Bx10}}\) 最高达 <strong>6.75×</strong>（<code>or009_d6</code>）；采用等效模量 \(E^*\) 的对称模型固定预测 1.00×，能量比中位误差达 <strong>63.6%</strong>；本文方法分别构造两物体的柔度矩阵 \(C_A + C_B\)，将能量比中位误差压至 <strong>21.3%</strong>（误差降低 <strong>3.0×</strong>）。</p>
 <blockquote>
 <p>ref：Kingma &amp; Ba (2015), <em>Adam</em>, ICLR；Loshchilov &amp; Hutter (2017), <em>SGDR</em>, ICLR。</p>
 </blockquote>
@@ -691,6 +764,19 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
+<p><strong>动态仿真对比与高速大变形视频演示（均由最新 <code>main</code> 与扩充 <code>n=257</code> 4 维模型实跑渲染）：</strong></p>
+<div style="margin: 14px 0;">
+<video controls autoplay loop muted playsinline style="width:100%; border-radius:6px; border:1px solid #ddd;">
+  <source src="assets/videos/w911_demo_or029_vs_hydro.mp4" type="video/mp4">
+</video>
+<p><em>视频 1　鸭撞兔动态碰撞（\(e=0.08\)，59.1 万四面体）：左为全网格 FEM-IPC 真值，中为本文（12 自由度 + 扩充 4 维网络，质心 L2 误差 <strong>1.81%</strong>，能量漂移 <strong>0.53%</strong>，\(\min\det A=0.9981\)），右为 Drake Hydroelastic。</em></p>
+</div>
+<div style="margin: 14px 0;">
+<video controls autoplay loop muted playsinline style="width:100%; border-radius:6px; border:1px solid #ddd;">
+  <source src="assets/videos/w911_demo_high_speed_large_deform.mp4" type="video/mp4">
+</video>
+<p><em>视频 2　高速大变形撞击与回弹对比：左为基准碰撞（\(v=1.5\,\text{m/s},\,E=10^5\,\text{Pa}\)），中为高速软体大变形（\(v=4.0\,\text{m/s},\,E=5\times10^4\,\text{Pa}\)，压深达 <strong>24.2% \(H_A\)</strong>），右为高速软撞刚非对称大变形（\(v=4.0\,\text{m/s},\,3\times10^4\) vs \(10^8\,\text{Pa}\)，压深 <strong>21.1% \(H_A\)</strong>），全过程 <code>zone_fail=0</code>、零翻转。</em></p>
+</div>
 <p><strong>适用边界与局限：</strong>（1）<strong>强自旋与中斜角切向耦合</strong>：在带初自旋（\(\omega_z = 0.26\,\text{rad/s}\)，质心 L2 40.32% vs Hydroelastic 15.55%）与 45° 斜碰（6.98% vs Winkler 3.70%，仍优于 PureABD 的 25.42%）中，接触过程由切向滑移与转动耦合主导，而当前接触基采用无摩擦法向半空间，未建模切向力；（2）<strong>近不可压材料（\(\nu = 0.45\)）</strong>：质心 L2 误差 18.47% 略高于纯物理基线（14.54%），但峰值接触能量比（1.14）仍为五方法最接近参考解（纯物理 1.19，Hydroelastic 0.49）；（3）<strong>局部表面重构与高速网格上限</strong>：在质量比 0.1× 场景中，本文方法将质心轨迹误差压至 6.59%（五方法最优），但局部表面重构归一化均方误差（MSEN）仍偏高（398.67%）；其余无摩擦场景的接触区三维表面分分量相对误差呈法/切向分离（法向 46.2%–92.0%，切向 99.8%–100.0%，注：第 6 节为总均方误差的加性占比分解，口径不同）；在高速撞击（初速 \(5\,\text{m/s}\)）下，物理+网络方法完整跑通 330/330 步，而纯物理基线在第 313 步因局部接触格数超过百万上限中止。</p>
 <blockquote>
 <p>ref：Milgrom &amp; Segal (2002), <em>Envelope Theorems for Arbitrary Choice Sets</em>, Econometrica 70(2)；Alder &amp; Wainwright (1959), J. Chem. Phys. 31:459。</p>
@@ -815,7 +901,7 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table>
-<p>如果只加半空间的切向分量而不含残差模态切向，误差会从标量读出的 53.13% 升到 66.91%，因此切向必须和残差模态一起读出。</p>
+<p>如果只加半空间的切向分量而不含残差模态切向，误差会从标量读出的 53.13% 升到 66.91%，因此切向必须和残差模态一起读出。作为同类局部表面形变基线对照，在相同留出未见几何 <code>or029</code> 接触区上，复现的 <strong>Romero et al. (2023)</strong>（仅给定刚体位姿后的后处理，推理极快 `0.026 ms/步`，训练集 MSEN 0.12%）在未见几何接触区的测试 MSEN 为 <strong>69.57%</strong>（相对 L2 误差 83.41%）；本文零训练开销的物理三维模态读出将接触区 MSEN 压至 <strong>31.88%</strong>（误差低 <strong>2.18×</strong>），且同时输出双向动力学接触力与接触能。</p>
 <blockquote>
 <p>ref：Romero et al. (2023), <em>Learning Contact Deformations with General Collider Descriptors</em>, SIGGRAPH Asia, DOI 10.1145/3610548.3618229。</p>
 </blockquote>
@@ -874,7 +960,13 @@ html.annot-on #annot-capture { display: block; }
 <p><strong>网格加密时的增长。</strong> 边界缩减物理模型的规模由接触区的格子数决定，与体网格大小基本无关。网格加密时，全网格 IPC 每步耗时增长约 3.8 倍，纯物理基线只增长约 1.4 倍。</p>
 <p><strong>从软体向传统刚体的连续退化加速验证（\(E=10^5\text{–}10^8\,\text{Pa}\)）。</strong> 当物体刚度 \(E\) 增大趋近刚体时，压痕变浅、活跃接触格子数与共轭梯度迭代数同步塌缩。我们在同一鸭撞兔碰撞（\(e=0.08\)，GPU 6 预热实测）下扫描 \(E\in\{10^5,10^6,10^7,10^8\}\,\text{Pa}\)，对比默认 <code>kkt_tol=1e-10</code> 与放宽至 <code>1e-3</code>（同时开启极硬模态跳过阈值）：</p>
 <p><img alt="软体到刚体连续退化速度与精度扫描" src="assets/images/w911_rigid_degeneration_pilot.png" /></p>
-<p><em>图 12a　(a) 随杨氏模量 \(E\) 升高，接触步中位耗时由 76.4–215.4 ms 降至 33.9–66.5 ms（提速 1.47×–3.24×），在 \(E=10^6\text{–}10^7\,\text{Pa}\) 下已降至 <strong>33.90–39.47 ms</strong>（快于 Hydroelastic 均值 42.3 ms / 中位数 46.9 ms），且与 <code>1e-10</code> 基准的质心轨迹差全程 \(\le 0.48\%\)；(b) 活跃格子数随刚度塌缩（\(2295\to 868\to 390\)），\(E=10^8\,\text{Pa}\) 时 CG 迭代仅 49 步，剩余耗时瓶颈完全落在 CPU 侧 <code>prep_tracked</code>（~20 ms）。同时在 \(E=10^9\,\text{Pa}\) 下，显式辛欧拉步长触及 CFL 稳定边界导致仿射矩阵翻转（\(\det A&lt;0\)），表明刚体极限需接入隐式正交化/刚体投影步长控制。</em></p>
+<p><em>图 12a　(a) 随杨氏模量 \(E\) 升高，接触步中位耗时由 76.4–215.4 ms 降至 33.9–66.5 ms（提速 1.47×–3.24×），在 \(E=10^6\text{–}10^7\,\text{Pa}\) 下已降至 <strong>33.90–39.47 ms</strong>（快于 Hydroelastic 均值 42.3 ms / 中位数 46.9 ms），且与 <code>1e-10</code> 基准的质心轨迹差全程 \(\le 0.48\%\)；(b) 活跃格子数随刚度塌缩（\(2295\to 868\to 390\)），\(E=10^8\,\text{Pa}\) 时 CG 迭代仅 49 步。进一步接入按 CFL 判据自动触发的 <strong>9-DoF 隐式 Neo-Hookean 仿射积分步</strong>后（已合入 <code>main</code> <code>e6bf4dba</code>），此前显式步在 \(E=10^9\,\text{Pa}\) 翻转爆炸（\(\det A=-584.8\)）的刚体极限已实现 <strong>100% 稳定零翻转</strong>（\(E=10^9\text{–}10^{11}\,\text{Pa}\) 全程 \(\min\det A &gt; 0\)、能量守恒误差 <strong>0.7%</strong>、<code>zone_fail=0</code>），同时软体 \(E=10^5\,\text{Pa}\) 保持原显式步零改动。此外，将 <code>prep_tracked</code> 中的表面最近顶点查询迁入纯 FP64 GPU CUDA 核后（与 CPU KD-Tree 误差 \(\le 10^{-14}\)），默认容差下整步物理耗时进一步提速 <strong>1.81×–2.00×</strong>（纯物理 112.3 → <strong>56.2 ms</strong>，物理+网络 130.9 → <strong>72.3 ms</strong>；<code>kkt_tol=1e-3</code> 接触步均值 75.8 → <strong>64.2 ms</strong>）。</em></p>
+<div style="margin: 14px 0;">
+<video controls autoplay loop muted playsinline style="width:100%; border-radius:6px; border:1px solid #ddd;">
+  <source src="assets/videos/w911_demo_rigid_degeneration.mp4" type="video/mp4">
+</video>
+<p><em>视频 3　同一套求解器随刚度升高从软体连续退化至刚体极限（\(E=10^5 \to 10^7 \to 10^9\,\text{Pa}\)）：活跃格子数由 7360 塌缩至 810 再到 210，\(E=10^9\,\text{Pa}\) 自动触发隐式 Neo-Hookean 仿射步，实现零翻转刚体弹性反弹（\(\min\det A = 1.000\)）。</em></p>
+</div>
 <p><img alt="同轮五方法测速对比" src="assets/images/w911_mesh_scaling.png" /></p>
 <p><em>图 12　鸭撞兔（\(e=0.08\)，独占单卡与单线程 BLAS）五方法单步中位数与活跃接触步均值耗时对比。</em></p>
 <hr />
@@ -958,6 +1050,20 @@ html.annot-on #annot-capture { display: block; }
 <td>Hertz 1882</td>
 </tr>
 <tr>
+<td>Drake 点接触（<code>ContactModel.kPoint</code>）</td>
+<td>刚-刚 / 软-刚</td>
+<td>单点/多点罚函数弹性接触（\(k\in[10^5,10^6]\)）</td>
+<td>极快（0.10 ms/步），但鸭撞兔质心误差达 29.76%–33.03%（本文 1.74%，精度高 17×）</td>
+<td>Castro et al. 2022 (Drake SAP)</td>
+</tr>
+<tr>
+<td>无先验黑盒神经代理（MLP）</td>
+<td>软-软 / 软-刚</td>
+<td>直接从几何与压深特征回归接触能量</td>
+<td>5 组留出未见几何中位误差 99.46%（本文完整骨架+网络 14.64%）</td>
+<td>对照第 3.3 节先验消融</td>
+</tr>
+<tr>
 <td>PureABD（libuipc）</td>
 <td>刚-刚 / 高刚度</td>
 <td>12 自由度仿射体，无局部接触柔度</td>
@@ -968,7 +1074,7 @@ html.annot-on #annot-capture { display: block; }
 <td>Romero et al. 2023</td>
 <td>软-刚</td>
 <td>给定刚体位姿后的局部表面形变后处理网络</td>
-<td>无双向接触力与能量回传；用于软-刚局部表面形变结构对照</td>
+<td>无双向接触力与能量回传；未见几何 <code>or029</code> 接触区实测推理 0.026 ms/步、MSEN <strong>69.57%</strong>（本文三维模态读出 <strong>31.88%</strong>，误差低 2.18×）</td>
 <td>Romero et al. 2023</td>
 </tr>
 <tr>
