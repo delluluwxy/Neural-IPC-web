@@ -425,7 +425,7 @@ html.annot-on #annot-capture { display: block; }
 <ul>
 <li><strong>第一项 \(a_{\text{act}}/N_a\)</strong>：\(a_{\text{act}}\) 是当前接触印子的半径，要求<strong>不管接触印子多大，半径方向至少铺满 \(N_a=28\) 个格子</strong>（印子小就自动加密，印子大就自动放粗省算力）；</li>
 <li><strong>第二项 \(c_e\,e_{\min}\)</strong>：\(e_{\min}\) 是表面网格最短的三角形边长，要求<strong>格子边长不超过最短网格边的一半</strong>，防止格子比几何细节还粗把尖角漏掉；取 \(\min\) 就是两条同时满足；</li>
-<li><strong>为什么需要迭代确定</strong>：这是个「先有鸡还是先有蛋」的问题——算格距 \(h\) 需要先知道接触半径 \(a_{\text{act}}\)，而量出 \(a_{\text{act}}\) 又得先铺格子。所以先铺一层粗格子量出大概的 \(a_{\text{act}}\)，再按公式算出新 \(h\) 重铺，1–2 轮就稳定不动了。</li>
+<li><strong>为什么需要迭代确定</strong>：计算格距 \(h\) 依赖接触半径 \(a_{\text{act}}\)，而 \(a_{\text{act}}\) 需在格网上量出；因此先按初始粗格距估计 \(a_{\text{act}}\)，再代入公式更新 \(h\) 并重铺格网，通常 1–2 轮即收敛稳定。</li>
 </ul>
 <p>\(N_a=28\) 由格距收敛实验确定。在 3 个标定样本上逐级加密，与外推极限相比，最大误差为 3.96%；在 1 个留出样本上，误差不超过 2.71%。</p>
 <p><img alt="格距规则" src="assets/images/fig_lattice_spacing.png" /></p>
