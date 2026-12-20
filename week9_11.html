@@ -901,7 +901,7 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table>
-<p>如果只加半空间的切向分量而不含残差模态切向，误差会从标量读出的 53.13% 升到 66.91%，因此切向必须和残差模态一起读出。作为同类局部表面形变基线对照，在相同留出未见几何 <code>or029</code> 接触区上，复现的 <strong>Romero et al. (2023)</strong>（仅给定刚体位姿后的后处理，推理极快 `0.026 ms/步`，训练集 MSEN 0.12%）在未见几何接触区的测试 MSEN 为 <strong>69.57%</strong>（相对 L2 误差 83.41%）；本文零训练开销的物理三维模态读出将接触区 MSEN 压至 <strong>31.88%</strong>（误差低 <strong>2.18×</strong>），且同时输出双向动力学接触力与接触能。</p>
+<p>如果只加半空间的切向分量而不含残差模态切向，误差会从标量读出的 53.13% 升到 66.91%，因此切向必须和残差模态一起读出。作为同类局部表面形变基线定位对照：<strong>Romero et al. (2023)</strong> 面向固定软体与固定材料的软–刚后处理（无材料参数 \((E,\nu)\) 输入、无双向接触力回传），在其官方果冻固定材料基准上复现近接触区误差为 <strong>20.3%–22.7%</strong>（全身约 50%，推理 0.026 ms/步）；若跨刚度测试（如 <code>or029</code> 训练集 \(E_b=10^5\) 外推至 \(E_b=10^6\)，超出其声明适用域），误差升至 69.57%。本文零训练开销的物理三维模态读出可原生支持任意 \((E,\nu)\) 与软–软/软–刚双向动力学，接触区 MSEN 达 <strong>31.88%</strong>。</p>
 <blockquote>
 <p>ref：Romero et al. (2023), <em>Learning Contact Deformations with General Collider Descriptors</em>, SIGGRAPH Asia, DOI 10.1145/3610548.3618229。</p>
 </blockquote>
@@ -1072,9 +1072,9 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 <tr>
 <td>Romero et al. 2023</td>
-<td>软-刚</td>
-<td>给定刚体位姿后的局部表面形变后处理网络</td>
-<td>无双向接触力与能量回传；未见几何 <code>or029</code> 接触区实测推理 0.026 ms/步、MSEN <strong>69.57%</strong>（本文三维模态读出 <strong>31.88%</strong>，误差低 2.18×）</td>
+<td>软-刚（固定材料）</td>
+<td>给定刚体位姿后的局部表面形变后处理网络（无 \((E,\nu)\) 输入）</td>
+<td>无双向接触力与能量回传；官方果冻固定材料复现近接触 MSEN 20.3%–22.7%（全身 50%）；跨刚度外推（超出其适用域）达 69.57%；同软–刚多场景固定材料公平对照待补齐</td>
 <td>Romero et al. 2023</td>
 </tr>
 <tr>
