@@ -299,6 +299,7 @@ html.annot-on #annot-capture { display: block; }
 <tr><td><strong>本文物理 + 4 维网络（最新主线）</strong></td><td><strong>44.8–45.3</strong></td><td><strong>48.1</strong></td><td><strong>1.81%</strong></td></tr>
 </tbody>
 </table></div>
+<p class="small muted">注：轻量网络串接在物理求解器之后用于残差校准（用不到 10% 的额外耗时将未见几何中位能量误差从 23.54% 降至 10.99%），因此单步中位数比纯物理多约 2–4 ms 的网络特征与求导开销；而活跃接触步均值略低（48.1 vs 57.1 ms），是因为网络校准大压深刚度后整条轨迹的实际压深与偶发重铺格次数略有差异。</p>
 
 <p><img alt="同轮五方法测速对比" src="assets/images/w911_mesh_scaling.png" /></p>
 <p><em>图 2　五方法单步耗时对比（橙色虚线为 Hydroelastic 参考线）：左图单步中位数显示本文纯物理（40.6 ms）与物理加 4 维网络（45.3 ms）均已快于 Hydroelastic（46.9 ms），且大幅快于全网格 FEM-IPC。</em></p>
