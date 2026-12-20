@@ -984,7 +984,7 @@ html.annot-on #annot-capture { display: block; }
 </ul>
 <p>同时随 \(E\) 升高，压痕变浅、活跃接触格子数与共轭梯度迭代数自然塌缩。我们在同一鸭撞兔碰撞（\(e=0.08\)，GPU 6 预热实测）下扫描 \(E\in\{10^5,10^6,10^7,10^8,10^9\}\,\text{Pa}\)：</p>
 <p><img alt="软体到刚体连续退化速度与精度扫描" src="assets/images/w911_rigid_degeneration_pilot.png" /></p>
-<p><em>图 12a　(a) 随杨氏模量 \(E\) 升高，接触步中位耗时由 76.4–215.4 ms 降至 33.9–66.5 ms（提速 1.47×–3.24×），在 \(E=10^6\text{–}10^7\,\text{Pa}\) 下已降至 33.90–39.47 ms（快于 Hydroelastic 均值 42.3 ms / 中位数 46.9 ms），且与 <code>1e-10</code> 基准的质心轨迹差全程 \(\le 0.48\%\)；(b) 活跃格子数随刚度塌缩（\(2295\to 868\to 390\)），\(E=10^8\,\text{Pa}\) 时 CG 迭代仅 49 步。进一步接入按 CFL 判据自动触发的 9-DoF 隐式 Neo-Hookean 仿射积分步后（已合入 <code>main</code> <code>e6bf4dba</code>），此前显式步在 \(E=10^9\,\text{Pa}\) 翻转爆炸（\(\det A=-584.8\)）的刚体极限已实现 100% 稳定零翻转（\(E=10^9\text{–}10^{11}\,\text{Pa}\) 全程 \(\min\det A &gt; 0\)、能量守恒误差 0.7%、<code>zone_fail=0</code>），同时软体 \(E=10^5\,\text{Pa}\) 保持原显式步零改动。此外，将 <code>prep_tracked</code> 中的表面最近顶点查询迁入纯 FP64 GPU CUDA 核后（与 CPU KD-Tree 误差 \(\le 10^{-14}\)），默认容差下整步物理耗时进一步提速 1.81×–2.00×（纯物理 112.3 → 56.2 ms，物理+网络 130.9 → 72.3 ms；<code>kkt_tol=1e-3</code> 接触步均值 75.8 → 64.2 ms）。</em></p>
+<p><em>图 12a　(a) 随杨氏模量 \(E\) 升高，接触步中位耗时由 76.4–215.4 ms 降至 33.9–66.5 ms（提速 1.47×–3.24×），在 \(E=10^6\text{–}10^7\,\text{Pa}\) 下已降至 33.90–39.47 ms（快于 Hydroelastic 均值 42.3 ms / 中位数 46.9 ms），且与 <code>1e-10</code> 基准的质心轨迹差全程 \(\le 0.48\%\)；(b) 活跃格子数随刚度塌缩（\(2295\to 868\to 390\)），\(E=10^8\,\text{Pa}\) 时 CG 迭代仅 49 步。进一步接入按 CFL 判据自动触发的 9-DoF 隐式 Neo-Hookean 仿射积分步后（已合入 <code>main</code> <code>e6bf4dba</code>，PR <code>#237</code>），此前显式步在 \(E=10^9\,\text{Pa}\) 翻转爆炸（\(\det A=-584.8\)）的刚体极限已实现 100% 稳定零翻转（\(E=10^9\text{–}10^{11}\,\text{Pa}\) 全程 \(\min\det A &gt; 0\)、能量守恒误差 0.7%、<code>zone_fail=0</code>），同时软体 \(E=10^5\,\text{Pa}\) 保持原显式步零改动。此外，将 <code>prep_tracked</code> 中的表面最近顶点查询迁入纯 FP64 GPU CUDA 核后（已合入 <code>main</code> <code>6b90c2f68</code>，PR <code>#238</code>，与 CPU KD-Tree 误差 \(\le 10^{-14}\)），叠加 <code>kkt_tol</code> 消融后标准软体 \(E=10^5\,\text{Pa}\) 预热中位数已压至 40.60 ms（纯物理）与 44.80–45.28 ms（物理+4维网络），均快于 Hydroelastic 中位数 46.93 ms。</em></p>
 <div style="margin: 14px 0;">
 <video controls autoplay loop muted playsinline style="width:100%; border-radius:6px; border:1px solid #ddd;">
   <source src="assets/videos/w911_demo_rigid_degeneration.mp4" type="video/mp4">
@@ -992,7 +992,7 @@ html.annot-on #annot-capture { display: block; }
 <p><em>视频 3　同一套求解器随刚度升高从软体连续退化至刚体极限（\(E=10^5 \to 10^7 \to 10^9\,\text{Pa}\)）：活跃格子数由 7360 塌缩至 810 再到 210，\(E=10^9\,\text{Pa}\) 自动触发隐式 Neo-Hookean 仿射步，实现零翻转刚体弹性反弹（\(\min\det A = 1.000\)）。</em></p>
 </div>
 <p><img alt="同轮五方法测速对比" src="assets/images/w911_mesh_scaling.png" /></p>
-<p><em>图 12　鸭撞兔（\(e=0.08\)，独占单卡与单线程 BLAS）五方法耗时对比：从各方法柱高可看出全网格 FEM-IPC 随网格加密大幅攀升（241.2 ms），而本文经 `#238` GPU 核 + `kkt_tol` 消融后已压至纯物理 40.6 ms / 物理+网络 44.8 ms（快于 Hydroelastic 中位数 46.9 ms），剩余大头集中在 Python/CPU 侧 `prep_tracked`。</em></p>
+<p><em>图 12　鸭撞兔（\(e=0.08\)，预热独占单卡与单线程 BLAS）五方法耗时对比：从各方法柱高与橙色虚线（Hydroelastic 参考线）可看出，全网格 FEM-IPC 耗时高达 93.6 ms（活跃接触步均值 241.2 ms），而本文最新 <code>main</code>（<code>#238</code> GPU 最近顶点核 + <code>kkt_tol</code> 消融）已压至纯物理 40.6 ms、物理+4维网络 45.3 ms（<code>kkt_tol=1e-3</code> 为 44.8 ms），中位数已快于 Hydroelastic（46.9 ms），活跃接触步均值 48.1 ms 已接近 Hydroelastic（42.3 ms）且轨迹精度高 6.3×，剩余大头集中在 Python/CPU 侧 <code>prep_tracked</code>。</em></p>
 <hr />
 <h2 id="s-8-实测后放弃的做法">8. 实测后放弃的做法</h2>
 <table>
