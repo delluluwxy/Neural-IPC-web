@@ -267,30 +267,16 @@ html.annot-on #annot-capture { display: block; }
 <h1>Neural-IPC 周汇报 · Week 9–11</h1>
 <p><strong>从静态压入到动态碰撞</strong></p>
 <hr />
-<h2 id="s-1-本期工作">1. 本期工作</h2>
-<p>本期把方法从静态、单接触区的压入推广到两个物体的动态碰撞。动态情形下，接触力是接触能量对状态的导数，因此能量要准，力还要与能量严格一致。本期完成了四部分工作：</p>
+<h2 id="s-1-本期工作">1. 本期工作与端到端 Pipeline 顺序</h2>
+<p>本期把方法从静态单接触区压入推广到两个物体的三维动态碰撞。全文严格按照求解器的<strong>端到端 Pipeline 顺序</strong>组织，每一步先讲清专业术语和公式每一项的直观物理含义，再给实测结果：</p>
 <ol>
-<li><strong>标准答案求解器</strong>：
-<ul>
-<li>势垒 Hessian 改用高斯牛顿与保护型混合切换；</li>
-<li>材料统一为稳定 Neo-Hookean；</li>
-<li>用伴随法导出广义力标签，并补全线搜索失败时的收敛判据。</li>
-</ul></li>
-<li><strong>边界缩减物理模型</strong>：
-<ul>
-<li>新的格距规则与块循环预条件；</li>
-<li>跨接触区的统一核、格子跟随转动与多接触区面积比修正。</li>
-</ul></li>
-<li><strong>网络与动力学接口</strong>：
-<ul>
-<li>三个网络改为取平均，消除力跳变；</li>
-<li>推导出包络定理接触力完整表达式，完成 5 组多种子留一重训、盲区扩充重训（n=257）与 12 轴动态碰撞评测。</li>
-</ul></li>
-<li><strong>分析与提速</strong>：
-<ul>
-<li>物理基线误差按几何轴分布与局部大转动共旋分析；</li>
-<li>三维模态读出、软→刚连续退化（E=1e9 Pa 零翻转）与同轮独占 GPU 测速。</li>
-</ul></li>
+<li><strong>Stage 0 · 离线真值与模态准备（第 3.1 节）</strong>：用全网格 FEM-IPC（libuipc）生成真值标签，改用<strong>高斯牛顿→精确 PSD 混合切换</strong>提速并兜底收敛，统一采用<strong>稳定 Neo-Hookean（SNH）</strong>超弹性材料，并用<strong>伴随法</strong>导出精确广义力标签；离线对每个物体做一次<strong>静态凝聚 + 随机化特征分解</strong>提取 80 阶有限体表面模态。</li>
+<li><strong>Stage 1 · 每帧接触准备（第 3.2 节）</strong>：测算重叠区、用<strong>重叠通量法向</strong>定平滑接触方向、按<strong>自适应格距规则</strong>铺接触格网、用 <strong>FP64 GPU 最近顶点核</strong>加速剔除远点，并让格子随物体旋转平滑跟随。</li>
+<li><strong>Stage 2 · 边界缩减物理求解（第 3.2 节）</strong>：组装半空间 Love 核与 80 阶表面模态总柔度 \(C = C_{\text{Love}} + \Phi\Sigma\Phi^\top\)，用<strong>块循环预条件共轭梯度（CG）</strong>求解 <strong>Signorini 单边接触二次规划（QP）</strong>，得到每个格子的法向压强 \(p\) 与物理接触能 \(U_{\text{phys}}\)。</li>
+<li><strong>Stage 3 · 神经网络残差校准（第 3.3 节）</strong>：输入有力学公式依据的<strong>可解释 4 维特征（压深比 + 泊松比）</strong>，用 3 个轻量网络取均值输出对数修正倍率（消除力跳变），并给出物理先验消融、盲区扩容（\(n=211\to 257\)）与 31 对软硬不对称性验证。</li>
+<li><strong>Stage 4 · 动力学积分与软→刚退化（第 3.4 &amp; 第 7 节）</strong>：用<strong>包络定理</strong>直接从最优压强 \(p^*\) 算出精确接触力（免对 QP 求解器反传），软体走显式步、高刚度按 <strong>CFL 判据</strong>自动切入 <strong>9-DoF 隐式 Neo-Hookean 仿射步</strong>（\(E=10^9\text{–}10^{11}\,\text{Pa}\) 零翻转），并展示 12 轴动态矩阵与 3 条完整回弹对比视频。</li>
+<li><strong>Stage 5 · 误差诊断、共旋大转动与三维局部形变读出（第 4–6 节）</strong>：按几何轴剖析误差分布与原理级 Limitation，用<strong>极分解共旋能量</strong>消除大转角虚高，补回<strong>法向压强引起的 3D 切向耦合模态</strong>读出真实表面凹陷与鼓包。</li>
+<li><strong>Stage 6 · 全口径测速、公平 Baseline 对照与下一步（第 7–10 节）</strong>：汇总最新 <code>#238</code> + <code>kkt_tol=1e-3</code> 单步耗时、实测后放弃的做法，以及按可比维度公平对齐的各类基线。</li>
 </ol>
 <p><img alt="方法总览" src="assets/images/w911_pipeline.png" /></p>
 <p><em>图 1　方法总览。上排为离线部分，每个物体或每个训练样本只做一次；下排为运行时每一帧的计算。</em></p>
@@ -397,10 +383,15 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table>
-<p>约束通过 KKT 系统处理，即把目标和约束合写成一个线性方程组。线性方程用 NVIDIA 的 GPU 稀疏直接求解器 cuDSS 求解。每一步的步长用连续碰撞检测（CCD）限制，保证一步之内不会穿过去。</p>
-<p><strong>(a) 高斯牛顿势垒 Hessian。</strong> 牛顿法每步都要用到能量的二阶导数（Hessian）。势垒项的真实 Hessian 不一定正定，常规做法是对每一对接触单独做特征分解，把负特征值截为零（逐对投影）。我们改用 GIPC（Huang 等 2024）的高斯牛顿形式：把势垒看成平方距离 \(D=d^2\) 的函数，只保留梯度外积项，</p>
-<p>$$H_{\text{GN}}=\kappa\Big(b''+\frac{b'}{2D}\Big)\,\nabla D\,\nabla D^{\top}.$$</p>
-<p>其中 \(b'\)、\(b''\) 是势垒对 \(D\) 的一阶和二阶导数，\(\nabla D\) 是平方距离对顶点坐标的梯度。在 \(D<\hat d^2\) 时括号内系数为正，所以 \(H_{\text{GN}}\) 天然半正定，不必逐对分解。</p>
+<p>约束通过 <strong>KKT 系统</strong>处理（即把“能量最小”和“仿射锁定约束”合并写成同一个带拉格朗日乘子的线性方程组）。线性方程用 NVIDIA 的 GPU 稀疏直接求解器 <strong>cuDSS</strong> 求解。每一步的步长用<strong>连续碰撞检测（CCD）</strong>限制——即在物体从旧位置滑向新位置的整条路径上检查最早发生碰擦的时刻，把步长截断在穿透发生之前，保证一步之内绝不穿模。</p>
+<p><strong>(a) 高斯牛顿势垒 Hessian 与保护型混合切换。</strong> 牛顿法每步都要用能量的二阶导矩阵（<strong>Hessian</strong>）决定走什么方向、走多远；它必须是<strong>半正定（PSD）</strong>的（形状像向上开口的碗），否则牛顿法会往能量更高的方向走导致发散。势垒项的真实 Hessian 按链式法则有两项：把势垒写成平方距离 \(D=d^2\) 的函数后，</p>
+<p>$$\nabla^2 b(D) = \underbrace{b''(D)\,\nabla D\,\nabla D^{\top}}_{\text{第一项：高斯牛顿项（天然半正定）}} + \underbrace{b'(D)\,\nabla^2 D}_{\text{第二项：几何曲率项（可能出现负特征值）}},\qquad H_{\text{GN}}=\kappa\Big(b''+\frac{b'}{2D}\Big)\,\nabla D\,\nabla D^{\top}.$$</p>
+<ul>
+<li>\(D=d^2\)：两个接触图元（点–三角形或边–边）之间的平方距离；</li>
+<li>\(\nabla D\)：平方距离对顶点坐标的梯度方向向量；</li>
+<li>\(b'(D),\, b''(D)\)：势垒函数对 \(D\) 的一阶、二阶导数；在 \(D&lt;\hat d^2\) 时括号内系数恒为正。</li>
+</ul>
+<p><strong>直观理解：</strong> 传统做法必须对每一对接触做昂贵的特征分解，把第二项带来的负特征值硬截成 0（<strong>逐对正定投影</strong>）；GIPC（Huang 等 2024）直接扔掉第二项、只留第一项外积 \(H_{\text{GN}}\)，因为它天然半正定，省掉全部特征分解。但我们实测发现，在准静态深压高曲率曲面快收敛时，第二项（物理上是“接触力 × 曲面弯曲度”）不能忽略，扔掉它会导致牛顿方向偏掉、线搜索步长越缩越小甚至卡住。</p>
 <p>在 36 个分层静态算例（22 个一般网格 + 14 个参数曲面，每个算例将目标压深分为 8 级连续加载目标）上的系统对照显示：逐对半正定（PSD）投影收敛 32/36，纯高斯牛顿收敛 27/36；在双收敛的 19 个一般网格算例中，纯高斯牛顿在 17/19 例减少了牛顿步数（中位降幅 21.46%，最高降幅 49.46%；端到端加速最高 1.90×）。在近不可压大压深与高曲率参数曲面上，由于准静态平衡求解器不含动态模拟中的质量矩阵对角正则 \(M/h^2\)，省略势垒曲率项 \(b'(D)\nabla^2 D\) 会引起切向步长过冲并触发 CCD 步长收缩。为此引入保护型混合切换（Gauss-Newton → 精确 PSD，Nocedal &amp; Wright 2006, §10.3）：每个连续加载目标以高斯牛顿起步，当活跃接触步连续 3 次步长因子小于 0.25、线搜索失败或迭代达 40 步仍未收敛时，自动切回精确 PSD 投影完成该目标。实测最难失败例（近不可压球压扁椭球深压）由纯高斯牛顿无法收敛恢复为 8 级全收敛（平衡总势能相对差 \(1.1\times 10^{-8}\)），球压凹碗算例亦由 77 步降至 69 步。</p>
 <p><img alt="GIPC 对照" src="assets/images/w911_gipc_gauss_newton.png" /></p>
 <p><em>图 2　36 算例分层对照：逐对 PSD 投影与解析高斯–牛顿的总牛顿步数及端到端耗时对比。</em></p>
@@ -415,15 +406,19 @@ html.annot-on #annot-capture { display: block; }
 <h3 id="s-3-2-边界缩减物理模型-接触区上的二次规划">3.2 边界缩减物理模型：接触区上的二次规划</h3>
 <p>边界缩减物理模型把接触区铺成格子，求每个格子上的压强 \(p_c\)。</p>
 <p><strong>第 1 步：量重叠。</strong> 按当前状态放好两个粗物体，在接触区沿法向 \(n\) 测出每个格子处两表面互相穿进的深度 \(w_c\)。</p>
-<p><strong>第 2 步：柔度矩阵。</strong> 柔度矩阵 \(C\) 的 \((a,b)\) 元表示：在格子 \(b\) 上加单位压力时，格子 \(a\) 处表面凹进去多少。它由两部分组成：</p>
-<p>$$C = C_{\text{Love}}+C_{\text{mode}}.$$</p>
+<p><strong>第 2 步：柔度矩阵（半空间 + 静态凝聚有限体模态）。</strong> 柔度矩阵 \(C\) 的 \((a,b)\) 元直观意思是「在格子 \(b\) 上施加单位压力时，格子 \(a\) 处表面会跟着凹进去多少」。它拆成两块：</p>
+<p>$$C = \underbrace{C_{\text{Love}}}_{\text{无限大半空间（管局部压痕，FFT 极快）}} + \underbrace{\Phi\Sigma\Phi^{\top}}_{\text{有限体表面模态（补真实厚度与几何差异）}}.$$</p>
 <ul>
-<li>\(C_{\text{Love}}\) 是弹性半空间（无限大的平坦弹性体）的 Love 矩形面元积分核。点力 \(P\) 在距离 \(r\) 处产生的法向位移为 \(P/(\pi E' r)\)（Boussinesq 解，Johnson 1985），其中 \(E'\) 是两物体合成的等效模量。格子之间的系数用面积分 \(I_{ab}=\iint \frac{1}{\lvert x-y\rvert}\,dx\,dy\) 计算，这样得到的矩阵对称正定（Pechstein 2013, Thm 3.40）。</li>
-<li>\(C_{\text{mode}}=\Phi\Sigma\Phi^{\top}\) 补上真实物体与半空间之间由有限尺寸和曲率带来的差别。具体做法是离线计算「有限元柔度 − 半空间柔度」，再用随机化特征分解（Halko 等 2011）压缩成 80 个模态。\(\Phi\) 的每一列是一个模态在表面上的形状，\(\Sigma\) 是各模态的强度。</li>
+<li><strong>半空间（Half-Space）与 \(C_{\text{Love}}\)</strong>：先把物体近似成一块无限厚、无限大的平地，这块平地被戳一下怎么凹有现成解析公式（Boussinesq / Love 解），在规则格网上可用<strong>快速傅里叶变换（FFT）</strong>高速算出；</li>
+<li><strong>静态凝聚（Static Condensation）与 \(\Phi\Sigma\Phi^{\top}\)</strong>：真实物体有厚度、有边界、会弯曲。我们离线把物体内部几万个四面体自由度“消元”掉，只保留表面点之间的真实 FEM 柔度，再对「真实 FEM 柔度 − 半空间柔度」做<strong>随机化特征分解</strong>（用少量随机向量探测大矩阵，以极小代价抓出能量最大的前 80 个主要变形形状），得到表面模态形状基 \(\Phi\) 和各模态权重 \(\Sigma\)（\(\propto 1/E\)）。两物体相碰时总柔度直接相加 \(C = C_A + C_B\)，各自保留自己的几何模态与刚度。</li>
 </ul>
-<p><strong>第 3 步：二次规划（QP）。</strong> 每个格子的有效压深为 \(\delta_c=w_c+o\)，其中 \(o\) 是接触激活偏移量（平衡间隙）。训练标签与运行时统一取 \(o=0\)。对以格子面积 \(A_c\) 加权的柔度矩阵 \(C\) 求解非负压强二次规划（Signorini QP）：</p>
-<p>$$\min_{p\ge 0}\;\tfrac12\,p^{\top}Cp-p^{\top}\delta,\qquad U_{\text{phys}}=\tfrac12\sum_c A_c\,p_c\,\delta_c,$$</p>
-<p>其中 \(A_c\) 是格子面积。约束 \(p\ge 0\) 表示只能压、不能拉；最优解中压强为零的格子，就是实际没有接触上的格子。QP 用主动集法求解（Hintermüller, Ito &amp; Kunisch 2002），内层线性方程用共轭梯度法（CG）。</p>
+<p><strong>第 3 步：Signorini 单边接触二次规划（QP）。</strong> 每个格子的有效压深为 \(\delta_c=w_c+o\)，训练标签与运行时统一取平衡间隙 \(o=0\)（保证训练与推理口径完全对齐）。我们要解的 Signorini 单边接触条件等价于带非负约束的二次规划：</p>
+<p>$$p \ge 0,\qquad C p - \delta \ge 0,\qquad p^{\top}(C p - \delta) = 0,$$</p>
+<p>$$\min_{p\ge 0}\;\tfrac12\,p^{\top}Cp-p^{\top}\delta,\qquad U_{\text{phys}}=\tfrac12\sum_c A_c\,p_c\,\delta_c.$$</p>
+<ul>
+<li><strong>字母含义</strong>：\(p\) 是每个接触格子的法向压强；\(\delta\) 是两物体表面在格子上的初始重叠深度；\(C p\) 是在压强 \(p\) 作用下两物体表面各自压凹让步的总量；\((C p - \delta)\) 就是压凹之后最终剩下的缝隙；\(A_c\) 是格子面积；</li>
+<li><strong>三条条件的大白话直观理解</strong>：（1）\(p \ge 0\) 表示接触面没有胶水，<strong>只能互相推、不能互相拉</strong>；（2）\(C p - \delta \ge 0\) 表示压凹让步量必须吃掉原本重叠深度，<strong>最终不能穿模</strong>；（3）\(p^{\top}(C p - \delta)=0\) 表示<strong>有缝就没力、有力就没缝</strong>——凡是留了缝的格子压强必为 0，凡是受推力的格子必紧紧贴死。求解采用<strong>主动集法（Active Set）</strong>与内层<strong>共轭梯度法（CG）</strong>。</li>
+</ul>
 <p><strong>格距规则。</strong> 格距取</p>
 <p>$$h=\min\!\Big(\frac{a_{\text{act}}}{N_a},\;c_e\,e_{\min}\Big),\qquad N_a=28,\;c_e=0.5,$$</p>
 <p>其中 \(a_{\text{act}}\) 是当前接触半径，\(e_{\min}\) 是网格最短边长。第一项保证接触半径上至少有 \(N_a\) 个格子，第二项保证格子不比网格边粗。由于 \(a_{\text{act}}\) 要先铺好格子才能读出，\(h\) 通过迭代确定。</p>
@@ -624,18 +619,17 @@ html.annot-on #annot-capture { display: block; }
 </blockquote>
 <hr />
 <h3 id="s-3-4-接入动力学">3.4 接入动力学</h3>
-<p><strong>接触力。</strong> QP 解出 \(p\) 后，用包络定理（Milgrom &amp; Segal 2002）求能量对状态的导数。包络定理说的是：最优值对参数的导数，等于目标函数对该参数的偏导数在最优点处的取值，不需要对最优解 \(p\) 本身求导。由此，每个格子的力为</p>
-<p>$$f_c=A_c\,p_c\,n_z,\qquad f_t=\sum_c f_c,\qquad f_A=\sum_c f_c\otimes(\bar x_c-\bar c).$$</p>
-<p>其中：</p>
+<p><strong>包络定理两步求接触力（免对 QP 求解器反传）。</strong> 物理骨架接触能本身是解 QP 得到的最优值：\(U_{\text{phys}}(q) = \max_{p \ge 0}\big(p^{\top}\delta(q) - \tfrac12\,p^{\top}C(q)\,p\big)\)。要求物体受到的接触力 \(f_{\text{phys}} = -\frac{\partial U_{\text{phys}}}{\partial q}\)，按链式法则最优压强 \(p^*(q)\) 也随位姿 \(q\) 变化，本来要对整个 QP 求解器做昂贵的隐函数求导（求 \(\frac{\partial p^*}{\partial q}\)）。<strong>包络定理（Milgrom &amp; Segal 2002）</strong>保证：在最优点 \(p^*\) 处，\(\frac{\partial p^*}{\partial q}\) 对总导数的贡献严格为 0，因此只要把刚解出的 \(p^*\) 当成<strong>常数</strong>，直接对 \(\delta(q)\) 和 \(C(q)\) 求偏导即可得到精确接触力：</p>
+<p>$$f_{\text{phys}} = -\frac{\partial U_{\text{phys}}}{\partial q} = -\Big(\underbrace{p^{*\top}\frac{\partial \delta}{\partial q}}_{\text{每个格子的压强直接推回质心与仿射矩阵}} - \underbrace{\tfrac12\,p^{*\top}\frac{\partial C}{\partial q}\,p^*}_{\text{柔度矩阵随位姿变化的修正}}\Big).$$</p>
+<p>具体拆到每个格子上，就是质心合力 \(f_t\) 和作用在仿射矩阵 \(A\) 上的广义力 \(f_A\)（把推力换算成对矩阵 \(A\) 各分量的等效拉扯力）：</p>
+<p>$$f_c=A_c\,p_c^*\,n_z,\qquad f_t=\sum_c f_c,\qquad f_A=\sum_c f_c\otimes(\bar x_c-\bar c).$$</p>
 <ul>
-<li>\(n_z\) 是接触区的法向；</li>
-<li>\(f_t\) 是作用在质心上的合力；</li>
-<li>\(f_A\) 是作用在矩阵 \(A\) 上的广义力，\(\otimes\) 表示外积；</li>
-<li>\(\bar x_c\) 是格子在静止构型中的位置。</li>
+<li>\(n_z\)：接触区的重叠通量主法向（把重叠区所有表面三角形的外法向按面积加权平均得到，平滑无抖动）；</li>
+<li>\(f_t,\, f_A\)：质心合力与仿射广义力，\(\otimes\) 表示向量外积；\(\bar x_c - \bar c\) 是格子在静止构型下相对质心的力臂。</li>
 </ul>
-<p>使用网络时，再按链式法则乘上倍率，并加上倍率本身对状态的导数。</p>
-<p>柔度矩阵 \(C\) 也随状态变化（接触面倾角修正系数和模态插值都依赖状态），在面积加权约定下最优目标值为 \(-U\)，由包络定理得完整的能量梯度为</p>
-<p>$$\frac{\partial U}{\partial q}=p^{\top}\frac{\partial \delta}{\partial q}-\tfrac12\,p^{\top}\frac{\partial C}{\partial q}\,p .$$</p>
+<p><strong>第二步再接上神经网络倍率（乘法求导法则）：</strong> 记集成倍率 \(m(q) = \exp\!\big(\frac13\sum_{s=1}^3 g_s(\phi(q))\big)\)，对总能量 \(U_{\text{ours}} = m(q)\,U_{\text{phys}}(q)\) 求负梯度得：</p>
+<p>$$f_{\text{ours}} = -\frac{\partial U_{\text{ours}}}{\partial q} = \underbrace{m(q)\,f_{\text{phys}}}_{\text{把物理接触力按倍率缩放}} \;-\; \underbrace{U_{\text{phys}}(q)\,\frac{\partial m}{\partial q}}_{\text{倍率随位姿变化产生的附加力（PyTorch 反传）}}.$$</p>
+<p>这样全程无需对内层 QP 求解器反传，既保证力是能量的精确负梯度（动力学不凭空生能），网络前向+反传耗时也仅 <strong>1.84–1.91 ms/步</strong>。</p>
 <p>有限差分验证：按上式计算的力与能量梯度的相对差为 \(9.5\times10^{-9}\) 到 \(1.3\times10^{-6}\)；去掉第二项时，相对差为 6.8% 到 174.3%（竖直压入与斜向碰撞多时刻 24 自由度核验）。</p>
 <p><img alt="力与梯度" src="assets/images/w911_force_vs_gradient.png" /></p>
 <p><em>图 8　接触力与能量梯度的相对差。</em></p>
@@ -848,7 +842,13 @@ html.annot-on #annot-capture { display: block; }
 <p><em>图 9f　(a) 按形状对比例抽样的留出一般网格 LOPO 学习曲线（4 组种子均值 ± 标准差）：由 25% 增至 100% 时中位误差从 28.95% 降至 14.61%，跨种子标准差压缩 7× 且曲线尚未饱和；(b) 211 样本库各物理轴样本计数，明确暴露浅压（\(d/H&lt;3\%\)，仅 1 条）、近不可压（\(\nu\ge 0.45\)，上限仅 0.4484）、软-刚（0 条）与大预应变（\(A\ne I\)，0 条）四处覆盖盲区。</em></p>
 <hr />
 <h2 id="s-5-局部大转动与共旋能量">5. 局部大转动与共旋能量</h2>
-<p>深压时，接触区附近的单元会有明显的局部转动。线弹性能量把转动也当作变形，因此会偏大；共旋方法先去掉每个单元的转动，再计算能量。在 12 个物体上的对比结果：</p>
+<p><strong>术语与公式直观解释：</strong> 深压时接触区附近的小四面体单元会发生明显的局部大角度转动。普通线弹性公式有个死穴——把物体原地转个大弯也错当成“被拉长了”，弹性能会虚高几倍甚至几十倍。<strong>共旋（Corotational）方法</strong>先把每个单元的变形梯度矩阵 \(F\) 做<strong>极分解（Polar Decomposition）</strong>：</p>
+<p>$$F = R\,S.$$</p>
+<ul>
+<li>\(R\)：纯旋转矩阵（满足 \(R^{\top}R = I\)，只转动不拉伸，不产生弹性能）；</li>
+<li>\(S\)：纯拉伸/压缩对称矩阵；\(I\) 是单位矩阵（代表“完全没变形”），因此 \((S - I)\) 就是扣掉局部旋转后的<strong>净拉伸应变</strong>。</li>
+</ul>
+<p>只拿 \((S - I)\) 计算弹性能，在 12 个物体上的对比结果：</p>
 <ul>
 <li>共旋能量都在标准答案的 3.3% 以内；</li>
 <li>线弹性有 5 个物体偏大 2.6–29.7 倍，这 5 个物体的局部最大转角为 23°–70°；</li>
@@ -861,7 +861,7 @@ html.annot-on #annot-capture { display: block; }
 </blockquote>
 <hr />
 <h2 id="s-6-局部形变与三维模态读出">6. 局部形变与三维模态读出</h2>
-<p>动态基准（鸭撞兔）接触区的局部形变归一化均方误差（MSEN）为 92.41%，按法向和切向的加性均方占比分解如下：</p>
+<p><strong>术语直观解释：</strong> 当你竖直往下按一块橡胶或海绵（<strong>法向压强</strong>，即垂直压在接触面上的力），它不仅会往下凹（<strong>法向位移</strong>），还会因为<strong>泊松效应</strong>往四周鼓出去、向两边滑开（<strong>切向位移</strong>）。<strong>MSEN（归一化均方表面误差）</strong>衡量预测的表面凹陷与鼓包位移与全网格真值的均方误差占比（越小越准）。动态基准（鸭撞兔）接触区若只读法向，局部形变 MSEN 为 92.41%，按法向和切向的加性均方占比分解如下：</p>
 <p>$$92.41\%=\underbrace{81.36\%}_{\text{切向}}+\underbrace{11.05\%}_{\text{法向}}.$$</p>
 <p>可以看到，误差主要来自切向，所以读出必须包含切向位移。三维模态读出为</p>
 <p>$$u_{\tan}=u_{\tan}^{\text{hs}}(p)+R\sum_m g_m\,r^{\text{res}}_{\tan,m},$$</p>
@@ -972,7 +972,12 @@ html.annot-on #annot-capture { display: block; }
 </table></div>
 <p><strong>速度瓶颈定位与 <code>kkt_tol</code> 消融（同卡 GPU 5 预热实测）：</strong> 上表默认单轮冷跑中，物理+网络首轮耗时偏高（205.78 ms 中位数 / 398.99 ms 均值）主要受首次 CUDA Graph 捕获编译影响（神经网络前向与反传本身仅占 1.84 ms/步，且第 2 轮预热后立即消除）。在预热同口径下对内层 Signorini QP 容差 <code>kkt_tol</code> 做系统消融（参照 Benson &amp; Moré 2001 GPCG 与 Hintermüller et al. 2002 PDAS）：将 <code>kkt_tol</code> 由默认 \(10^{-10}\) 放宽至 \(10^{-3}\)，CG 总迭代由 2907 降至 518–531（降幅 5.5×），质心轨迹误差保持 1.74%（零精度退化），纯物理单步中位数压至 46.93 ms（追平 Hydroelastic 中位数），物理+网络在图缓存命中时接触步均值降至 62.08 ms（中位数 59.61 ms，较全网格 IPC 快 3.9×）。剩余主要耗时集中在接触区追踪准备（<code>prep_tracked</code> ~20 ms）、FP64 CG 迭代（13–23 ms）以及尺寸切换时的 CUDA Graph 重捕尖刺，是下一阶段系统迁入 C++/CUDA 全面超越 Hydroelastic 的直接抓手。</p>
 <p><strong>网格加密时的增长。</strong> 边界缩减物理模型的规模由接触区的格子数决定，与体网格大小基本无关。网格加密时，全网格 IPC 每步耗时增长约 3.8 倍，纯物理基线只增长约 1.4 倍。</p>
-<p><strong>从软体向传统刚体的连续退化加速验证（\(E=10^5\text{–}10^8\,\text{Pa}\)）。</strong> 当物体刚度 \(E\) 增大趋近刚体时，压痕变浅、活跃接触格子数与共轭梯度迭代数同步塌缩。我们在同一鸭撞兔碰撞（\(e=0.08\)，GPU 6 预热实测）下扫描 \(E\in\{10^5,10^6,10^7,10^8\}\,\text{Pa}\)，对比默认 <code>kkt_tol=1e-10</code> 与放宽至 <code>1e-3</code>（同时开启极硬模态跳过阈值）：</p>
+<p><strong>从软体向传统刚体的连续退化与 9-DoF 隐式 Neo-Hookean 仿射积分（\(E=10^5\text{–}10^{11}\,\text{Pa}\)）。</strong> 目标是用同一套代码，当刚度 \(E\) 越调越大时不需要手工换刚体引擎，就能平滑退化成刚体碰撞且越来越快。此前调硬后卡在 <strong>CFL 稳定条件</strong>（显式时间步要求 \(\Delta t\cdot\omega_{\max}&lt;2\)，刚度越大震荡频率 \(\omega_{\max}\propto\sqrt{E/\rho}\) 越高，固定步长显式法必然在 \(E=10^9\,\text{Pa}\) 把仿射矩阵算翻 \(\det A=-584.8\)）。我们引入按 CFL 自动触发的<strong>9-DoF 隐式 Neo-Hookean 仿射步</strong>（软体走原显式步零改动，高刚度自动切隐式），每步求下一步仿射矩阵 \(A\) 极小化：</p>
+<p>$$\Phi(A) = \underbrace{\frac{1}{2h^2}\,\mathrm{tr}\!\big((A-\hat A)\,C_{\text{mass}}\,(A-\hat A)^{\top}\big)}_{\text{惯性项：贴近惯性预测 }\hat A = A_{\text{prev}} + h\,v_{A,\text{prev}}} + \underbrace{U_{\text{NH}}(A)}_{\text{仿射体自身 Neo-Hookean 弹性能}} - \underbrace{\mathrm{tr}(f_{A,c}^{\top}A)}_{\text{接触广义力做功}}.$$</p>
+<ul>
+<li>\(h\) 是子步长，\(C_{\text{mass}}\) 是质量惯性张量，\(\mathrm{tr}(\cdot)\) 是矩阵对角线之和，\(U_{\text{NH}}(A)\) 在 \(\det A\to 0^+\) 时趋于无穷大天生防翻转；极小化 \(\Phi(A)\) 等价于求解隐式牛顿第二定律「惯性力 + 自身弹力 = 接触外力」。</li>
+</ul>
+<p>同时随 \(E\) 升高，压痕变浅、活跃接触格子数与共轭梯度迭代数自然塌缩。我们在同一鸭撞兔碰撞（\(e=0.08\)，GPU 6 预热实测）下扫描 \(E\in\{10^5,10^6,10^7,10^8,10^9\}\,\text{Pa}\)：</p>
 <p><img alt="软体到刚体连续退化速度与精度扫描" src="assets/images/w911_rigid_degeneration_pilot.png" /></p>
 <p><em>图 12a　(a) 随杨氏模量 \(E\) 升高，接触步中位耗时由 76.4–215.4 ms 降至 33.9–66.5 ms（提速 1.47×–3.24×），在 \(E=10^6\text{–}10^7\,\text{Pa}\) 下已降至 33.90–39.47 ms（快于 Hydroelastic 均值 42.3 ms / 中位数 46.9 ms），且与 <code>1e-10</code> 基准的质心轨迹差全程 \(\le 0.48\%\)；(b) 活跃格子数随刚度塌缩（\(2295\to 868\to 390\)），\(E=10^8\,\text{Pa}\) 时 CG 迭代仅 49 步。进一步接入按 CFL 判据自动触发的 9-DoF 隐式 Neo-Hookean 仿射积分步后（已合入 <code>main</code> <code>e6bf4dba</code>），此前显式步在 \(E=10^9\,\text{Pa}\) 翻转爆炸（\(\det A=-584.8\)）的刚体极限已实现 100% 稳定零翻转（\(E=10^9\text{–}10^{11}\,\text{Pa}\) 全程 \(\min\det A &gt; 0\)、能量守恒误差 0.7%、<code>zone_fail=0</code>），同时软体 \(E=10^5\,\text{Pa}\) 保持原显式步零改动。此外，将 <code>prep_tracked</code> 中的表面最近顶点查询迁入纯 FP64 GPU CUDA 核后（与 CPU KD-Tree 误差 \(\le 10^{-14}\)），默认容差下整步物理耗时进一步提速 1.81×–2.00×（纯物理 112.3 → 56.2 ms，物理+网络 130.9 → 72.3 ms；<code>kkt_tol=1e-3</code> 接触步均值 75.8 → 64.2 ms）。</em></p>
 <div style="margin: 14px 0;">
