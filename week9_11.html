@@ -397,9 +397,9 @@ html.annot-on #annot-capture { display: block; }
 <p><img alt="GIPC 对照" src="assets/images/w911_gipc_gauss_newton.png" /></p>
 <p><em>图 2　36 算例分层对照：逐对 PSD 投影与解析高斯–牛顿的总牛顿步数及端到端耗时对比。</em></p>
 <p><strong>(b) 材料模型。</strong> 细网格与粗模型统一使用稳定 Neo-Hookean（SNH，Smith, de Goes &amp; Kim 2018）。SNH 是非线性超弹性模型，在大变形和接近翻转时仍有定义，参数与 Lamé 参数的换算为 \(\mu'=\mu\)、\(\lambda'=\lambda+\mu\)。</p>
-<p><strong>(c) 广义力标签与收敛判据。</strong> 用伴随法求接触能量对锁定仿射状态 \(q\) 的导数：</p>
-<p>$$\frac{dU}{dq}=\lambda_{\text{lock}}-\frac{dE_{\text{coarse}}}{dq}.$$</p>
-<p>其中 \(\lambda_{\text{lock}}\) 是锁定约束的拉格朗日乘子（即约束维持细网格仿射状态所需的广义力）。在竖直压入与斜向压入两例上，它与 24 维有限差分的相对差分别为 \(3.4\times10^{-7}\) 和 \(4.1\times10^{-7}\)。这个导数可直接作为训练用的广义力标签；同时在求解器线搜索失败时补判步长容差，避免已收敛样本误报失败。</p>
+<p><strong>(c) 零额外开销导出广义力标签（伴随法）与防误报收敛判据。</strong> 之前每个真值样本只输出 1 个数（接触能 \(U\)）；如果能同时算出能量对两物体 24 个自由度的导数 \(\frac{dU}{dq}\)（即真实接触力与仿射广义力），以后训练时就能同时监督能量和力（Sobolev 训练）。笨办法是把 24 个自由度挨个微调、把极慢的全网格 FEM-IPC 重跑 25 遍（有限差分）。其实求解器在强行把细网格“按在”指定仿射状态 \(q\) 上时，已经顺手算出了“按住细网格所需的总反作用力”——数学上叫<strong>拉格朗日乘子 \(\lambda_{\text{lock}}\)</strong>。直接用它扣掉粗模型自身的弹性内力，<strong>零额外求解代价</strong>就得到精确接触广义力：</p>
+<p>$$\frac{dU}{dq}=\underbrace{\lambda_{\text{lock}}}_{\text{细网格总反作用力（求解器顺手算好）}}-\underbrace{\frac{dE_{\text{coarse}}}{dq}}_{\text{粗模型自身弹性内力}}.$$</p>
+<p>在竖直压入与斜向压入两例上，这公式算出的 24 维广义力与“重跑 25 遍有限差分”的相对误差仅 \(3.4\times10^{-7}\) 和 \(4.1\times10^{-7}\)（小数点后七位一致）。另外，当求解器其实已经踩在能量碗底、再走一步也降不动能量时，旧代码会误报“线搜索失败”；我们补上了步长容差兜底判断，已收敛的好样本不再误报失败。</p>
 <blockquote>
 <p>ref：Li et al. (2020), <em>Incremental Potential Contact</em>, ACM TOG 39(4)；Lan et al. (2022), <em>Affine Body Dynamics</em>, ACM TOG 41(4)；Huang, Chitalu, Lin, Komura (2024), <em>GIPC</em>, ACM TOG 43(2), DOI 10.1145/3643028；Nocedal &amp; Wright (2006), <em>Numerical Optimization</em>, 2nd ed., §10.3；Smith, de Goes, Kim (2018), <em>Stable Neo-Hookean Flesh Simulation</em>, ACM TOG 37(2)；libuipc（github.com/spiriMirror/libuipc）。</p>
 </blockquote>
