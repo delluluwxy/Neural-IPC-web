@@ -420,9 +420,13 @@ html.annot-on #annot-capture { display: block; }
 <li><strong>字母含义</strong>：\(p\) 是每个接触格子的法向压强；\(\delta\) 是两物体表面在格子上的初始重叠深度；\(C p\) 是在压强 \(p\) 作用下两物体表面各自压凹让步的总量；\((C p - \delta)\) 就是压凹之后最终剩下的缝隙；\(A_c\) 是格子面积；</li>
 <li><strong>三条条件的大白话直观理解</strong>：（1）\(p \ge 0\) 表示接触面没有胶水，<strong>只能互相推、不能互相拉</strong>；（2）\(C p - \delta \ge 0\) 表示压凹让步量必须吃掉原本重叠深度，<strong>最终不能穿模</strong>；（3）\(p^{\top}(C p - \delta)=0\) 表示<strong>有缝就没力、有力就没缝</strong>——凡是留了缝的格子压强必为 0，凡是受推力的格子必紧紧贴死。求解采用<strong>主动集法（Active Set）</strong>与内层<strong>共轭梯度法（CG）</strong>。</li>
 </ul>
-<p><strong>格距规则。</strong> 格距取</p>
-<p>$$h=\min\!\Big(\frac{a_{\text{act}}}{N_a},\;c_e\,e_{\min}\Big),\qquad N_a=28,\;c_e=0.5,$$</p>
-<p>其中 \(a_{\text{act}}\) 是当前接触半径，\(e_{\min}\) 是网格最短边长。第一项保证接触半径上至少有 \(N_a\) 个格子，第二项保证格子不比网格边粗。由于 \(a_{\text{act}}\) 要先铺好格子才能读出，\(h\) 通过迭代确定。</p>
+<p><strong>格距规则（棋盘格子该铺多大）。</strong> 我们在接触面上铺一张像棋盘一样的方格网来算压强，\(h\) 是每个小方格的边长（太粗算不准形状，太细计算太慢）：</p>
+<p>$$h=\min\!\Big(\frac{a_{\text{act}}}{N_a},\;c_e\,e_{\min}\Big),\qquad N_a=28,\;c_e=0.5.$$</p>
+<ul>
+<li><strong>第一项 \(a_{\text{act}}/N_a\)</strong>：\(a_{\text{act}}\) 是当前接触印子的半径，要求<strong>不管接触印子多大，半径方向至少铺满 \(N_a=28\) 个格子</strong>（印子小就自动加密，印子大就自动放粗省算力）；</li>
+<li><strong>第二项 \(c_e\,e_{\min}\)</strong>：\(e_{\min}\) 是表面网格最短的三角形边长，要求<strong>格子边长不超过最短网格边的一半</strong>，防止格子比几何细节还粗把尖角漏掉；取 \(\min\) 就是两条同时满足；</li>
+<li><strong>为什么需要迭代确定</strong>：这是个「先有鸡还是先有蛋」的问题——算格距 \(h\) 需要先知道接触半径 \(a_{\text{act}}\)，而量出 \(a_{\text{act}}\) 又得先铺格子。所以先铺一层粗格子量出大概的 \(a_{\text{act}}\)，再按公式算出新 \(h\) 重铺，1–2 轮就稳定不动了。</li>
+</ul>
 <p>\(N_a=28\) 由格距收敛实验确定。在 3 个标定样本上逐级加密，与外推极限相比，最大误差为 3.96%；在 1 个留出样本上，误差不超过 2.71%。</p>
 <p><img alt="格距规则" src="assets/images/fig_lattice_spacing.png" /></p>
 <p><img alt="N_a 收敛" src="assets/images/fig_c1_na_convergence.png" /></p>
