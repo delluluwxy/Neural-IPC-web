@@ -385,7 +385,8 @@ html.annot-on #annot-capture { display: block; }
 </table>
 <p>约束通过 <strong>KKT 系统</strong>处理（即把“能量最小”和“仿射锁定约束”合并写成同一个带拉格朗日乘子的线性方程组）。线性方程用 NVIDIA 的 GPU 稀疏直接求解器 <strong>cuDSS</strong> 求解。每一步的步长用<strong>连续碰撞检测（CCD）</strong>限制——即在物体从旧位置滑向新位置的整条路径上检查最早发生碰擦的时刻，把步长截断在穿透发生之前，保证一步之内绝不穿模。</p>
 <p><strong>(a) 高斯牛顿势垒 Hessian 与保护型混合切换。</strong> 牛顿法每步都要用能量的二阶导矩阵（<strong>Hessian</strong>）决定走什么方向、走多远；它必须是<strong>半正定（PSD）</strong>的（形状像向上开口的碗），否则牛顿法会往能量更高的方向走导致发散。势垒项的真实 Hessian 按链式法则有两项：把势垒写成平方距离 \(D=d^2\) 的函数后，</p>
-<p>$$\nabla^2 b(D) = \underbrace{b''(D)\,\nabla D\,\nabla D^{\top}}_{\text{第一项：高斯牛顿项（天然半正定）}} + \underbrace{b'(D)\,\nabla^2 D}_{\text{第二项：几何曲率项（可能出现负特征值）}},\qquad H_{\text{GN}}=\kappa\Big(b''+\frac{b'}{2D}\Big)\,\nabla D\,\nabla D^{\top}.$$</p>
+<p>$$\nabla^2 b(D) = \underbrace{b''(D)\,\nabla D\,\nabla D^{\top}}_{\text{第一项：高斯牛顿项（天然半正定）}} + \underbrace{b'(D)\,\nabla^2 D}_{\text{第二项：几何曲率项（可能负特征值）}},$$</p>
+<p>$$H_{\text{GN}}=\kappa\Big(b''+\frac{b'}{2D}\Big)\,\nabla D\,\nabla D^{\top}.$$</p>
 <ul>
 <li>\(D=d^2\)：两个接触图元（点–三角形或边–边）之间的平方距离；</li>
 <li>\(\nabla D\)：平方距离对顶点坐标的梯度方向向量；</li>
