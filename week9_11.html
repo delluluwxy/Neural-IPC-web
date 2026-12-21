@@ -257,17 +257,17 @@ html.annot-on #annot-capture { display: block; }
 <a class="toc-level-2" href="#s-5-基线与边界">5. 公平基线对比与方法局限</a>
 <a class="toc-level-2" href="#s-参考文献">参考文献</a></nav></details></aside><main id="content"><div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div><article>
 <h1>Neural-IPC 周汇报 · Week 9–11</h1>
-<p><strong>核心进展分主题汇报：提速、软刚退化、数据集与准确率、局部形变与旋转、基线对比</strong></p>
+<p><strong>将接触仿真框架从静态单区压入推进至三维动态多区碰撞：按端到端提速、软刚自然退化、数据集与统一模型精度、局部形变与旋转以及五类公平分组基线对比五个主题汇报实测结果。</strong></p>
 <hr />
 
 <h2 id="s-0-总览">总体进展总览</h2>
-<p>这三周我们将接触仿真框架从静态单区压入推进到了三维动态多区碰撞，本页按五个核心主题汇报目前已经实测落地的主要进展（所有数字和视频均来自最新实测结果）：</p>
+<p>全部静态与动态评测均严格采用<strong>同一固定权重模型</strong>（融合逐格点压强与 14 维跨体交互特征、经 24 自由度 Sobolev 训练的 5 个随机种子集成残差网络，下称「统一模型」）与同一套原生解析梯度求解器；其中 12 自由度（12-DoF）对应单个物体的仿射矩阵 \(A\in\mathbb{R}^{3\times 3}\) 与质心平移 \(t\in\mathbb{R}^3\)，24 自由度对应双体广义接触力与力矩：</p>
 <ul>
-<li><strong>端到端提速与精确包络梯度</strong>：在 59 万四面体网格的同口径热身评测中，融合 GPU 接触准备核与自适应格网配置已将软体单步中位数压至 <strong>18.1 ms</strong>（纯物理，相对 Hydroelastic 46.9 ms 加速 <strong>2.59 倍</strong>、相对全网格 FEM-IPC 93.6 ms 加速 <strong>5.18 倍</strong>）与 <strong>24.1 ms</strong>（物理加残差网络，相对 Hydroelastic 加速 <strong>1.95 倍</strong>）；引入融合 CUDA 反向自动微分的精确 24 自由度包络梯度（仅增 +2.55–3.24 ms/步）后，11 轴未见动态碰撞中位误差降至 <strong>4.99%</strong>（均值 <strong>7.91%</strong>），最差能量漂移由 3.60% 压半至 <strong>1.80%</strong>（45° 斜碰漂移由 2.86% 降至 <strong>0.18%</strong>，改善 <strong>15.8 倍</strong>）。在 2 万到 150 万四面体的 72 倍加密测试中单步耗时几乎恒定（150 万四面体相对全网格 IPC 加速 <strong>11.6 倍</strong>）。</li>
-<li><strong>软体到纯刚体的自然退化</strong>：同一套求解器在高刚度下自动切入隐式仿射步，在刚体极限（\(E=10^9\text{–}10^{11}\,\text{Pa}\)）下完全稳定零翻转；双体均进入纯刚体区间时直接退化为预计算有向距离场与精确刚体辛积分，在 59 万四面体网格上单步仅 <strong>1.90 ms</strong>、能量漂移 <strong>0.00%</strong>，凸球弹性对撞质心误差 <strong>0.61%</strong>（单步 0.31 ms，精度远高于 MuJoCo 的 7.70%）。</li>
-<li><strong>数据集扩充与准确率优化</strong>：按方法适用范围将数据集系统扩充至 <strong>725 条样本 / 96 对几何</strong>，并配套 <strong>205 份面积守恒逐格点压强真值</strong>与 <strong>202 份 24 自由度 Sobolev 力矩真值</strong>；配合长细比门控 7 维分体残差网络（含 \(d\to 0\) 解耦与 24 自由度 Sobolev 训练，\(m(0)=1.000\)），全库留一对中位误差降至 <strong>20.19%</strong>（真实块状对 <strong>19.24%</strong>、细长折弯 <strong>18.86%</strong>、多体夹压 <strong>8.94%</strong>），在 Romero et al. (2023) 102 样本软–刚基准上完全零样本达到 <strong>24.15% 中位 / 68.50% P90</strong>，在中位与 P90 两项全面反超专训 45 对的官方基线（30.12% / 85.71%）。</li>
-<li><strong>局部表面形变、局部旋转与多体扩展</strong>：零额外训练即可从接触压强直接还原接触区三维凹陷与周围鼓包（三维表面形变误差 31.88%）；引入应变能加权局部转角特征、长细比平滑门控与 24 自由度 Sobolev 训练后，细长薄壁折弯中位能量误差压至 <strong>18.86%</strong>；多体落盒求解器在 4/8/12 只兔子 120 步动态测试中全 6 组零翻转，4 兔提速 <strong>15.2–22.1 倍</strong>（壁面二次规划接触求解器最终堆叠高度平均误差 <strong>3.0 mm</strong>，精度提升 <strong>10.2 倍</strong>），8 兔无摩擦 <strong>45.2 ms/步</strong>（加速 <strong>6.88 倍</strong>）、含摩擦 <strong>272.9 ms/步</strong>（加速 <strong>2.21 倍</strong>），12 兔含摩擦质心误差 <strong>26.46%</strong>、最终堆叠高度平均误差 <strong>0.089 m</strong>（加速 <strong>3.97 倍</strong>）。</li>
-<li><strong>公平基线对比与方法边界</strong>：已按各方法适用范围完成五类基线（全网格 FEM-IPC、Hydroelastic、Winkler、Romero et al. 2023、MuJoCo / RigidFormer）的同口径公平分组对比，并明确四类当前边界与下一阶段提速方向。</li>
+<li><strong>端到端提速与高刚度比精度双领先</strong>：在约 59.2 万四面体的鸭–兔双向软体碰撞同协议 45 步评测中，统一模型单步中位数 <strong>38.21 ms</strong>（不含网络修正的纯物理求解器 <strong>35.40 ms</strong>），快于 Hydroelastic（46.93 ms）与全网格 FEM-IPC（95.40 ms），质心轨线相对 L2 误差 <strong>1.97%</strong>、机械能漂移 <strong>0.63%</strong>。在双体刚度比 \(E_B/E_A = 100\times\) 与 \(1000\times\) 的高刚度比碰撞中，统一模型在速度（快 <strong>5.73× / 4.22×</strong>）与质心精度（误差低 <strong>3.45× / 4.23×</strong>）上同步超越全网格 GPU 求解器 NVIDIA Newton VBD（Vertex Block Descent，Chen et al. 2024，4 子步 × 20 迭代），相对 Genesis 全网格 FEM（100× 刚度比 1324.05 ms）提速 <strong>37.6×</strong>。</li>
+<li><strong>软体到纯刚体的自然退化</strong>：同一套求解器在高刚度下自动切入隐式仿射步，在刚体极限（\(E=10^9\text{–}10^{11}\,\text{Pa}\)）下 100% 稳定零翻转；双体均进入纯刚体区间时直接退化为预计算有向距离场与精确刚体辛积分，在凸球等质量弹性对撞中质心误差 <strong>0.61%</strong>、恢复系数 <strong>1.000</strong>、最大穿透 <strong>0.000 m</strong>、单步 <strong>0.31 ms</strong>。</li>
+<li><strong>数据集扩充与统一模型精度</strong>：训练与留一对交叉验证（LOPO）数据集扩充至 <strong>725 条样本 / 96 对几何</strong>，统一模型全库留一中位能量误差降至 <strong>18.31%</strong>、14 组独立分布外（OOD）压力测试中位 <strong>9.93%</strong>、零压深极限（\(\delta\to 0\)）误差严格为 <strong>0.0</strong>；在 Romero et al. (2023) 102 样本软–刚基准上完全零样本达到 <strong>24.41% 中位 / 68.53% 90 百分位（P90）</strong>，两项全面反超专训 45 对的官方最佳模型（30.12% / 85.71%）。</li>
+<li><strong>11 轴未见动态泛化与 4 向软刚矩阵</strong>：在 59.2 万四面体未见鸭–兔几何的 11 轴长时程（330 步）压力测试中零翻转（全局最小 \(\det(A)=0.996\)），全 11 轴质心误差中位数 <strong>6.26%</strong>（均值 <strong>9.41%</strong>），剔除仅 3/330 步擦边接触的 75° 轴后 10 条实质接触轴中位 <strong>6.41%</strong>；120 步 4 向软刚矩阵中软–软 <strong>3.82%</strong>、软–刚 <strong>4.88%</strong>、刚–软 <strong>7.77%</strong>，刚–刚走纯刚体退化路径实现 <strong>0.00% 能量漂移</strong>；最差单轴为高速自旋（<strong>35.14%</strong>）。</li>
+<li><strong>局部表面形变与五类公平基线对比</strong>：零额外训练即可从接触压强直接还原接触区三维凹陷与周围鼓包（接触区三维表面位移误差 <strong>31.88%</strong>）；按各方法原论文适用范围完成五类公平分组基线对比（A 全网格体求解器、B 缩减/代理软体、C 接触力学受控机理消融、D 软–刚局部形变、E 纯刚体极限）。</li>
 </ul>
 
 <p><img alt="方法总览" src="assets/images/w911_pipeline.png" /></p>
@@ -275,42 +275,44 @@ html.annot-on #annot-capture { display: block; }
 <hr />
 
 <h2 id="s-1-提速">端到端提速（按各阶段拆解）</h2>
-<p>为了在保持全网格有限元级精度的同时让单步耗时反超重点基线 Hydroelastic（Elandt et al. 2019; Masterjohn et al. 2022），我们对图 1 中 Pipeline 的每一个阶段逐一做了针对性加速：</p>
+<p>为了在保持全网格有限元级精度的同时在单步耗时上领先全网格求解器与重点基线 Hydroelastic（Elandt et al. 2019; Masterjohn et al. 2022），我们对图 1 中 Pipeline 的每一个阶段逐一做了针对性加速：</p>
 
-<p><strong>阶段 1：离线真值生成（全网格 FEM-IPC）。</strong> 全网格无穿透有限元真值求解器 FEM-IPC（Li et al. 2020；稳定 Neo-Hookean 本构，Smith et al. 2018）在牛顿迭代中如果每步都做精确半正定投影会较慢，而纯解析高斯–牛顿近似（GIPC，Huang et al. 2024，略去势垒曲率项）在常规网格上能减少 20%–45% 牛顿步数，但在高曲率曲面或近不可压大压深下容易过冲。因此我们改用保护型混合策略（Nocedal &amp; Wright 2006）：默认走高斯–牛顿提速，一旦步长被防穿透线搜索卡死就自动切回精确投影兜底，兼顾了离线造数速度与收敛率。</p>
+<p><strong>阶段 1：离线真值生成（全网格 FEM-IPC）。</strong> 全网格无穿透有限元真值求解器 FEM-IPC（Li et al. 2020；稳定 Neo-Hookean 本构，Smith et al. 2018）在牛顿迭代中如果每步都做精确半正定投影会较慢，而纯解析高斯–牛顿近似（GIPC，Huang et al. 2024，略去势垒曲率项）在常规网格上能减少 20%–45% 牛顿步数，但在高曲率曲面或近不可压大压深下容易过冲。因此我们改用保护型混合策略（Nocedal &amp; Wright 2006）：默认走高斯–牛顿提速，一旦步长被防穿透线搜索卡死就自动切回精确投影兜底，兼顾了离线数据生成速度与收敛率。</p>
 
-<p><strong>阶段 2：离线表面模态提取。</strong> 经典弹性半空间理论（Johnson 1985）假设物体是无限大弹性体，忽略了物体有限外形（如鸭子细脖子、兔子耳朵）的整体弯曲柔度。我们对每个物体离线做一次静态凝聚消去内部节点，再用随机化特征分解（Halko et al. 2011）提取前 80 阶最易变形的表面模态存盘；运行时直接查表，无需在线求解全网格线性方程。</p>
+<p><strong>阶段 2：离线表面模态提取。</strong> 经典弹性半空间理论（Johnson 1985）假设物体是无限大弹性体，忽略了物体有限外形（如鸭子细脖子、兔子耳朵）的整体弯曲柔度。我们对每个物体离线做一次静态凝聚消去内部节点，再用随机化特征分解（Halko et al. 2011）提取前 \(k=80\) 阶最易变形的表面模态存盘；运行时直接查表，无需在线求解全网格线性方程。</p>
 
-<p><strong>阶段 3：在线接触准备与格网构建。</strong> 运行时每帧检测到两物体包围盒重叠后，会在接触区铺设随物体平滑旋转的自适应二维格网。我们将这一阶段最耗时的表面最近点距离查询、广义绕数内外判定、多边形裁剪面积累加与候选点筛选全部迁入融合 GPU CUDA 核并行执行，将接触准备耗时整体砍掉近一半。</p>
+<p><strong>阶段 3：在线接触准备与格网构建。</strong> 运行时每帧检测到两物体包围盒重叠后，会在接触区铺设随物体平滑旋转的自适应二维格网。我们将这一阶段最耗时的表面最近点距离查询、广义绕数内外判定、多边形裁剪面积累加与候选点筛选全部迁入融合 GPU CUDA 核并行执行，大幅压缩几何准备耗时。</p>
 
-<p><strong>阶段 4：在线二次规划求解（核心物理接触计算）。</strong> 铺好格网后，求解器组合半空间局部柔度与 80 阶表面模态柔度得到总柔度矩阵 \(C\)，求解单边接触二次规划得到法向压强 \(p\)。这里叠加了三项提速手段：第一，利用半空间核的平移不变性构造二维快速傅里叶变换块循环预条件（Chan 1988），将内层共轭梯度迭代步数压低近 4 倍；第二，外层活动集算法每次剔除单行约束时直接增量复用上一轮的矩阵乘积 \(Cp\)，省去整轮重复计算；第三，按显存预算自适应缓存 CUDA Graph，减少接触格网尺寸变化时的重复建图开销。此外，当材料杨氏模量增大时，接触压痕自然变浅、活跃接触格数与共轭梯度步数同步塌缩，单步耗时还会进一步下降。</p>
+<p><strong>阶段 4：在线二次规划求解（核心物理接触计算）。</strong> 铺好格网后，求解器组合半空间局部柔度与 80 阶表面模态柔度得到总柔度矩阵 \(C\)，求解单边接触二次规划（互补残差收敛容差 \(\text{kkt}=10^{-3}\)）得到法向压强 \(p\)。这里叠加了三项提速手段：第一，利用半空间核的平移不变性构造二维快速傅里叶变换块循环预条件（Chan 1988），将内层共轭梯度迭代步数压低近 4 倍；第二，外层活动集算法每次剔除单行约束时直接增量复用上一轮的矩阵乘积 \(Cp\)，省去整轮重复计算；第三，按显存预算自适应缓存 CUDA Graph，减少接触格网尺寸变化时的重复建图开销。此外，当材料杨氏模量增大时，接触压痕自然变浅、活跃接触格数同步收缩，单步耗时保持平稳。</p>
 
-<p><strong>阶段 5：接触力计算与轻量网络推断。</strong> 如果直接穿过二次规划求解器做反向传播求接触力会非常耗时，我们利用优化理论中的包络定理（Milgrom &amp; Segal 2002）：在最优压强处，目标函数对压强微小变化的一阶导数恰好为零，因此求 24 维广义接触力时可以直接将最优压强当作常数固定，只对几何穿透深度与柔度矩阵求导。我们进一步实现了融合 CUDA 反向自动微分的精确 24 自由度包络梯度（单步仅增 <strong>+2.55–3.24 ms</strong>），将 11 轴未见「鸭撞兔」动态中位误差降至 <strong>4.99%</strong>（均值 <strong>7.91%</strong>），最差能量漂移由 3.60% 压半至 <strong>1.80%</strong>，其中 45° 斜碰能量漂移由 2.86% 骤降至 <strong>0.18%</strong>（改善 <strong>15.8 倍</strong>）。同时，轻量门控分体残差网络（5,380 参数）的前向与求导开销仅占单步总耗时的一小部分。</p>
+<p><strong>阶段 5：原生解析包络梯度与轻量网络推断。</strong> 如果直接穿过二次规划求解器做反向传播求接触力会非常耗时，我们利用优化理论中的包络定理（Milgrom &amp; Segal 2002）：在最优压强处，目标函数对压强微小变化的一阶导数恰好为零，因此求 24 维广义接触力时可以直接将最优压强当作常数固定，只对几何穿透深度与柔度矩阵求导。我们进一步实现了端到端原生纯 NumPy 解析特征梯度（通过有限差分自检，最大相对误差 \(1.18\times 10^{-11}\)），与 5 个随机种子集成的残差网络无缝衔接，相比纯物理求解器仅增约 <strong>+2.8 ms/步</strong>（35.40 ms → 38.21 ms）。</p>
 
-<p><strong>端到端实测结果、淘汰项与下一步提速瓶颈。</strong> 在 59 万四面体的鸭撞兔动态碰撞上（独占单卡 GPU、热身后同口径对比），结合自适应接触格网（\(N_a=16,\;\text{kkt}=10^{-3}\)）、全 GPU 接触准备核与端到端执行流优化，纯物理单步中位数已压到 <strong>18.1 ms</strong>（相对 Hydroelastic 的 46.9 ms 加速 <strong>2.59 倍</strong>，相对全网格 FEM-IPC 的 93.6 ms 加速 <strong>5.18 倍</strong>），叠加残差网络后单步中位数为 <strong>24.1 ms</strong>（相对 Hydroelastic 加速 <strong>1.95 倍</strong>，相对全网格 FEM-IPC 加速 <strong>3.88 倍</strong>），两者中位数均已全面快于 Hydroelastic 与 Winkler（32.0 ms）。在 2 万到 150 万四面体的体网格分辨率加密缩放测试中，本文单步耗时基本保持常数，在 150 万四面体上相对全网格 IPC 达到 <strong>11.6 倍</strong>加速。我们在探索中也严格对照实测并淘汰了 Anderson 加速、放松 \(\text{kkt}=10^{-2}\)、纯精确 Hessian 替代半正定投影、cuDSS 矩阵重排等带来墙钟变慢或误差恶化的方案，只保留实测净收益项。下一步我们将继续攻关二次规划共轭梯度跨帧热启动、射线求交剪枝与步循环融合，向 5–10 ms 推进。</p>
+<p><strong>Group A 同协议 45 步端到端实测对比（59.2 万四面体鸭–兔碰撞）。</strong> 在完全相同的 45 步动力学协议（\(\Delta t=0.015\,\text{s}\)、\(E_A=E_B=10^5\,\text{Pa}\)、\(\nu=0.3\)、密度 \(\rho=100\,\text{kg/m}^3\)、物体 A 初速 \(v_{A0}=[0,-1.5,0]\,\text{m/s}\)、物体 B 初始静止、无摩擦、单线程 BLAS、独占 H100 GPU、\(\text{kkt}=10^{-3}\)）下，我们在基准（\(E_B/E_A=1\times\)）、近不可压（\(\nu=0.45\)）与高刚度比（\(E_B/E_A=100\times\) 与 \(1000\times\)）四个工况上对全网格体求解器与本文方法做了同口径实测。评测指标统一定义为：质心轨迹相对 L2 误差（质心）、12 自由度广义坐标相对 L2 误差（12-DoF）与末帧动能相对误差（末帧动能）。基准工况下，本文纯物理（<strong>35.40 ms</strong>）与统一模型（<strong>38.21 ms</strong>）均快于 Hydroelastic（46.93 ms）、Simplicits（93.71 ms）、全网格 FEM-IPC（95.40 ms）及增广拉格朗日 AL-IPC（255.03 ms）；在 100× 与 1000× 高刚度比下，高斯–赛德尔迭代型求解器 NVIDIA Newton VBD（Chen et al. 2024）收敛显著退化，即使使用 4 子步 × 20 迭代（<code>sub4_it20</code>）仍需 201.9 ms 且质心误差升至 8.77%–10.87%、末帧动能误差达 35.5%–36.1%（2 子步 × 10 迭代配置 <code>sub2_it10</code> 质心误差达 10.91%–11.26%），而本文统一模型以 <strong>35.21 ms / 47.80 ms</strong> 实现 <strong>2.54% / 2.57%</strong> 质心误差，速度与精度全面领先。</p>
 
-<div class="table-wrap"><table>
-<thead><tr><th>方法（59 万四面体鸭撞兔）</th><th>单步中位数 (ms)</th><th>相对 Hydroelastic 加速</th><th>相对 FEM-IPC 加速</th><th>动态质心误差</th></tr></thead>
+<div class="tablewrap"><table>
+<thead><tr><th>Group A · 全网格体求解器（59.2 万四面体，45 步）</th><th>基准 1×（步时 / 质心 / 12-DoF / 末帧动能）</th><th>\(\nu=0.45\)（步时 / 质心 / 12-DoF / 末帧动能）</th><th>100× 刚度比（步时 / 质心 / 12-DoF / 末帧动能）</th><th>1000× 刚度比（步时 / 质心 / 12-DoF / 末帧动能）</th></tr></thead>
 <tbody>
-<tr><td>全网格 FEM-IPC（Li et al. 2020，真值标准）</td><td>93.6</td><td>0.50×</td><td>1.00×</td><td>0%</td></tr>
-<tr><td>Hydroelastic（Elandt et al. 2019; Masterjohn et al. 2022，重点基线）</td><td>46.9</td><td>1.00×</td><td>2.00×</td><td>11.4%</td></tr>
-<tr><td>Winkler 局部弹簧（Johnson 1985）</td><td>32.0</td><td>1.47×</td><td>2.93×</td><td>&gt; 15%</td></tr>
-<tr><td><strong>本文物理 + 轻量残差网络（融合 GPU 核，同口径热身）</strong></td><td><strong>24.1</strong></td><td><strong>1.95×</strong></td><td><strong>3.88×</strong></td><td><strong>1.81%</strong></td></tr>
-<tr><td><strong>本文纯物理（融合 GPU 核，\(N_a=16,\;\text{kkt}=10^{-3}\)）</strong></td><td><strong>18.1</strong></td><td><strong>2.59×</strong></td><td><strong>5.18×</strong></td><td><strong>1.85%</strong></td></tr>
+<tr><td>全网格 FEM-IPC（Li et al. 2020，真值）</td><td>95.40 ms / 0.00% / 0.00% / 0.00%</td><td>真值</td><td>真值</td><td>真值</td></tr>
+<tr><td>AL-IPC（Zheng et al. 2026）</td><td>255.03 ms / 真值级（相对动量漂移 \(3.33\times 10^{-3}\)）</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Genesis 1.4.2 全网格 FEM（591,817 四面体）</td><td>1005.98 ms / 2.35% / 2.65% / 1.74%</td><td>648.91 ms / 2.84% / 3.26% / 3.38%</td><td>1324.05 ms / 3.78% / 4.82% / 10.22%</td><td>—</td></tr>
+<tr><td>NVIDIA Newton 1.10 VBD（Chen et al. 2024，<code>sub2_it10</code>）</td><td>33.09 ms / 2.59% / 4.04% / 17.63%</td><td>95.58 ms / 2.42% / 6.94% / 17.80%</td><td>31.05 ms / 10.91% / 16.64% / 48.79%</td><td>31.20 ms / 11.26% / 17.12% / 48.92%</td></tr>
+<tr><td>NVIDIA Newton 1.10 VBD（<code>sub4_it20</code>）</td><td>108.53 ms / 1.94% / 2.38% / 0.77%</td><td>107.23 ms / 2.04% / 2.39% / 1.78%</td><td>201.91 ms / 8.77% / 14.13% / 35.53%</td><td>201.94 ms / 10.87% / 17.10% / 36.05%</td></tr>
+<tr><td><strong>本文纯物理求解器（\(k=80,\;\text{kkt}=10^{-3}\)）</strong></td><td><strong>35.40 ms</strong> / 2.56% / 6.54% / 5.22%</td><td><strong>29.36 ms</strong> / 2.83% / 7.38% / 4.57%</td><td><strong>28.12 ms</strong> / 2.72% / 10.13% / 9.98%</td><td><strong>36.22 ms</strong> / 2.73% / 10.20% / 10.24%</td></tr>
+<tr><td><strong>本文统一模型（同一固定权重 + 原生解析梯度）</strong></td><td><strong>38.21 ms</strong> / <strong>1.97%</strong> / <strong>6.20%</strong> / 7.08%</td><td><strong>43.83 ms</strong> / <strong>2.04%</strong> / 6.83% / <strong>4.62%</strong></td><td><strong>35.21 ms</strong> / <strong>2.54%</strong> / <strong>10.02%</strong> / <strong>8.99%</strong></td><td><strong>47.80 ms</strong> / <strong>2.57%</strong> / <strong>10.09%</strong> / <strong>9.33%</strong></td></tr>
 </tbody>
 </table></div>
-<p class="small muted">注：轻量残差网络串接在物理求解器之后用于非线性校准（将 725 样本全库留一误差压至 20.19%、细长折弯压至 18.86%、11 轴动态中位误差压至 4.99%），纯物理与物理加网络单步中位数（18.1 ms / 24.1 ms）均已大幅快于 Hydroelastic（46.9 ms）。</p>
+<p class="small muted">注：全部本文计时与误差均出自同一套原生解析梯度求解器与同一固定权重模型。在 100× / 1000× 刚度比下，本文统一模型相对 NVIDIA Newton VBD（<code>sub4_it20</code>）提速 5.73× / 4.22×，质心误差低 3.45× / 4.23×，末帧动能误差低 3.95× / 3.86×。</p>
 
-<p><img alt="同轮五方法单步测速与多体兔子加速比对比" src="assets/images/w911_mesh_scaling.png" /></p>
-<p><em>图 2　单对与多体端到端测速对比：左图为 59 万四面体单对软体碰撞单步中位数（橙色虚线为 Hydroelastic 46.9 ms 参考线），本文纯物理（18.1 ms，2.59×）与物理加残差网络（24.1 ms，1.95×）均大幅快于 Hydroelastic 与全网格 FEM-IPC（93.6 ms）；右图为 4/8 只真实网格兔子 120 步动态落盒相对全网格 FEM-IPC 的加速比（红色虚线为 1× 基准线），无摩擦与含摩擦全部显著提速（2.21×–22.1×）。</em></p>
+<p><img alt="59万四面体单步测速与高刚度比精度对比" src="assets/images/w911_canonical_speed_1221.png" /></p>
+<p><em>图 2　同协议 45 步端到端测速与高刚度比精度对比：左图为 59.2 万四面体基准碰撞单步中位数（橙色虚线为 Hydroelastic 46.9 ms 参考线），本文纯物理（35.4 ms）与统一模型（38.2 ms）均快于 Hydroelastic、Simplicits（93.7 ms）、全网格 FEM-IPC（95.4 ms）及 Newton VBD <code>sub4_it20</code>（108.5 ms）；右图为 100× 与 1000× 高刚度比下的质心轨迹误差，本文统一模型保持 2.5%–2.6%，显著优于高刚度比下收敛退化的 VBD（<code>sub2_it10</code> 10.9%–11.3%，<code>sub4_it20</code> 8.8%–10.9%）与 Genesis 全网格 FEM（3.8%，1324.1 ms）。</em></p>
 <hr />
 
 <h2 id="s-2-软刚退化">软体到纯刚体的自然退化</h2>
 <p>我们的低自由度代理模型基于仿射体动力学（Affine Body Dynamics，Lan et al. 2022），每个物体仅用 12 个自由度描述整体位姿——一个 \(3\times 3\) 仿射矩阵 \(A\) 负责整体旋转、拉伸与剪切，加上三维质心平移 \(t\)，物体上参考坐标为 \(X\) 的点变形后位于 \(x = AX + t\)。当材料杨氏模量 \(E\) 拉高到 \(10^8\text{–}10^{11}\,\text{Pa}\) 的准刚体和刚体极限时，物体内部的弹性波速极快，如果沿用软体阶段的显式时间步积分，单步弹性恢复力会瞬间过冲并导致矩阵 \(A\) 发生翻转（\(\det(A) &lt; 0\)）甚至发散。</p>
 
-<p>为此，我们推导了稳定 Neo-Hookean 仿射势能（Smith et al. 2018）对矩阵 \(A\) 的精确 \(9\times 9\) 二阶导数，并让求解器根据当前材料刚度与时间步稳定性条件自动切换积分方式：软体（如 \(E=10^5\,\text{Pa}\)）继续走原显式步零改动，高刚度（\(E=10^8\text{–}10^{11}\,\text{Pa}\)）自动切入隐式仿射步并配合保持 \(\det(A) &gt; 0\) 的回溯线搜索。实测在 \(E=10^9\text{–}10^{11}\,\text{Pa}\) 的刚体极限下，求解器实现了 <strong>100% 稳定零翻转</strong>，能量守恒误差低于 <strong>1%</strong>。</p>
+<p>为此，我们推导了稳定 Neo-Hookean 仿射势能（Smith et al. 2018）对矩阵 \(A\) 的精确 \(9\times 9\) 二阶导数，并让求解器根据当前材料刚度与时间步稳定性条件自动切换积分方式：软体（如 \(E=10^5\,\text{Pa}\)）继续走显式步，高刚度（\(E=10^8\text{–}10^{11}\,\text{Pa}\)）自动切入隐式仿射步并配合保持 \(\det(A) &gt; 0\) 的回溯线搜索。实测在 \(E=10^9\text{–}10^{11}\,\text{Pa}\) 的刚体极限下，求解器实现了 <strong>100% 稳定零翻转</strong>，能量守恒误差低于 <strong>1%</strong>。</p>
 
-<p>不过需要如实指出的是，即使隐式步完全稳定且精度很高，只要刚体仍然走完整的软体三维接触格网计算，单步速度依然比 MuJoCo（Todorov et al. 2012）、Drake 这类专用纯刚体引擎（0.02–0.03 ms/步）慢很多。因此我们的整体策略是：<strong>当两物体杨氏模量都进入纯刚体区间时，直接绕开软体格网计算退化为纯刚体碰撞求解</strong>（基于预计算有向距离场、三角形质心求积与精确刚体辛积分，Macklin et al. 2020; Baraff 1997）。在同一 59 万四面体网格上，该纯刚体退化路径单步耗时压至 <strong>1.90–1.93 ms</strong>、能量漂移 <strong>0.00%</strong>、零翻转；在凸球弹性对撞公平对比中质心轨迹误差仅 <strong>0.61%</strong>（恢复系数 1.000，单步 0.31 ms，明显准确于 MuJoCo 的 7.70% 与 RigidFormer 的 66.17%）。</p>
+<p>即使隐式步完全稳定且精度很高，只要刚体仍然走完整的软体三维接触格网计算，单步速度依然比 MuJoCo（Todorov et al. 2012）这类专用纯刚体引擎（0.024–0.028 ms/步）慢很多。因此当两物体杨氏模量都进入纯刚体区间时，求解器直接绕开软体格网计算，退化为基于预计算有向距离场、三角形质心求积与精确刚体辛积分的纯刚体碰撞路径（Macklin et al. 2020; Baraff 1997）。在凸球等质量弹性对撞公平对比（详见第 5 节 Group E）中，该纯刚体退化路径实现质心轨迹误差 <strong>0.61%</strong>、恢复系数 <strong>1.000</strong>（真值 1.000）、能量守恒比 \(E_f/E_0 = \mathbf{1.000}\)、最大穿透 <strong>0.000 m</strong>、单步 <strong>0.31 ms</strong>，在精度上大幅优于 MuJoCo（弹性恢复系数调参版，质心误差 7.70%，\(E_f/E_0=1.121\)）与 RigidFormer（54.21%–66.17%，18.05–24.01 ms/步）。</p>
 
 <div style="margin: 14px 0;">
 <video controls autoplay loop muted playsinline style="width:100%; border-radius:6px; border:1px solid #ddd;">
@@ -323,41 +325,38 @@ html.annot-on #annot-capture { display: block; }
 <h2 id="s-3-数据与准确率">数据集扩充、误差分析与准确率优化</h2>
 <p><strong>核心物理接触公式。</strong> 在线物理模型在接触格网上求解经典单边接触二次规划，得到法向压强 \(p\) 与物理接触能 \(U_{\text{phys}}\)：</p>
 \[\min_{p \ge 0}\;\frac{1}{2}\,p^\top C\,p - g^\top p,\qquad \text{满足}\quad p \ge 0,\quad C p - g \ge 0,\quad p^\top(C p - g) = 0.\]
-<p>这里 \(C\) 是半空间局部压陷柔度（Johnson 1985）与 80 阶有限体表面模态柔度之和，\(g\) 是两物体未变形前的几何穿透深度，三条约束合称 Signorini 互补条件：接触面只能推不能拉（\(p \ge 0\)），压变形后不能再互相穿透（\(Cp \ge g\)），而且只有真正贴紧的地方才有压力、一旦分开压力必须立刻归零。在接触面相对投影平面倾斜时，我们还计入了真实表面积缩放因子以保证斜压能量准确。</p>
+<p>这里 \(C\) 是半空间局部压陷柔度（Johnson 1985）与 80 阶有限体表面模态柔度之和，\(g\) 是两物体未变形前在接触格点上采样的法向穿透深度向量（标量压深记为 \(\delta\)），三条约束合称 Signorini 互补条件：接触面只能推不能拉（\(p \ge 0\)），压变形后不能再互相穿透（\(Cp \ge g\)），而且只有真正贴紧的地方才有压力、一旦分开压力必须立刻归零。在接触面相对投影平面倾斜时，我们还计入了真实表面积缩放因子以保证倾斜接触面的弹性能准确。</p>
 
-<p><strong>数据集全范围扩充、面积守恒压强真值与 24 自由度 Sobolev 监督。</strong> 上述线性边界缩减模型在小变形下很准，但在大压深、强几何非线性、细长结构大折弯、多接触区以及近不可压材料（泊松比 \(\nu \to 0.5\)）下仍有系统偏差，需要轻量残差网络学习修正。我们将训练与留一交叉验证（LOPO）数据集系统扩充至 <strong>725 条样本 / 96 对几何</strong>，全面覆盖块状真实与参数网格、多接触斑、细长薄壁折弯与多物体同步夹压；同时提取了 <strong>205 份面积守恒逐格点接触压强真值</strong>与 <strong>202 份 24 自由度广义力矩 Sobolev 真值</strong>（Czarnecki et al. 2017），并保留 14 组独立留出压力测试（刚度比符号、薄鳍折弯、多区耦合）。</p>
+<p><strong>数据集全范围扩充、逐格点压强监督与 24 自由度 Sobolev 训练。</strong> 上述线性边界缩减模型在小变形下很准，但在大压深、强几何非线性、细长结构大折弯、多接触区以及近不可压材料（泊松比 \(\nu \to 0.5\)）下仍有系统偏差，需要轻量残差网络学习修正。我们将训练与留一对交叉验证（LOPO）数据集系统扩充至 <strong>725 条样本 / 96 对几何</strong>，全面覆盖块状真实与参数网格、过渡形态、细长薄壁折弯、多接触区与多物体同步夹压；同时配套 <strong>180 份面积守恒逐格点压强真值</strong>与 <strong>121 份非零模态 24 自由度广义力矩 Sobolev 真值</strong>（Czarnecki et al. 2017，同时监督接触能量与 24 维广义接触力/力矩），并保留 14 组独立 OOD 压力测试（双体刚度高低对调 \(E_A &gt; E_B\) 与 \(E_A &lt; E_B\)、薄鳍折弯、多区耦合）。</p>
 
-<p><strong>2×2 结构与监督消融：门控 7 维分体、14 维跨体交互与面积守恒逐格点。</strong> 我们在物理接触能之上采用按 Hertz 柔度分担 \(c_k\) 切分两物体的平滑残差结构，原生保证刚体侧精确归零（\(c_{\text{rigid}} = 0\)）、零压深严格退化至物理极限（\(d\to 0\) 解耦，\(m(0)=1.000\)）以及刚度比单调性；同时引入仅依赖静止网格主惯性轴比的尺度与刚体运动不变长细比指标 \(\gamma_{\text{thin}} = \log(s_1 / s_3)\) 做平滑门控。在 725 样本与 24 自由度 Sobolev 监督下的 2×2 消融显示，三类架构各具清晰优势：</p>
-<ul>
-<li><strong>锁定主线模型（门控 7 维分体 + \(d\to 0\) 解耦 + 24 自由度 Sobolev，\(m(0)=1.000\)）</strong>：全库中位误差压至 <strong>20.19%</strong>（真实块状对 <strong>19.24%</strong>、细长折弯 <strong>18.86%</strong>、多体夹压 <strong>8.94%</strong>），在 Romero et al. (2023) 102 样本软–刚基准上完全零样本达到 <strong>24.15% 中位 / 68.50% P90</strong>，在中位与 P90 两项全面优于在软球 45 对上专训的 Romero 基线（30.12% / 85.71%）。</li>
-<li><strong>14 维跨体交互网络（含 Sobolev 监督）</strong>：显式建模双体材料与几何交叉特征，在 14 组留出压力测试达到 <strong>8.24%</strong>、近不可压（\(\nu=0.45\)）降至 <strong>7.94%</strong>、软–软与软–刚动态象限分别为 <strong>4.37% / 5.18%</strong>，Romero 102 样本零样本中位进一步压至 <strong>22.56%</strong>。</li>
-<li><strong>面积守恒逐格点网络</strong>：利用 205 份面积守恒逐格点压强真值直接监督局部分布，在多区接触（Multi-Zone）上取得全场最优 <strong>22.83%</strong>。</li>
-</ul>
+<p><strong>单一固定权重融合架构。</strong> 我们在物理接触能之上采用按 Hertz 柔度分担 \(c_A, c_B\)（\(c_A + c_B = 1\)，刚体侧严格满足 \(c_{\text{rigid}} = 0\)）切分两物体的平滑对数残差结构 \(U = U_{\text{phys}}\exp\bigl(c_A r_A + c_B r_B\bigr)\)，将<strong>逐格点压强分布特征</strong>与<strong>14 维跨体交互特征</strong>（在单物体 7 维几何/压深/材料/弯曲特征基础上补齐双体材料与几何交叉项）统一融合进同一套 5 个随机种子集成的残差网络，并按乘积法则对 \(U_{\text{phys}}\) 与指数残差倍率联合求导实施 24 自由度 Sobolev 训练（解析梯度与数值有限差分最大相对误差仅 \(1.18\times 10^{-11}\)）。该结构原生保证刚体侧精确归零与零压深极限（\(\delta\to 0\)）最大绝对误差严格为 <strong>0.0</strong>。与同 725 样本集上的 7 维分体 Sobolev 基线相比，统一模型在全库留一、块状、过渡、细长、多区及 14 组 OOD 上全部提升（仅在多体夹压子集上 7 维基线 8.99% 略优于统一模型的 11.51%）：</p>
 
-<div class="table-wrap"><table>
-<thead><tr><th>模型配置（725 样 96 对留一评测 + Romero 102 零样本）</th><th>全库中位</th><th>真实块状对</th><th>细长折弯</th><th>多体夹压</th><th>Romero 102 零样本（中位 / P90）</th></tr></thead>
+<div class="tablewrap"><table>
+<thead><tr><th>模型配置（725 样 / 96 对 LOPO + 14 OOD + Romero 102 零样本）</th><th>全库中位 / 均值</th><th>块状 / 过渡 / 细长</th><th>多区 / 多体夹压</th><th>14 组 OOD</th><th>Romero 102 零样本能量误差（中位 / P90）</th></tr></thead>
 <tbody>
-<tr><td>纯边界缩减物理模型（半空间 + 80 阶模态）</td><td>44.22%</td><td>26.60%</td><td>105.23%</td><td>—</td><td>33.2% / 73%</td></tr>
-<tr><td>10 参数可解释闭式物理公式（509 样蒸馏基线）</td><td>26.75%</td><td>20.92%</td><td>59.69%</td><td>—</td><td>22.2% / 71%</td></tr>
-<tr><td><strong>门控 7 维分体 + 24-DoF Sobolev（本文锁定主线）</strong></td><td><strong>20.19%</strong></td><td><strong>19.24%</strong></td><td><strong>18.86%</strong></td><td><strong>8.94%</strong></td><td><strong>24.15% / 68.50%</strong></td></tr>
-<tr><td>14 维跨体交互 + Sobolev（留出压力 8.24% / \(\nu=0.45\) 7.94%）</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>22.56%</strong> / —</td></tr>
-<tr><td>面积守恒逐格点网络（多区接触 <strong>22.83%</strong> 全场最优）</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>无先验黑盒多层感知机 MLP（211 样 LOPO 参考）</td><td>99.46% / —</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>裸 IPC \(\log^2\) 势垒直接充当弹性能</td><td>74.5% / —</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>仅半空间边界元 BEM（\(k=0\)）+ 残差网络（211 样 LOPO 参考）</td><td>34.57% / —</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>纯物理求解器（半空间 + 80 阶表面模态，零样本）</td><td>—</td><td>—</td><td>—</td><td>—</td><td>33.16% / 73.20%</td></tr>
+<tr><td>7 维分体 Sobolev 基线（同 725 样本集）</td><td>18.91% / 35.39%</td><td>18.25% / 10.86% / 19.50%</td><td>26.46% / <strong>8.99%</strong></td><td>11.75%</td><td>—</td></tr>
+<tr><td><strong>本文统一模型（逐格点 + 14 维跨体融合，零压深误差 0.0）</strong></td><td><strong>18.31%</strong> / <strong>34.22%</strong></td><td><strong>18.09%</strong> / <strong>9.70%</strong> / <strong>17.88%</strong></td><td><strong>26.32%</strong> / 11.51%</td><td><strong>9.93%</strong></td><td><strong>24.41% / 68.53%</strong></td></tr>
 </tbody>
 </table></div>
+<p class="small muted">注：表内标注「211 样 LOPO 参考」的两行为早期 211 样本子集上的无先验/无模态消融参考，用于量化物理先验与表面模态的必要性；最后两行为 725 样本全库同口径对比。</p>
 
-<p><img alt="消融对比与 Romero 102 样本零样本对比" src="assets/images/fig_stage4_ablation_and_romero_1220.png" /></p>
-<p><em>图 3　左：509 样本阶段严格单变量阶梯消融（展示从成对网络到门控分体网络的跃升趋势）；扩充至 725 样本并叠加 24 自由度 Sobolev 训练后，门控 7 维分体模型全库误差进一步降至 20.19%、细长折弯降至 18.86%，右图 Romero 102 样本完全零样本中位与 P90 进一步提升至 24.15% / 68.50%（全面超越 45 对专训基线 30.12% / 85.71%）。</em></p>
+<p><img alt="725样本静态留一与Romero 102样本零样本对比" src="assets/images/w911_canonical_static_romero_1221.png" /></p>
+<p><em>图 3　左：725 样本（96 对几何）留一对交叉验证与 14 组 OOD 压力测试对比，本文统一模型相对 7 维 Sobolev 基线在全库中位（18.31% vs 18.91%）、块状（18.09%）、过渡（9.70%）、细长折弯（17.88%）、多区（26.32%）与 OOD（9.93% vs 11.75%）均取得更低误差（多体夹压子集为 11.51% vs 8.99%）；右：Romero et al. (2023) 102 样本软–刚局部接触能量基准，本文统一模型完全零样本达到 24.41% 中位 / 68.53% P90，两项均优于专训 45 对的官方最佳模型（30.12% / 85.71%）。</em></p>
 
-<p><strong>11 轴动态压力测试与精确包络梯度。</strong> 在未见真实几何「鸭撞兔」上，最终锁定模型结合融合 CUDA 反向自动微分的精确 24 自由度包络梯度（仅增 +2.55–3.24 ms/步）通过了全部 11 轴动态压力测试（零翻转、零求解失败）：11 轴质心轨线中位误差进一步压至 <strong>4.99%</strong>（均值 <strong>7.91%</strong>），全轴最差能量漂移由 3.60% 压半至 <strong>1.80%</strong>，其中 45° 斜碰能量漂移由 2.86% 骤降至 <strong>0.18%</strong>（改善 <strong>15.8 倍</strong>）。在 4 向软刚组合矩阵（120 步）中，软–软（3.44% / 14 维跨体 4.37%）与软–刚（3.30% / 14 维跨体 5.18%）均显著优于纯物理（6.40% / 11.50%），刚–刚走纯刚体旁路实现 <strong>0.00% 能量漂移</strong>；刚–软象限为 9.35%（能量漂移由 1.13% 降至 0.86%），高速自旋仍受非仿射内部振动影响，均如实列明。</p>
+<p><strong>11 轴长时程动态泛化与 4 向软刚组合矩阵。</strong> 在未见真实几何鸭–兔（59.2 万四面体）的 11 轴 330 步压力测试（覆盖基准、\(\nu=0.45\)、100×/1000× 刚度比、10×/0.1× 质量比、0.5× 速度、45°/75° 斜碰、大步长 \(\Delta t=0.04\,\text{s}\) 与高速自旋）中，统一模型零翻转（全局最小 \(\det(A)=0.996\)）、零求解失败：全 11 轴质心轨线中位误差 <strong>6.26%</strong>（均值 <strong>9.41%</strong>，最差机械能漂移 <strong>3.59%</strong>），全面优于 7 维 Sobolev 基线（中位 7.29%、均值 10.75%、最差漂移 3.99%）；剔除仅 3/330 步擦边接触的 75° 轴（0.40%，0.00% 漂移）后，10 条实质接触轴中位数为 <strong>6.41%</strong>（均值 <strong>10.31%</strong>）。在 120 步 4 向软刚组合矩阵中，软–软（<strong>3.82%</strong>，漂移 0.64%）、软–刚（<strong>4.88%</strong>，漂移 1.25%）与刚–软（<strong>7.77%</strong>，漂移 0.75%）全部保持低能量漂移，第 4 象限刚–刚走纯刚体退化路径实现 <strong>0.00% 能量漂移</strong>；高速自旋轴误差 <strong>35.14%</strong>（漂移 3.59%），为全场最差轴。</p>
 
-<p><img alt="11 轴动态基准与 4 向软刚组合矩阵对比" src="assets/images/fig_stage4_dynamic_11axis_and_4way_1220.png" /></p>
-<p><em>图 4　左：11 轴未见「鸭撞兔」动态压力测试（叠加精确 24 自由度包络梯度后，全 11 轴中位进一步降至 4.99%、均值 7.91%、最差漂移压半至 1.80%、45° 斜碰漂移降至 0.18%）；右：4 向软刚组合矩阵（软–软 3.44%、软–刚 3.30%、刚–软 9.35%、刚–刚旁路 0.00% 漂移）。</em></p>
+<p><img alt="11轴动态基准与4向软刚组合矩阵对比" src="assets/images/w911_canonical_dynamic_11axis_4way_1221.png" /></p>
+<p><em>图 4　左：59.2 万四面体未见鸭–兔 11 轴长时程动态测试（统一模型全 11 轴中位 6.26%、均值 9.41%、最差漂移 3.59%，全面优于 7 维 Sobolev 基线的 7.29% / 10.75% / 3.99%）；右：120 步软刚组合矩阵中的 3 个含软体象限（软–软 3.82%、软–刚 4.88%、刚–软 7.77%，第 4 象限刚–刚走纯刚体退化路径，漂移 0.00%）。</em></p>
 
 <div style="margin: 14px 0;">
 <video controls autoplay loop muted playsinline style="width:100%; border-radius:6px; border:1px solid #ddd;">
   <source src="assets/videos/w911_demo_or029_vs_hydro.mp4" type="video/mp4">
 </video>
-<p><em>视频 2　留出未见几何「鸭撞兔」完整碰撞与弹开对比（线框为全网格 FEM-IPC 真值）：从实体与真值线框的重合度可以看出，本文方法几乎与全网格真值完全贴合（质心误差 1.8%），而 Hydroelastic 明显偏软且反弹轨迹偏离很大（误差 11.4%）。</em></p>
+<p><em>视频 2　留出未见几何鸭–兔完整碰撞与弹开对比（线框为全网格 FEM-IPC 真值）：同协议 45 步评测下，本文统一模型与全网格真值高度贴合（质心误差 1.97%、12-DoF 误差 6.20%、机械能漂移 0.63%），而 Hydroelastic 的 12-DoF 误差达 7.51%、机械能漂移高达 18.90%。</em></p>
 </div>
 
 <div style="margin: 14px 0;">
@@ -369,53 +368,74 @@ html.annot-on #annot-capture { display: block; }
 <hr />
 
 <h2 id="s-4-局部形变与旋转">局部表面形变与局部旋转</h2>
-<p><strong>零训练三维局部表面形变读出。</strong> 拿到接触法向压强 \(p\) 后，无需训练任何额外网络，就可以直接还原接触区的三维局部表面形变：我们将弹性半空间理论（Johnson 1985）给出的法向压强引起的切向位移解析解做 GPU 批处理，并与完整的三维有限体表面模态向量联合读出，直接重建接触区凹陷和周围鼓包。在留出复杂几何上，接触区三维表面形变误差达到 <strong>31.88%</strong>，且天然支持任意材料参数与软–软、软–刚双向动态碰撞。</p>
+<p><strong>零训练三维局部表面形变读出。</strong> 拿到接触法向压强 \(p\) 后，无需训练任何额外网络，就可以直接还原接触区的三维局部表面形变：我们将弹性半空间理论（Johnson 1985）给出的法向压强引起的切向位移解析解做 GPU 批处理，并与完整的三维有限体表面模态向量联合读出，直接重建接触区凹陷和周围鼓包。在留出复杂几何的动态碰撞接触帧上，接触区三维表面位移相对误差达到 <strong>31.88%</strong>，且天然支持任意材料参数与软–软、软–刚双向动态碰撞。</p>
 
 <p><img alt="局部三维表面形变读出对比" src="assets/images/w911_local_deformation.png" /></p>
 <p><em>图 5　由接触压强直接读出的三维局部表面形变：联合半空间切向解与三维表面模态后，预测的接触区凹陷深度和外圈鼓包形态与全网格有限元真值基本一致。</em></p>
 
-<p><strong>离线极分解归因、应变能加权局部旋转与多体扩展。</strong> 进一步误差分析表明，当遇到极深压入或细长薄壁结构（如薄鱼鳍大角度折弯）时，核心根因是接触区附近发生了显著的<strong>局部大转动</strong>。我们通过应变能加权体积旋度 Gram 矩阵计算局部弯曲转角特征，结合长细比门控 7 维分体残差网络与 24 自由度 Sobolev 训练，已将细长薄壁折弯样本的中位能量误差压至 <strong>18.86%</strong>；同时在高速碰撞上引入双向耦合辛中点局部模态惯性（将 5 m/s 高速碰撞能量漂移从 56.81% 降至 <strong>0.036%</strong>），并将接触求解器扩展至真实网格多体落盒与光滑库伦摩擦（4/8/12 只兔子 120 步全 6 组零翻转、零显存溢出）：4 只兔子无摩擦加速 <strong>22.1 倍</strong>、含摩擦加速 <strong>15.2 倍</strong>，引入壁面二次规划接触求解器后最终堆叠高度平均误差压至 <strong>3.0 mm</strong>（精度提升 <strong>10.2 倍</strong>）；8 只兔子无摩擦单步 <strong>45.2 ms</strong>（相对全网格 FEM-IPC 加速 <strong>6.88 倍</strong>）、含摩擦单步 <strong>272.9 ms</strong>（加速 <strong>2.21 倍</strong>）；12 只兔子含摩擦质心 L2 误差 <strong>26.46%</strong>、最终堆叠高度平均误差 <strong>0.089 m</strong>（相对全网格 FEM-IPC 加速 <strong>3.97 倍</strong>）。</p>
+<p><strong>极分解归因与细长结构局部旋转。</strong> 离线对全网格真值形变梯度做极分解（\(F=RU\)，将局部刚体大转动 \(R\) 与纯拉伸 \(U\) 分离）表明，当遇到极深压入或细长薄壁结构（如薄鱼鳍大角度折弯）时，误差核心根因是接触区附近发生了显著的<strong>局部大转动</strong>。通过提取应变能加权体积旋度特征（量化局部弯曲转角）、按物体主惯性轴比做长细比平滑门控并结合 24 自由度 Sobolev 训练，统一模型已将 725 样本库中细长薄壁折弯样本的中位能量误差压至 <strong>17.88%</strong>（较 7 维 Sobolev 基线的 19.50% 进一步降低）。同时，在 31 对材料非对称比值测试（\(E_A/E_B = 10\) 与 \(0.1\)）中，由于经典对称等效模量 \(1/E^* = (1-\nu_A^2)/E_A + (1-\nu_B^2)/E_B\) 对双体完全对称、无法区分软硬几何位置差异，其能量比值中位误差高达 <strong>63.6%</strong>，而本文方法将其压至 <strong>21.3%</strong>。</p>
 
 <p><img alt="薄鳍折弯大转角局部变形" src="assets/images/w911_fail_thin_bending.png" /></p>
-<p><em>图 6　细长薄壁大角度局部折弯示例：引入应变能加权局部转角特征、长细比平滑门控与 24 自由度 Sobolev 监督后，此类细长折弯的能量误差已压至 18.86%，后续可结合大转角表面重构进一步提升几何轮廓精度。</em></p>
+<p><em>图 6　细长薄壁大角度局部折弯示例：引入局部转角特征、逐格点与跨体融合架构及 24 自由度 Sobolev 监督后，此类细长折弯的能量误差已压至 17.88%，后续可结合大转角表面重构进一步提升几何轮廓精度。</em></p>
 <hr />
 
 <h2 id="s-5-基线与边界">公平基线对比与方法局限</h2>
-<p><strong>按适用范围公平分组对比。</strong> 各类接触方法的设计边界差异很大，因此我们严格按原论文声明的适用范围分组定位，不跨边界强比：</p>
+<p><strong>按适用范围公平分组对比（Group A–E，全部基于同一固定权重模型）。</strong> 各类接触方法的设计边界差异很大，因此我们严格按原论文声明的适用范围分为五组，在各自任务内做同口径公平对比（Group A 全网格体求解器见第 1 节表，下表汇总 Group B 缩减/代理动态软体、Group C 受控接触力学机理消融、Group D 软–刚局部形变及 Group E 纯刚体极限）：</p>
 
-<div class="table-wrap"><table>
-<thead><tr><th>对比方法</th><th>适用范围</th><th>公平对比结论</th></tr></thead>
+<div class="tablewrap"><table>
+<thead><tr><th>Group B · 59.2 万四面体双向动态软–软基线（45 步）</th><th>逐物体离线训练</th><th>单步中位数 (ms)</th><th>质心 L2 (%)</th><th>12-DoF L2 (%)</th><th>峰值压深误差 (%)</th><th>机械能漂移 (%)</th></tr></thead>
 <tbody>
-<tr><td>全网格 FEM-IPC（Li et al. 2020）</td><td>高精度全网格软体仿真</td><td>作为真值基准，本文 590k 四面体软体中位步时 18.1–24.1 ms（快 3.88–5.18 倍），150 万四面体网格提速 11.6 倍；4/8/12 兔多体落盒全面提速 2.21–22.1 倍。</td></tr>
-<tr><td>Hydroelastic（Elandt et al. 2019; Masterjohn et al. 2022，重点基线）</td><td>双向软体与准刚体压力场接触</td><td>本文动态轨迹精度领先 6.3 倍，中位速度（18.1–24.1 ms）相对 590k 四面体 Hydroelastic（46.9 ms）已实现 1.95–2.59 倍反超。</td></tr>
-<tr><td>Winkler 局部弹簧（Johnson 1985）</td><td>各点独立的法向弹簧近似</td><td>单步约 32.0 ms 但缺少弹性耦合，大压深和复杂形状下误差超过 15%；本文在精度远超的同时单步更快。</td></tr>
-<tr><td>Romero et al. (2023)（SIGGRAPH Asia）</td><td>固定软体、固定材料的软–刚后处理</td><td>在 102 样本软–刚多场景基准上，本文锁定 7 维 Sobolev 模型在完全零样本下中位 <strong>24.15%</strong>、P90 <strong>68.50%</strong>，在中位与 P90 两项全面反超专训 45 对的官方最佳（30.12% / 85.71%）；14 维跨体交互网络零样本中位进一步降至 <strong>22.56%</strong>。</td></tr>
-<tr><td>MuJoCo（Todorov et al. 2012）/ RigidFormer（Dou et al. 2026）</td><td>纯刚体碰撞基线</td><td>MuJoCo 凸球刚体极快（0.023 ms/步）但不支持软体与凹面精确弹性；同凸球弹性对撞下 RigidFormer 误差 54.2%–66.2%（18–24 ms/步），本文刚体旁路 0.61%（0.31 ms/步，精度领先 89 倍、速度 58–77 倍）。</td></tr>
+<tr><td>Hydroelastic（MIT Drake Semi-Analytic Primal 隐式接触求解器，Elandt 2019; Masterjohn 2022）</td><td>0 s</td><td>46.93</td><td>—</td><td>7.51</td><td>6.77</td><td>18.90</td></tr>
+<tr><td>Winkler 弹性地基（Bei &amp; Fregly 2004）</td><td>0 s</td><td>31.98</td><td>—</td><td>9.24</td><td>16.72</td><td>0.83</td></tr>
+<tr><td>纯仿射体 PureABD（基于 libuipc，Lan et al. 2022）</td><td>0 s</td><td>5.57</td><td>—</td><td>82.47</td><td>—</td><td>29.09</td></tr>
+<tr><td>Simplicits（8 个神经蒙皮手柄、2k 求积点，Modi et al. 2024）</td><td>29.3 s</td><td>93.71</td><td>22.18</td><td>30.16</td><td>50.46</td><td>—</td></tr>
+<tr><td>Jain &amp; Liu 三维弹簧表皮线性互补 LCP（默认表皮厚度 \(h=0.25H\)，2011）</td><td>0 s</td><td>254.9（CPU）</td><td>12.38</td><td>20.23</td><td>67.21</td><td>2.87</td></tr>
+<tr><td>Jain &amp; Liu 三维弹簧表皮 LCP（Oracle 调优 \(h=0.02H\)，2011）</td><td>0 s</td><td>249.7（CPU）</td><td>5.64</td><td>10.73</td><td>26.12</td><td>20.55</td></tr>
+<tr><td>本文纯物理求解器（\(k=80,\;\text{kkt}=10^{-3}\)）</td><td>0 s（模态预计算一次）</td><td>35.40</td><td>2.56</td><td>6.54</td><td>5.42</td><td>0.85</td></tr>
+<tr><td><strong>本文统一模型（同一固定权重 + 原生解析梯度）</strong></td><td><strong>0 s / 新物体</strong></td><td><strong>38.21</strong></td><td><strong>1.97</strong></td><td><strong>6.20</strong></td><td>8.44</td><td><strong>0.63</strong></td></tr>
 </tbody>
 </table></div>
 
-<p><strong>当前方法的四类局限（Limitations）与下一步工作。</strong> 综合静动态全轴实测，我们当前仍需持续攻关的边界清晰归结为四类：第一是<strong>极端大转角细长薄壁的几何轮廓重建</strong>，725 样本 24 自由度 Sobolev 训练已把细长能量误差压至 18.86%，但超过 15° 折弯的表面网格拼接目前仅支持 CPU 稀疏泊松求解，尚待 GPU 化；第二是<strong>超大规模多体稠密堆叠的按对串行开销</strong>，4 兔（15.2–22.1 倍）与 8 兔（45.2–272.9 ms/步，2.21–6.88 倍）均已大幅快于全网格 FEM-IPC，但 12 兔多层稠密堆叠在按接触对串行求解下仍需约 <strong>1.14 s/步</strong>（虽已快于全网格 3.97 倍），下一阶段将推进多接触对批处理求解；第三是<strong>极端材料非线性与刚–软非对称象限</strong>，刚–软碰撞（9.35%）与高速自旋非仿射振动仍有进一步提升空间；第四是<strong>软体单步向 5–10 ms 硬件底线推进</strong>，当前 590k 单步已压至 18.1 ms（纯物理）/ 24.1 ms（物理加网络），下一阶段将通过跨帧热启预条件、射线空间哈希剪枝与 C++/CUDA 步循环融合进一步消除主机调度开销。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>分组与对比基线</th><th>适用范围与测试机制</th><th>公平对比量化结论</th></tr></thead>
+<tbody>
+<tr><td><strong>Group C · Taxim 去 Signorini 叠加</strong>（Si &amp; Yuan, RA-L 2022）</td><td>同一 \(k=80\) 柔度算子上去掉单边 \(p\ge 0\) 活动集（压深 \(2\%\text{–}20\%\,H_A\)，\(H_A\) 为物体 A 高度）</td><td>接触面积高估 <strong>1.76–2.34×</strong>（中位 2.07×），产生 <strong>23.5%–30.8%</strong> 虚假拉力格点，能量误差为 +29.3% 至 +58.2%（将 \(p&lt;0\) 截断归零后仍达 +50.2% 至 +94.0%），力误差为 −41.8% 至 −22.7%。</td></tr>
+<tr><td><strong>Group C · James &amp; Pai 固定半径掩模刚度</strong>（James &amp; Pai 2001 §1.5）</td><td>固定半径点状掩模 \(\rho(x;r)\)（呈线性刚度 \(F\propto\delta,\;U\propto\delta^2\)）</td><td>论文默认 \(r=2\cdot\text{edge}\) 能量中位误差 <strong>62.37%</strong>；Oracle 调优无量纲半径 \(r^*=0.613\) 在 \(2\%\,H_A\) 处能量仍偏高 193.93%、\(20\%\,H_A\) 处力偏低 30.90%（中位相对误差 \(|U|\) 26.69%、\(|F|\) 30.90%）。</td></tr>
+<tr><td><strong>Group D · Romero et al. (2023)</strong>（SIGGRAPH Asia，102 样本软–刚测试集）</td><td>固定软球与材料的软–刚局部接触能量基准（专训 45 对）</td><td>Romero 原始完整配置（<code>faithful</code>）中位 / P90 为 167.06% / 406.73%，纯弹性官方最佳配置（<code>elastic_only</code>）为 30.12% / 85.71%，Hertz 解析解为 31.55% / 68.16%；本文纯物理零样本 33.16% / 73.20%，<strong>本文统一模型完全零样本 24.41% / 68.53%</strong>，两项全面反超专训基线。</td></tr>
+<tr><td><strong>Group E · MuJoCo 4.2.0 / RigidFormer</strong>（Todorov 2012; Dou 2026）</td><td>凸球等质量纯刚体弹性对撞（真值恢复系数 \(e=1.000\)）</td><td>MuJoCo 默认版质心误差 63.57%（\(e=0.119\)，0.028 ms），弹性恢复系数调参版 7.70%（\(e=1.114\)，\(E_f/E_0=1.121\)，0.024 ms）；RigidFormer 为 54.21%–66.17%（18.05–24.01 ms）；<strong>本文纯刚体退化路径 0.61%（\(e=1.000\)，\(E_f/E_0=1.000\)，0.000 m 穿透，0.31 ms）</strong>。</td></tr>
+</tbody>
+</table></div>
+
+<p><strong>当前方法的四类局限（Limitations）与下一步工作。</strong> 综合静动态全轴实测，当前仍需攻关的边界清晰归结为四类：第一是<strong>高速自旋与非仿射内部振动</strong>，11 轴评测中高速自旋轴误差为 <strong>35.14%</strong>（漂移 3.59%），根源在于 12 自由度仿射运动学难以表征高速旋转诱导的高阶非仿射局部惯性振动；第二是<strong>极端大转角细长薄壁的几何轮廓重建</strong>，统一模型已将细长能量误差压至 17.88%，但超过 15° 折弯的表面几何大转角重建目前仅在 CPU 上运行，尚待 GPU 化；第三是<strong>多区复杂接触与刚–软非对称象限</strong>，静态多区接触中位误差（26.32%）与 120 步刚–软象限（7.77%）仍有进一步改进空间；第四是<strong>无摩擦动力学假设与进一步提速</strong>，当前同协议 45 步核心基准聚焦无摩擦接触（单步 35.40–38.21 ms），下一步将把原生解析梯度与步循环整体迁入 C++/CUDA 并扩展切向摩擦耦合。</p>
 <hr />
 
 <h2 id="s-参考文献">参考文献</h2>
 <ul>
 <li>Baraff, D. (1997). An Introduction to Physically Based Modeling: Rigid Body Simulation. <em>SIGGRAPH Course Notes</em>.</li>
+<li>Bei, Y., Fregly, B. J. (2004). Multibody dynamic simulation of knee contact mechanics. <em>Medical Engineering &amp; Physics</em> 26(9):777–789.</li>
 <li>Chan, T. F. (1988). An optimal circulant preconditioner for Toeplitz systems. <em>SIAM J. Sci. Stat. Comput.</em> 9(4):766–771.</li>
+<li>Chen, A. et al. (2024). Vertex Block Descent: Augmented Vertex Block Descent for Real-Time Physics Simulation. <em>ACM TOG (SIGGRAPH)</em> 43(4).</li>
 <li>Czarnecki, W. M. et al. (2017). Sobolev Training for Neural Networks. <em>NeurIPS</em>.</li>
-<li>Dou, Z. et al. (2026). RigidFormer: Learning Rigid Dynamics using Transformers. <em>arXiv</em>.</li>
+<li>Dou, Z. et al. (2026). RigidFormer: Learning Rigid Dynamics using Transformers. <em>NeurIPS</em>.</li>
 <li>Elandt, R. et al. (2019). A pressure field model for fast, robust approximation of net contact force and moment between nominally rigid objects. <em>IROS</em>.</li>
+<li>Genesis Authors (2024). Genesis: A Universal and Generative Physics Engine for Robotics and Beyond. <em>GitHub</em>.</li>
 <li>Halko, N., Martinsson, P.-G., Tropp, J. A. (2011). Finding structure with randomness. <em>SIAM Review</em> 53(2).</li>
 <li>Huang, K., Chitalu, F. M., Lin, H., Komura, T. (2024). GIPC: Fast and Stable Gauss-Newton Optimization of IPC Barrier Energy. <em>ACM TOG</em> 43(2).</li>
+<li>Jain, S., Liu, C. K. (2011). Controlling Physics-Based Characters Using Soft Contacts. <em>ACM TOG (SIGGRAPH Asia)</em> 30(6).</li>
+<li>James, D. L., Pai, D. K. (2001). A Unified Treatment of Elastostatic Contact Simulation for Real Time Haptics. <em>Haptics-e</em> 2(1).</li>
 <li>Johnson, K. L. (1985). <em>Contact Mechanics</em>. Cambridge University Press.</li>
 <li>Lan, L. et al. (2022). Affine Body Dynamics. <em>ACM TOG</em> 41(4).</li>
 <li>Li, M. et al. (2020). Incremental Potential Contact. <em>ACM TOG</em> 39(4).</li>
 <li>Macklin, M. et al. (2020). Local Optimization for Robust Signed Distance Field Collision. <em>SIGGRAPH</em>.</li>
 <li>Masterjohn, J. et al. (2022). Velocity Level Approximation of Pressure Field Contact Patches. <em>IEEE RA-L</em>.</li>
 <li>Milgrom, P., Segal, I. (2002). Envelope Theorems for Arbitrary Choice Sets. <em>Econometrica</em> 70(2).</li>
+<li>Modi, V. et al. (2024). Simplicits: Mesh-Free, Geometry-Agnostic Elastic Simulation. <em>ACM TOG (SIGGRAPH)</em> 43(4).</li>
 <li>Nocedal, J., Wright, S. J. (2006). <em>Numerical Optimization</em>, 2nd ed., §10.3. Springer.</li>
 <li>Romero, C. et al. (2023). Learning Contact Deformations with General Collider Descriptors. <em>SIGGRAPH Asia</em>.</li>
+<li>Si, Z., Yuan, W. (2022). Taxim: An Example-Based Simulation Model for GelSight Tactile Sensors. <em>IEEE RA-L</em> 7(2):2361–2368.</li>
 <li>Smith, B., de Goes, F., Kim, T. (2018). Stable Neo-Hookean Flesh Simulation. <em>ACM TOG</em> 37(2).</li>
 <li>Todorov, E., Erez, T., Tassa, Y. (2012). MuJoCo: A physics engine for model-based control. <em>IROS</em>.</li>
+<li>Zheng, Z. et al. (2026). Augmented Lagrangian Incremental Potential Contact (AL-IPC). <em>arXiv</em>.</li>
 </ul>
 </article><footer class="pagefoot"><span>Neural-IPC 周汇报</span><a href="#content">返回顶部 ↑</a></footer></main></div>
 <dialog id="image-viewer" aria-label="放大查看图片"><button type="button" id="close-viewer" aria-label="关闭大图">关闭 ×</button><img alt=""><p>点击图片外区域或按 Esc 关闭</p></dialog>
