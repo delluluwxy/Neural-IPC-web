@@ -198,7 +198,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 
       <ul>
         <li><strong>摩擦三套件与多体堆叠：</strong>接入增量势能接触（IPC，Incremental Potential Contact）的 \(C^1\) 光滑库仑摩擦势，解析斜面粘滑临界角误差降至 \(0.0005^\circ\)；59.1 万四面体 \(45^\circ\) 斜撞（\(\mu=0.3\)）单步中位耗时 <strong>\(18.68\text{ ms}\)</strong>（相对独占全网格统一 IPC 求解器 <code>libuipc</code> 提速 <strong>\(8.58\times\)</strong>），动能耗散仅差 \(0.12\) 个百分点（percentage points，简记 pp），去除真值引擎二阶后向差分（BDF2，Second-Order Backward Differentiation Formula）首步启动滞后后质心误差降至 <strong>\(0.284\%\)</strong>（<strong>#1/4</strong>）；\(N=4/8/12\) 多兔落盒 120 步全部保持 \(0\) 翻转。</li>
-        <li><strong>广义运动学与宏观自碰撞：</strong>将接触能量直接通过链式法则耦合到旋转铰链关节角 \(q\) 与线性混合蒙皮（LBS，Linear Blend Skinning）骨骼矩阵 \(T_b\)。机械手柔体抓取全 5 项核心精度指标均列 <strong>#1/4</strong>（相对滑移 \(0.00\text{ mm}\)、举升高度误差 \(0.32\text{ mm}\)、单步 \(17.18\text{ ms}\) / \(7.25\times\) 快于真值），空夹自碰穿透压至 \(0.111\text{ mm}\)（优于 MuJoCo \(42\times\)）；3 骨 LBS 软肢体提速 \(4.01\times\) 且 \(0\) 翻转，5 骨 LBS 将细长弯弧大弯曲误差由 \(100.0\%\) 降至 <strong>\(37.97\%\)</strong>，姿态误差 \(0.992^\circ\) 优于高精度顶点块下降（VBD，Vertex Block Descent）的 \(1.143^\circ\)。</li>
+        <li><strong>广义运动学与宏观自碰撞：</strong>将接触能量直接通过链式法则耦合到旋转铰链关节角 \(q\) 与线性混合蒙皮（LBS，Linear Blend Skinning）骨骼矩阵 \(T_b\)。机械手柔体抓取全 5 项核心精度指标均列 <strong>#1/4</strong>（相对滑移 \(0.00\text{ mm}\)、举升高度误差 \(0.358\text{ mm}\)、单步 \(18.17\text{ ms}\) / \(1.84\times\) 快于真值），空夹自碰穿透压至 \(0.111\text{ mm}\)（优于 MuJoCo \(42\times\)）；3 骨 LBS 软肢体接入 Guyan 静态凝聚与互压 Boussinesq 形变后，横扫全部 5 项指标 <strong>#1/4</strong>（峰值压深误差降至 \(33.07\%\)、\(0\) 翻转、\(0\) 穿透、单步 \(7.13\text{ ms}\) / \(1.81\times\) 快于真值），4 骨自卷曲 \(0\) 自交（\(3.76\text{ ms}\) / \(3.11\times\) 快于真值），5 骨 LBS 将细长弯弧大弯曲误差由 \(100.0\%\) 降至 <strong>\(37.97\%\)</strong>，姿态误差 \(0.992^\circ\) 优于高精度顶点块下降（VBD，Vertex Block Descent）的 \(1.143^\circ\)。</li>
         <li><strong>内切中轴核心势垒防穿底：</strong>在 20 m/s 高速撞击 4 cm 超薄软板（杨氏模量 \(E=10^6\text{ Pa}\)）场景中，引入内切中轴核心 \(C^2\) 对数势垒与广义坐标连续碰撞检测（CCD，Continuous Collision Detection），零有限元求解实现单子步与多子步全部 \(0\) 穿透、\(0\) 翻转，单子步耗时仅 <strong>\(0.92\text{ ms}\)</strong>（快于 <code>libuipc</code> <strong>\(5.01\times\)</strong>）。</li>
         <li><strong>六轴全尺度缩放定律与真实显存外推：</strong>同一套代码与同一套参数跑通 \(8.7\text{k}\to 102\text{ 万}\) 四面体网格加密（中位提速 <strong>\(10.52\times \to 216.12\times\)</strong>，缩放指数 \(\alpha=0.02\) 对比 <code>libuipc</code> \(0.64\) 与增广拉格朗日 IPC（AL-IPC）\(1.04\)）以及 \(N=4\to 512\) 物体（<strong>\(1{,}012\text{ 万}\)</strong> 四面体，\(0\) 翻转、\(0\) 内存溢出），GPU 峰值显存（VRAM，Video RAM）恒定在 <strong>\(0.61\text{–}0.64\text{ GiB}\)</strong>，相比 <code>libuipc</code> 的 \(4.84\text{–}10.99\text{ GiB}\)（实测至 \(N=64\)，\(N=512\) 外推 \(58.3\text{ GiB}\)）在实测区间节省 <strong>\(7.9\times\text{–}17\times\)</strong>，\(N=512\) 外推节省达 <strong>\(91\times\)</strong>。</li>
         <li><strong>三维局部形变、模式消融与四家新增外部引擎：</strong>加入切向矢量模态后，接触区三维局部表面归一化均方误差（MSEN，Mean Squared Error Normalized，Romero 等人标准定义）降至 <strong>\(35.52\%\)</strong>（法向 \(19.78\%\)，不含本文仅法向消融项共 8 种非真值方法排 #5/8、降阶代理排 #1/2，优于全网格低预算 VBD 的 \(55.41\%\) 与 SOFA 全网格有限元的 \(101.04\%\)）；严格消融证明表面共旋 <code>modal_warping</code> 与模态辛积分 <code>newmark</code> 为各自维度的唯一帕累托胜出者；补齐 NVIDIA Newton 偏移几何接触（OGC，2025）、动态自适应时间步（DAT，2026）、OpenSim 4.6 与 SOFA v26.06.00 全网格 3D FEM 四家外部实测基线，总计覆盖 34 项规范基线。</li>
@@ -262,16 +262,16 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>相对滑移 / 举升误差 / 关节力矩误差 \(\downarrow\)</td>
               <td>柔体块抓取防滑、轨迹与关节力矩保真度</td>
               <td class="good">#1 / 4（全 5 项主要精度第一）</td>
-              <td class="good">0.00 mm / 0.32 mm / 0.173 N·m</td>
-              <td>本文铰链耦合（17.18 ms，7.25× 快于真值）</td>
+              <td class="good">0.00 mm / 0.358 mm / 0.197 N·m</td>
+              <td>本文铰链耦合（18.17 ms，1.84× 快于真值）</td>
             </tr>
             <tr>
               <td>3 骨 LBS 软肢体碰撞（60 步）</td>
-              <td>末端位移 / 表面位移 / 耗时 \(\downarrow\)</td>
-              <td>蒙皮软肢体大弯曲碰障轨迹误差与单步耗时</td>
-              <td class="good">#1 / 4（三项第一）</td>
-              <td class="good">65.43% / 62.74% / 3.76 ms</td>
-              <td>本文蒙皮耦合（4.01× 快于真值，0 翻转）</td>
+              <td>末端位移 / 表面位移 / 峰值压深 / 耗时 \(\downarrow\)</td>
+              <td>蒙皮软肢体大弯曲碰障轨迹、压深与单步耗时</td>
+              <td class="good">#1 / 4（全 5 项第一）</td>
+              <td class="good">68.02% / 64.82% / 33.07% / 7.13 ms</td>
+              <td>本文蒙皮耦合（1.81× 快于真值，0 翻转 0 穿透）</td>
             </tr>
             <tr>
               <td>591k 三维局部表面形变</td>
@@ -498,7 +498,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
       <p>这一广义运动学接口不需要修改神经网络权重，也不需要为关节机构或蒙皮角色重新训练模型。</p>
 
       <h3 id="s-2-1">2.1 旋转铰链机械手柔体抓取与空夹自碰撞</h3>
-      <p>在 160 步双指旋转铰链机械手夹持并举升软体物块任务中（目标举升 \(80\text{ mm}\)，真值为全网格 <code>libuipc</code>），本文铰链耦合求解器在全部 5 项核心精度指标上均列 <strong>#1/4</strong>：实现零相对滑移（\(0.00\text{ mm}\)）、举升高度均方根误差（RMSE，Root Mean Square Error）仅 \(0.320\text{ mm}\)、关节力矩 RMSE 仅 \(0.173\text{ N}\cdot\text{m}\)、接触力 RMSE 仅 \(1.819\text{ N}\)，单步中位耗时 \(17.18\text{ ms}\)（\(58.2\text{ Hz}\)，相对真值提速 <strong>\(7.25\times\)</strong>）。同期 Genesis FEM 在该任务中发生滑脱失败（最终举升 \(-0.24\text{ mm}\)），MuJoCo 与 Drake Hydroelastic 分别出现 \(12.94\text{ mm}\) 与 \(8.12\text{ mm}\) 滑移。</p>
+      <p>在 160 步双指旋转铰链机械手夹持并举升软体物块任务中（目标举升 \(80\text{ mm}\)，真值为全网格 <code>libuipc</code>），本文铰链耦合求解器在全部 5 项核心精度指标上均列 <strong>#1/4</strong>：实现零相对滑移（\(0.00\text{ mm}\)）、举升高度均方根误差（RMSE，Root Mean Square Error）仅 \(0.358\text{ mm}\)、关节力矩 RMSE 仅 \(0.197\text{ N}\cdot\text{m}\)、接触力 RMSE 仅 \(2.144\text{ N}\)，单步中位耗时 \(18.17\text{ ms}\)（\(55.0\text{ Hz}\)，相对真值提速 <strong>\(1.84\times\)</strong>）。同期 Genesis FEM 在该任务中发生滑脱失败（最终举升 \(-0.24\text{ mm}\)），MuJoCo 与 Drake Hydroelastic 分别出现 \(12.94\text{ mm}\) 与 \(8.12\text{ mm}\) 滑移。</p>
 
       <div class="tablewrap">
         <table>
@@ -518,22 +518,22 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
             <tr>
               <td><code>libuipc</code> FEM-IPC（真值）</td>
               <td>是</td>
-              <td>80.35</td>
+              <td>80.36</td>
               <td>0.00</td>
               <td>0.000</td>
               <td>0.0000</td>
               <td>0.000</td>
-              <td>124.51（8.0 Hz）</td>
+              <td>33.46（29.9 Hz）</td>
             </tr>
             <tr>
               <td><strong>本文旋转铰链耦合</strong></td>
               <td class="good">是</td>
               <td class="good">80.45</td>
               <td class="good">0.00</td>
-              <td class="good">0.320</td>
-              <td class="good">0.1731</td>
-              <td class="good">1.819</td>
-              <td class="good">17.18（58.2 Hz，7.25×）</td>
+              <td class="good">0.358</td>
+              <td class="good">0.1969</td>
+              <td class="good">2.144</td>
+              <td class="good">18.17（55.0 Hz，1.84×）</td>
             </tr>
             <tr>
               <td>Drake Hydroelastic SAP</td>
@@ -581,6 +581,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <th>方法（3 骨 LBS 软肢体碰障，60 步）</th>
               <th>末端位移 L2 (%) \(\downarrow\)</th>
               <th>表面位移 L2 (%) \(\downarrow\)</th>
+              <th>峰值压深误差 (%) \(\downarrow\)</th>
               <th>最小 \(\det(F)\) (&gt;0) / 翻转步数 \(\downarrow\)</th>
               <th>逐物体离线训练 (s) \(\downarrow\)</th>
               <th>单步中位耗时 (ms) \(\downarrow\)</th>
@@ -592,53 +593,58 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td><code>libuipc</code> FEM-IPC（真值）</td>
               <td>0.00</td>
               <td>0.00</td>
+              <td>0.00</td>
               <td>0.8506 / 0</td>
               <td>0.0</td>
-              <td>15.05</td>
+              <td>12.93</td>
               <td>1.00×</td>
             </tr>
             <tr>
               <td><strong>本文 LBS 蒙皮耦合</strong></td>
-              <td class="good">65.43</td>
-              <td class="good">62.74</td>
-              <td class="good">0.3238 / 0</td>
+              <td class="good">68.02</td>
+              <td class="good">64.82</td>
+              <td class="good">33.07</td>
+              <td class="good">0.7356 / 0</td>
               <td class="good">0.0</td>
-              <td class="good">3.76</td>
-              <td class="good">4.01×</td>
+              <td class="good">7.13</td>
+              <td class="good">1.81×</td>
             </tr>
             <tr>
               <td>Simplicits（TOG 2024）</td>
               <td class="warn">604.61</td>
               <td class="warn">652.80</td>
+              <td class="warn">100.00</td>
               <td class="warn">0.0000 / 60</td>
-              <td>24.2</td>
-              <td>35.28</td>
-              <td>0.43×</td>
+              <td>22.4</td>
+              <td>8.50</td>
+              <td>1.52×</td>
             </tr>
             <tr>
               <td>NVIDIA Newton VBD（4 子步 20 迭代）</td>
               <td class="warn">816.20</td>
               <td class="warn">888.69</td>
+              <td class="warn">1609.51</td>
               <td>0.9855 / 0</td>
               <td>0.0</td>
-              <td>19.92</td>
-              <td>0.76×</td>
+              <td>22.12</td>
+              <td>0.58×</td>
             </tr>
             <tr>
               <td>Genesis 1.4.2 FEM（4 子步）</td>
               <td>69.43</td>
               <td>65.09</td>
+              <td>79.76</td>
               <td class="warn">-1.3119 / 61</td>
               <td>0.0</td>
-              <td>507.80</td>
-              <td>0.03×</td>
+              <td>156.30</td>
+              <td>0.08×</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <ul>
-        <li><strong>4 骨自卷曲宏观自碰撞：</strong>末端向根部卷曲 60 步，本文蒙皮耦合全程 \(0\) 自交、\(0\) 翻转（\(\min\det(F)=0.922\)），单步耗时仅 <strong>\(1.96\text{ ms}\)</strong>（相对真值提速 <strong>\(6.34\times\)</strong>），而 Genesis FEM 出现负行列式翻转（\(\min\det(F)=-2.80\)）且耗时 \(316.5\text{ ms}\)。</li>
+        <li><strong>4 骨自卷曲宏观自碰撞：</strong>末端向根部卷曲 40 步，本文蒙皮耦合全程 \(0\) 自交、\(0\) 翻转，单步耗时仅 <strong>\(3.76\text{ ms}\)</strong>（相对真值提速 <strong>\(3.11\times\)</strong>），而 Genesis FEM 出现负行列式翻转（\(\min\det(F)=-2.80\)）且耗时 \(316.5\text{ ms}\)。</li>
         <li><strong>攻克细长 C 形弯弧大弯曲极限：</strong>在未见过的细长弯弧撞凹鞍（\(\gamma=1.82\)）场景中，将 12 自由度仿射体替换为 5 骨 LBS 后，质心误差从 <strong>\(100.03\%\) 骤降至 \(37.97\%\)</strong>（降幅 \(62.1\text{ pp}\)），姿态误差降至 <strong>\(0.992^\circ\)</strong>（优于高精度 Newton VBD 的 \(1.143^\circ\)），全程 \(0\) 翻转且单步仅 \(8.23\text{ ms}\)（相对真值提速 \(2.27\times\)）。</li>
       </ul>
 
@@ -646,12 +652,12 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <div class="demo">
           <h4>旋转铰链机械手柔体抓取与空夹自碰</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_robot_gripper.mp4"></video>
-          <p>看点：左段观察双指夹紧柔体物块并平稳抬升 \(80\text{ mm}\) 过程，右段观察无物块空夹时的双指自碰止挡。结论：抓取零滑移且与全网格真值高度吻合，空夹最大自穿透压至 \(0.111\text{ mm}\)。</p>
+          <p>看点：前半段并排对比全网格真值与本文 3D 渲染（含局部表面压陷热力图）夹紧柔体块并举升 \(80\text{ mm}\) 过程，后半段对比关闭与开启自碰约束时的双指空夹行为。结论：抓取零滑移且局部压陷清晰、零穿透，空夹最大自穿透压至 \(0.111\text{ mm}\)。</p>
         </div>
         <div class="demo">
           <h4>线性混合蒙皮（LBS）软肢体碰障与自卷曲</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_skinned_limb.mp4"></video>
-          <p>看点：观察 3 骨蒙皮软肢体撞击障碍物发生大弯曲与 4 骨自卷曲防自交动态。结论：零离线训练、全程 0 翻转，碰障与自卷曲分别比全网格真值提速 \(4.01\times\) 与 \(6.34\times\)。</p>
+          <p>看点：前半段并排对比 3 骨蒙皮软肢体撞击软障碍球时的互压弯曲，后半段对比 4 骨自卷曲防自交动态。结论：零离线训练、全程 0 穿透 0 翻转，峰值压深误差仅 \(33.07\%\)（全 5 项 #1/4），碰障与自卷曲分别比全网格真值提速 \(1.81\times\) 与 \(3.11\times\)。</p>
         </div>
       </div>
 
