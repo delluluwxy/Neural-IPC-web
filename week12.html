@@ -293,6 +293,18 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         </table>
       </div>
 
+      <h3>评测基准文献调研、筛选标准与三维实景图鉴</h3>
+      <p>为确保评测覆盖面与学术公信力，我们系统调研了 <strong>17 篇</strong>计算机图形学、计算力学与机器人顶会接触论文（包括 IPC 2020、ABD 2022、EIPC 2023、Hydroelastic 2019/2022、Romero 2023、Simplicits 2024、VBD 2024、PPF 2024、GCP 2025、ESP 2026、SORS 2026 等）中的 <strong>46 个候选基准场景</strong>，按四项明确标准筛选出本页 10 组非冗余三维体网格评测套件：（1）<strong>物理机制全覆盖</strong>（双向软–软大网格、库仑粘滑摩擦、多体密堆、软刚退化、旋转铰链与蒙皮大弯曲、超高速防穿底）；（2）<strong>多尺度渐近标度</strong>（\(8.7\text{k}\to 102\text{ 万}\) 四面体与 \(N=4\to 512\) 物体）；（3）<strong>真值可严格核验</strong>（闭式解析解或同网格全量 <code>libuipc</code> 真值）；（4）<strong>跨基线公平可比</strong>（剔除纯二维平面应变、纯布料/细丝共维自碰及未公开私有模型）。以下两张三维着色实景图鉴直观展示全部核心评测场景的几何形态、初始位姿与红色高亮接触区：</p>
+
+      <figure>
+        <img src="assets/images/fig_gallery_plate1_core_benchmarks.png" alt="核心评测基准三维着色实景图鉴：鸭兔正碰、45度斜撞、12兔盒落与多尺度双球">
+        <figcaption>看点：左起依次为 59.1 万四面体鸭–兔峰值压入（红色高亮接触区）、\(45^\circ\) 带摩擦斜撞初始位姿与速度方向、\(N=12\) 多兔密堆落盒以及 \(8.7\text{k}\to 102\text{ 万}\) 四面体多尺度双球。结论：同一套三维边界缩减接触势能无需按场景换参，即可跨非凸细长构件、斜向滑移、多体堆叠与百万级细网格保持统一几何与力学接口。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/images/fig_gallery_plate2_robotics_unseen.png" alt="广义运动学与极限基准三维着色实景图鉴：机械手抓取、3骨蒙皮软肢体、超薄板防穿底与未见星轮圆环">
+        <figcaption>看点：左起依次为双指旋转铰链机械手柔体抓取、3 骨线性混合蒙皮软肢体碰障、\(20\text{ m/s}\) 刚球撞击 \(4\text{ cm}\) 超薄软板（红色速度箭头）以及未见非凸星轮–圆环碰撞。结论：直观展示评测套件如何覆盖机器人夹持、多骨骼弯曲、超高速防穿底与零样本复杂拓扑四个高难度物理维度。</figcaption>
+      </figure>
+
       <h3>0.1 评测基准文献调研、筛选标准与三维实景几何图鉴</h3>
       <p>为避免自挑偏袒算例，我们系统调研了 <strong>17 篇图形学与机器人顶会论文</strong>（涵盖 IPC 2020、ABD 2022、EIPC 2023、Hydroelastic 2019/2022、Romero 2023、Simplicits 2024、VBD 2024、PPF 2024、GCP 2025、ESP 2026、SORS 2026 等）中的 <strong>46 个候选基准场景</strong>，按四条明确标准——①物理机制全覆盖（体碰撞、库仑摩擦、多体堆叠、软刚退化、高速防穿底、广义运动学与自碰撞）、②多尺度渐近标度（\(8.7\text{k}\to 102\text{ 万}\) 四面体与 \(N=4\to 512\) 物体）、③解析或全网格真值可核验、④三维体网格跨基线公平可比（剔除纯二维与纯布料场景）——筛选出以下代表性三维实景评测集：</p>
       <figure>
@@ -960,28 +972,20 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
           </thead>
           <tbody>
             <tr>
-              <td><strong>NVIDIA Newton OGC</strong>（Chen 等人，SIGGRAPH 2025）</td>
-              <td>全网格 GPU（Warp 原生偏移几何接触 + 对数势垒）</td>
+              <td><strong>NVIDIA Newton 1.10 VBD + OGC + DAT</strong>（Chen 2024/2025；Huang 2026）</td>
+              <td>全网格 GPU（软–软碰撞统一运行内置 VBD+OGC+DAT 核，\(103.34\text{–}103.45\text{ ms}\)）</td>
               <td>103.34</td>
               <td>1.81</td>
               <td>1.98</td>
-              <td>0 翻转；本文耗时快 <strong>5.21×</strong></td>
-            </tr>
-            <tr>
-              <td><strong>NVIDIA Newton DAT</strong>（Huang 等人，2026）</td>
-              <td>全网格 GPU（Warp 动态自适应时间步 VBD）</td>
-              <td>103.45</td>
-              <td>1.81</td>
-              <td>1.98</td>
-              <td>0 翻转；本文耗时快 <strong>5.21×</strong></td>
+              <td>0 翻转；本文耗时快 <strong>5.21×</strong>（已源码核实软–软统一内核，不重复计数）</td>
             </tr>
             <tr>
               <td><strong>OpenSim 4.6 / Simbody 弹性地基模型（EFM）</strong>（Delp 2007；Sherman 2011）</td>
-              <td>刚体关节链 + 表面弹性地基（CPU，56k+81k 表面三角面）</td>
+              <td>刚体关节链 + 表面弹性地基（CPU，56k+81k 表面三角面，采用文档受限模量）</td>
               <td>163.05</td>
-              <td>10.21</td>
+              <td>9.49</td>
               <td>—（无体弹性读出）</td>
-              <td>0 翻转；本文精度优 <strong>5.0×</strong>、快 <strong>8.22×</strong></td>
+              <td>0 翻转；本文精度优 <strong>4.6×</strong>、快 <strong>8.22×</strong></td>
             </tr>
             <tr>
               <td><strong>SOFA v26.06.00 Real 3D FEM</strong>（59.1 万四面体）</td>
