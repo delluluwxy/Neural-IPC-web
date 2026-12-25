@@ -201,7 +201,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <li><strong>广义运动学与宏观自碰撞：</strong>将接触能量直接通过链式法则耦合到旋转铰链关节角 \(q\) 与线性混合蒙皮（LBS，Linear Blend Skinning）骨骼矩阵 \(T_b\)。机械手柔体抓取全 5 项核心精度指标均列 <strong>#1/4</strong>（相对滑移 \(0.00\text{ mm}\)、举升高度误差 \(0.358\text{ mm}\)、单步 \(18.17\text{ ms}\) / \(1.84\times\) 快于真值），空夹自碰穿透压至 \(0.111\text{ mm}\)（优于 MuJoCo \(42\times\)）；3 骨 LBS 软肢体接入 Guyan 静态凝聚与互压 Boussinesq 形变后，横扫全部 5 项指标 <strong>#1/4</strong>（峰值压深误差降至 \(33.07\%\)、\(0\) 翻转、\(0\) 穿透、单步 \(7.13\text{ ms}\) / \(1.81\times\) 快于真值），4 骨自卷曲 \(0\) 自交（\(3.76\text{ ms}\) / \(3.11\times\) 快于真值），5 骨 LBS 将细长弯弧大弯曲误差由 \(100.0\%\) 降至 <strong>\(37.97\%\)</strong>，姿态误差 \(0.992^\circ\) 优于高精度顶点块下降（VBD，Vertex Block Descent）的 \(1.143^\circ\)。</li>
         <li><strong>内切中轴核心势垒防穿底：</strong>在 20 m/s 高速撞击 4 cm 超薄软板（杨氏模量 \(E=10^6\text{ Pa}\)）场景中，引入内切中轴核心 \(C^2\) 对数势垒与广义坐标连续碰撞检测（CCD，Continuous Collision Detection），零有限元求解实现单子步与多子步全部 \(0\) 穿透、\(0\) 翻转，单子步耗时仅 <strong>\(0.92\text{ ms}\)</strong>（快于 <code>libuipc</code> <strong>\(5.01\times\)</strong>）。</li>
         <li><strong>六轴全尺度缩放定律与真实显存外推：</strong>同一套代码与同一套参数跑通 \(8.7\text{k}\to 102\text{ 万}\) 四面体网格加密（中位提速 <strong>\(10.52\times \to 216.12\times\)</strong>，缩放指数 \(\alpha=0.02\) 对比 <code>libuipc</code> \(0.64\) 与增广拉格朗日 IPC（AL-IPC）\(1.04\)）以及 \(N=4\to 512\) 物体（<strong>\(1{,}012\text{ 万}\)</strong> 四面体，\(0\) 翻转、\(0\) 内存溢出），GPU 峰值显存（VRAM，Video RAM）恒定在 <strong>\(0.61\text{–}0.64\text{ GiB}\)</strong>，相比 <code>libuipc</code> 的 \(4.84\text{–}10.99\text{ GiB}\)（实测至 \(N=64\)，\(N=512\) 外推 \(58.3\text{ GiB}\)）在实测区间节省 <strong>\(7.9\times\text{–}17\times\)</strong>，\(N=512\) 外推节省达 <strong>\(91\times\)</strong>。</li>
-        <li><strong>三维局部形变、模式消融与四家新增外部引擎：</strong>加入切向矢量模态后，接触区三维局部表面归一化均方误差（MSEN，Mean Squared Error Normalized，Romero 等人标准定义）降至 <strong>\(35.52\%\)</strong>（法向 \(19.78\%\)，不含本文仅法向消融项共 8 种非真值方法排 #5/8、降阶代理排 #1/2，优于全网格低预算 VBD 的 \(55.41\%\) 与 SOFA 全网格有限元的 \(101.04\%\)）；严格消融证明表面共旋 <code>modal_warping</code> 与模态辛积分 <code>newmark</code> 为各自维度的唯一帕累托胜出者；补齐 NVIDIA Newton 偏移几何接触（OGC，2025）、动态自适应时间步（DAT，2026）、OpenSim 4.6 与 SOFA v26.06.00 全网格 3D FEM 四家外部实测基线，总计覆盖 34 项规范基线。</li>
+        <li><strong>三维局部形变、模式消融与八家新增外部引擎：</strong>加入切向矢量模态后，接触区三维局部表面归一化均方误差（MSEN，Mean Squared Error Normalized，Romero 等人标准定义）降至 <strong>\(35.52\%\)</strong>（法向 \(19.78\%\)，不含本文仅法向消融项共 8 种非真值方法排 #5/8、降阶代理排 #1/2，优于全网格低预算 VBD 的 \(55.41\%\) 与 SOFA 全网格有限元的 \(101.04\%\)）；严格消融证明表面共旋 <code>modal_warping</code> 与模态辛积分 <code>newmark</code> 为各自维度的唯一帕累托胜出者；补齐 NVIDIA Newton 偏移几何接触（OGC，2025）、动态自适应时间步（DAT，2026）、OpenSim 4.6、SOFA v26.06.00 全网格 3D FEM，以及 2024–2026 顶会开源求解器 PPF Contact Solver（SIGGRAPH Asia 2024）、GCP（SIGGRAPH 2025）、ESP（SIGGRAPH Asia 2026）与 SORS（RoboSoft 2026）共 8 家外部实测基线，总计覆盖 38 项规范基线。</li>
       </ul>
 
       <div class="tablewrap">
@@ -955,7 +955,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <figcaption>看点：从左至右依次展示旋转铰链机械手柔体抓取、3 骨 LBS 软肢体碰障、\(20\text{ m/s}\) 高速弹丸撞击 \(4\text{ cm}\) 超薄软板及未见六齿星轮撞圆环。结论：完整覆盖广义运动学接口、极端防穿底边界与跨拓扑零样本泛化检验。</figcaption>
       </figure>
 
-      <p>将全网格有限元、降阶代理、神经物理引擎与静态机理消融等 29 项既有基线扩展至 <strong>34 项规范基线</strong>：新增 <strong>4 家官方外部物理求解器</strong>并完成 59.1 万四面体鸭–兔 45 步同协议实测，同时核查 Medial-IPC 源码构建条件（并对全部 34 项基线完成原论文与官方源码忠实度逐项审计，同步修正了 OpenSim 4.6 受限模量至 \(9.49\%\) 与 Dubey &amp; Fuhg 接触图网络无向对称边，并透明注明 Newton 1.10 在软–软基准上统一运行内置 VBD+OGC+DAT 核）：</p>
+      <p>将全网格有限元、降阶代理、神经物理引擎与静态机理消融等 29 项既有基线扩展至 <strong>38 项规范基线</strong>：新增 <strong>8 家官方外部物理求解器</strong>并完成实测（其中 5 家在 59.1 万四面体鸭–兔 45 步同协议实跑，另 3 家在各自适用中等规模/软–刚协议实跑），同时核查 Medial-IPC 源码构建条件（并对全部既有基线完成原论文与官方源码忠实度逐项审计，修正了 OpenSim 4.6 受限模量至 \(9.49\%\) 与 Dubey &amp; Fuhg 接触图网络无向对称边，并透明注明 Newton 1.10 在软–软基准上统一运行内置 VBD+OGC+DAT 核）：</p>
 
       <div class="tablewrap">
         <table>
@@ -993,6 +993,38 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>13.66</td>
               <td>101.04</td>
               <td>0 翻转；本文精度优 <strong>6.7×</strong>、快 <strong>84.6×</strong></td>
+            </tr>
+            <tr>
+              <td><strong>PPF Contact Solver / Cubic Barrier IPC</strong>（Ando，SIGGRAPH Asia 2024）</td>
+              <td>全网格官方 SIMD CPU（59.1 万四面体；注：官方预编译 CUDA 库要求驱动 \(\ge 12.8\)，宿主机为 12.4）</td>
+              <td>3492.00</td>
+              <td>2.10</td>
+              <td>—（姿态 0.0089°）</td>
+              <td>0 翻转；多尺度 \(8.7\text{k}\to 591\text{k}\) 耗时 \(125.7\to 3492\text{ ms}\)</td>
+            </tr>
+            <tr>
+              <td><strong>Geometric Contact Potential（GCP）</strong>（Huang 等人，SIGGRAPH 2025）</td>
+              <td>全网格 PolyFEM 源码编译 CPU 8 线程（3,629 四面体三维落体 20 步）</td>
+              <td>634.34</td>
+              <td>—（同场景对照）</td>
+              <td>—</td>
+              <td>0 翻转；小网格即需 634 ms/步，难以扩展至 591k</td>
+            </tr>
+            <tr>
+              <td><strong>Extremum-Sum Proximity Potential（ESP）</strong>（Sichetti 等人，SIGGRAPH Asia 2026）</td>
+              <td>全网格 PolyFEM 源码编译 CPU 8 线程（3,629 四面体三维落体 20 步）</td>
+              <td>766.23</td>
+              <td>—（同场景对照）</td>
+              <td>—</td>
+              <td>0 翻转；同场景 PolyFEM IPC 参考为 794.97 ms/步</td>
+            </tr>
+            <tr>
+              <td><strong>SORS</strong>（ETH Zurich SRL，RoboSoft 2026）</td>
+              <td>全网格软–刚 OSQP 接触（CPU，仅支持软体撞解析刚体）</td>
+              <td>44.44 / 375.27</td>
+              <td>—（1,296 / 4,374 四面体）</td>
+              <td>—</td>
+              <td>0 翻转；不支持 591k 双软体网格互碰</td>
             </tr>
             <tr>
               <td><strong>Medial-IPC</strong>（Lan 等人，SIGGRAPH 2021）</td>
