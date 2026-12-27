@@ -198,11 +198,11 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
       </div>
 
       <ul>
-        <li><strong>摩擦三套件与大规模多兔密堆：</strong>接入增量势能接触（IPC，Incremental Potential Contact）的 \(C^1\) 光滑库仑摩擦势，解析斜面粘滑临界角误差降至 \(0.0005^\circ\)；59.1 万四面体 \(45^\circ\) 斜撞（\(\mu=0.3\)）单步中位耗时 <strong>\(18.68\text{ ms}\)</strong>（相对独占全网格统一 IPC 求解器 <code>libuipc</code> 提速 <strong>\(8.58\times\)</strong>），动能耗散仅差 \(0.12\) 个百分点（percentage points，简记 pp），去除真值引擎二阶后向差分（BDF2，Second-Order Backward Differentiation Formula）首步启动滞后后质心误差降至 <strong>\(0.284\%\)</strong>（<strong>#1/4</strong>）；跨接触区全 GPU 批处理 + 原生 CUDA/C++ 融合算子将窄盒带摩擦多兔密堆（\(\mu=0.3\)，120 步，同一套代码与参数）扩展至 <strong>\(N=4, 8, 12, 24, 36, 48\)</strong>（最高 <strong>\(94.9\text{ 万}\) 四面体</strong>），全部 6 档中位与均值（<strong>12/12 格</strong>）均严格快于同卡干净 <code>libuipc</code> <strong>\(2.03\times\text{–}20.18\times\)</strong>（\(N=48\) 提速 <strong>\(3.49\times / 2.19\times\)</strong>、峰值 CPU 内存仅 \(1.85\text{ GiB}\)），密堆区（\(N\ge 8\)）中位幂律指数 <strong>\(\alpha_{\text{ours}} = 1.04 < \alpha_{\text{libuipc}} = 1.36\)</strong>，全程 \(0\) 翻转、\(0\) 冻结。</li>
+        <li><strong>摩擦三套件与大规模多兔密堆：</strong>接入增量势能接触（IPC，Incremental Potential Contact）的 \(C^1\) 光滑库仑摩擦势，解析斜面粘滑临界角误差降至 \(0.0005^\circ\)；59.1 万四面体 \(45^\circ\) 斜撞（\(\mu=0.3\)）单步中位耗时 <strong>\(18.68\text{ ms}\)</strong>（相对独占全网格统一 IPC 求解器 <code>libuipc</code> 提速 <strong>\(8.58\times\)</strong>），动能耗散仅差 \(0.12\) 个百分点（percentage points，简记 pp），去除真值引擎二阶后向差分（BDF2，Second-Order Backward Differentiation Formula）首步启动滞后后质心误差降至 <strong>\(0.284\%\)</strong>（<strong>#1/4</strong>）；跨接触区全 GPU 批处理、原生 CUDA/C++ 融合算子与逐比特等价加速（打包跨对批量 <code>zone_system_batch</code>、惰性 Love 核缩放、零主机到设备拷贝暖启与分块伴随显存优化 31.4 GiB 降至 5.2 MB）将窄盒带摩擦多兔密堆（\(\mu=0.3\)，120 步，同一套代码与参数）扩展至 <strong>\(N=4, 8, 12, 24, 36, 48\)</strong>（最高 <strong>\(94.9\text{ 万}\) 四面体</strong>），全部 6 档中位与均值（<strong>12/12 格</strong>）均严格快于同卡干净 <code>libuipc</code> <strong>\(2.03\times\text{–}20.18\times\)</strong>（\(N=48\) 提速 <strong>\(3.49\times / 2.19\times\)</strong>，进一步逐比特批量优化在单线程同卡对照中于 \(N=12/24/48\) 再获 <strong>\(3.61\times / 1.18\times / 1.25\times\)</strong> 中位提速、峰值 CPU 内存 \(\le 1.92\text{ GiB}\)），密堆区（\(N\ge 8\)）中位幂律指数 <strong>\(\alpha_{\text{ours}} = 1.04 < \alpha_{\text{libuipc}} = 1.36\)</strong>，全程 \(0\) 翻转、\(0\) 冻结。</li>
         <li><strong>广义运动学与宏观自碰撞：</strong>将接触能量直接通过链式法则耦合到旋转铰链关节角 \(q\) 与线性混合蒙皮（LBS，Linear Blend Skinning）骨骼矩阵 \(T_b\)。机械手柔体抓取全 5 项核心精度指标均列 <strong>#1/4</strong>（相对滑移 \(0.00\text{ mm}\)、举升高度误差 \(0.358\text{ mm}\)、单步 \(18.17\text{ ms}\) / \(1.84\times\) 快于真值），空夹自碰穿透压至 \(0.111\text{ mm}\)（优于 MuJoCo \(42\times\)）；3 骨 LBS 软肢体接入 Guyan 静态凝聚与互压 Boussinesq 形变后，横扫全部 5 项指标 <strong>#1/4</strong>（峰值压深误差降至 \(33.07\%\)、\(0\) 翻转、\(0\) 穿透、单步 \(7.13\text{ ms}\) / \(1.81\times\) 快于真值），4 骨自卷曲 \(0\) 自交（\(3.76\text{ ms}\) / \(3.11\times\) 快于真值），5 骨 LBS 将细长弯弧大弯曲误差由 \(100.0\%\) 降至 <strong>\(37.97\%\)</strong>，姿态误差 \(0.992^\circ\) 优于高精度顶点块下降（VBD，Vertex Block Descent）的 \(1.143^\circ\)。</li>
         <li><strong>内切中轴核心势垒防穿底：</strong>在 20 m/s 高速撞击 4 cm 超薄软板（杨氏模量 \(E=10^6\text{ Pa}\)）场景中，引入内切中轴核心 \(C^2\) 对数势垒与广义坐标连续碰撞检测（CCD，Continuous Collision Detection），零有限元求解实现单子步与多子步全部 \(0\) 穿透、\(0\) 翻转，单子步耗时仅 <strong>\(0.92\text{ ms}\)</strong>（快于 <code>libuipc</code> <strong>\(5.01\times\)</strong>）。</li>
         <li><strong>六轴全尺度缩放定律与真实显存外推：</strong>同一套代码与同一套参数跑通 \(8.7\text{k}\to 102\text{ 万}\) 四面体网格加密（中位提速 <strong>\(10.52\times \to 216.12\times\)</strong>，缩放指数 \(\alpha=0.02\) 对比 <code>libuipc</code> \(0.64\) 与增广拉格朗日 IPC（AL-IPC）\(1.04\)）以及 \(N=4\to 512\) 物体（<strong>\(1{,}012\text{ 万}\)</strong> 四面体，\(0\) 翻转、\(0\) 内存溢出），GPU 峰值显存（VRAM，Video RAM）恒定在 <strong>\(0.61\text{–}0.64\text{ GiB}\)</strong>，相比 <code>libuipc</code> 的 \(4.84\text{–}10.99\text{ GiB}\)（实测至 \(N=64\)，\(N=512\) 外推 \(58.3\text{ GiB}\)）在实测区间节省 <strong>\(7.9\times\text{–}17\times\)</strong>，\(N=512\) 外推节省达 <strong>\(91\times\)</strong>。</li>
-        <li><strong>三维局部形变、模式消融与八家新增外部引擎：</strong>加入切向矢量模态后，接触区三维局部表面归一化均方误差（MSEN，Mean Squared Error Normalized，Romero 等人标准定义）降至 <strong>\(35.52\%\)</strong>（法向 \(19.78\%\)，不含本文仅法向消融项共 8 种非真值方法排 #5/8、降阶代理排 #1/2，优于全网格低预算 VBD 的 \(55.41\%\) 与 SOFA 全网格有限元的 \(101.04\%\)）；严格消融证明表面共旋 <code>modal_warping</code> 与模态辛积分 <code>newmark</code> 为各自维度的唯一帕累托胜出者；补齐 NVIDIA Newton 偏移几何接触（OGC，2025）、动态自适应时间步（DAT，2026）、OpenSim 4.6、SOFA v26.06.00 全网格 3D FEM，以及 2024–2026 顶会开源求解器 PPF Contact Solver（SIGGRAPH Asia 2024）、GCP（SIGGRAPH 2025）、ESP（SIGGRAPH Asia 2026）与 SORS（RoboSoft 2026）共 8 家外部实测基线，总计覆盖 38 项规范基线。</li>
+        <li><strong>三维局部形变、物理边界通用扩展与八家新增外部引擎：</strong>加入切向矢量模态后，接触区三维局部表面归一化均方误差（MSEN，Mean Squared Error Normalized，Romero 等人标准定义）降至 <strong>\(35.52\%\)</strong>（法向 \(19.78\%\)，不含本文仅法向消融项共 8 种非真值方法排 #5/8、降阶代理排 #1/2，优于全网格低预算 VBD 的 \(55.41\%\) 与 SOFA 全网格有限元的 \(101.04\%\)）；严格消融证明表面共旋 <code>modal_warping</code> 与模态辛积分 <code>newmark</code> 为各自维度的唯一帕累托胜出者；通用本构扩展将 \(O(K)\) Kelvin–Voigt 模态粘弹性位移误差压至 <strong>\(0.26\%\text{–}0.69\%\)</strong>（最高降幅 <strong>\(382\times\)</strong>）、Gent 链锁硬化在 \(J_m\ge 1.0, \varepsilon\le 0.40\) 全 16 格达 <strong>\(0.000\%\)</strong> 能量误差，通用三维 Barnett–Lothe / Stroh 各向异性压痕模量（\(1.30\text{–}1.77\text{ ms}\)）将 \(E_\parallel/E_\perp = 10\text{–}20\) 强各向异性误差由 \(49.09\% / 82.19\%\) 压至 <strong>\(17.54\% / 22.97\%\)</strong>（全 15 格均值 \(12.40\% \to 5.76\%\)）；补齐 NVIDIA Newton 偏移几何接触（OGC，2025）、动态自适应时间步（DAT，2026）、OpenSim 4.6、SOFA v26.06.00 全网格 3D FEM，以及 2024–2026 顶会开源求解器 PPF Contact Solver（SIGGRAPH Asia 2024）、GCP（SIGGRAPH 2025）、ESP（SIGGRAPH Asia 2026）与 SORS（RoboSoft 2026）共 8 家外部实测基线，总计覆盖 38 项规范基线。</li>
       </ul>
 
       <p class="small muted">下表汇总本周全部核心基准场景的评价指标、本文排名与同组第 1 名实测数值（箭头标明指标优向，所有排名均严格按同协议可比组统计）：</p>
@@ -1015,19 +1015,19 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
           </thead>
           <tbody>
             <tr>
-              <td>1. 强超弹性硬化（Gent 链锁参数 \(J_m=50\to 1.0\)，压深占球径 \(D\) 的 \(10\%\text{–}55\%\)）</td>
-              <td>\(J_m=1.0\)、压深 \(10\%\text{–}40\%\,D\) 时在线硬化修正将误差由 \(14.34\%\text{–}46.01\%\) 压至 \(7.96\%\text{–}20.83\%\)；压深 \(\ge 55\%\,D\) 触发链锁奇异</td>
-              <td>中等大应变（\(\le 40\%\,D\)）可扩展；链锁奇异为真实物理边界</td>
+              <td>1. 强超弹性硬化（Gent 链锁参数 \(J_m=\infty\to 1.0\)，压深 \(\varepsilon \in [0.10, 0.55]\)）</td>
+              <td>通用 Gent 偏应变能硬化扩展在 \(J_m\in\{\infty, 5.0, 2.0, 1.0\}\)、\(\varepsilon\in[0.1, 0.4]\) 全部 16 格 384 四面体三维有限元对照中将 Neo-Hookean 误差（最高 \(41.34\%\)）压至 <strong>\(0.000\%\)</strong>（\(0\) 翻转，\(J_m\to\infty\) 精确还原）；压深 \(\ge 55\%\,D\) 触发链锁奇异</td>
+              <td class="good">\(J_m\ge 1.0, \varepsilon\le 0.40\) 通用扩展已攻克；链锁奇异（\(\bar{I}_1-3\to J_m\)）保留为真实物理边界</td>
             </tr>
             <tr>
-              <td>2. 粘弹性（Kelvin–Voigt 阻尼时间 \(\beta\in[0.005, 0.10]\text{ s}\)）与 J2 塑性</td>
-              <td>\(K=40\) 阶模态空间（复杂度 \(O(K)\)）粘弹滞回误差仅 \(0.83\%\text{–}9.38\%\)（位移 L2 误差 \(0.71\%\text{–}5.60\%\)）；J2 塑性留下 \(26.63\%\text{–}70.61\%\) 永久压坑</td>
-              <td>粘弹性可直接以 \(O(K)\) 模态阻尼耦合；率无关 J2 塑性超出纯弹性接触势范围</td>
+              <td>2. 粘弹性（Kelvin–Voigt 阻尼时间 \(\beta_{\text{KV}}\in[0, 0.10]\text{ s}\)）与 J2 塑性</td>
+              <td>生产级 \(O(K)\) 模态 Kelvin–Voigt 粘弹积分器在 750 四面体三维有限元（\(K=40\)）中将位移 L2 误差由 \(7.53\%\text{–}99.88\%\) 压至 <strong>\(0.26\%\text{–}0.69\%\)</strong>（\(\beta=0.10\text{ s}\) 降幅 <strong>\(382\times\)</strong>），滞回环面积误差由 \(4.42\%\text{–}18.89\%\) 降至 <strong>\(0.37\%\text{–}0.91\%\)</strong>（\(0\) 翻转）；J2 塑性留下 \(26.63\%\text{–}70.61\%\) 永久压坑</td>
+              <td class="good">粘弹性已在 \(O(K)\) 模态空间通用攻克；率无关 J2 塑性永久压坑超出纯弹性接触势范围</td>
             </tr>
             <tr>
-              <td>3. 各向异性纤维材料（模量比 \(E_\parallel / E_\perp = 1\times \to 20\times\)）</td>
-              <td>模量比 \(2\text{–}5\) 时各向异性模态将误差压至 \(3.26\%\text{–}22.64\%\)；模量比 \(10\text{–}20\) 受限于各向同性半空间核（误差 \(4.07\%\text{–}82.19\%\)）</td>
-              <td>中等各向异性（\(\le 5\times\)）可直接扩展；极端各向异性需替换各向异性格林函数</td>
+              <td>3. 通用三维各向异性纤维材料（模量比 \(E_\parallel / E_\perp = 1\times \to 20\times\)，任意纤维角 \(0^\circ, 45^\circ, 90^\circ\)）</td>
+              <td>横观各向同性闭式快路径（750 四面体，模量比 \(1\to 10\)）将能量误差由 \(562.28\%\) 降至 <strong>\(26.27\%\)</strong>（<strong>\(21.4\times\)</strong>）；通用三维 Barnett–Lothe / Stroh 积分压痕模量 \(M(\mathbf{n})\)（\(1.30\text{–}1.77\text{ ms}\)，各向同性极限与 \(SO(3)\) 客观性误差 \(&lt;10^{-12}\)）配精确三维 P1 各向异性刚度装配，在 13,457 四面体真实软球上将 \(10\times / 20\times\) 平行纤维误差由各向同性半空间核的 \(49.09\% / 82.19\%\) 压至 <strong>\(17.54\% / 22.97\%\)</strong>（<strong>\(3.6\times\)</strong> 降幅），全 15 格均值由 \(12.40\%\) 降至 <strong>\(5.76\%\)</strong></td>
+              <td class="good">已突破各向同性半空间核上限，通用三维各向异性扩展至 \(E_\parallel/E_\perp = 20\times\) 任意方向</td>
             </tr>
             <tr>
               <td>4. 三维薄板屈曲（厚长比 \(t/L = 0.20 \to 0.01\)）</td>
@@ -1040,9 +1040,9 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 
       <figure>
         <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_cat7_physical_boundaries_visco_buckling.mp4"></video>
-        <figcaption>看点：展示真三维 Kelvin–Voigt 模态粘弹性滞回曲线（左）与超薄板 \(t/L \le 0.02\) 触发三维欧拉屈曲失稳（右）。结论：粘弹性可在 \(O(K)\) 模态空间直接高精度扩展（滞回误差 \(0.83\%\text{–}9.38\%\)），而薄壳后屈曲失稳为诚实界定的物理边界。</figcaption>
+        <figcaption>看点：展示真三维 Kelvin–Voigt 模态粘弹性滞回曲线（左）与超薄板 \(t/L \le 0.02\) 触发三维欧拉屈曲失稳（右）。结论：粘弹性、Gent 硬化与通用三维 Barnett–Lothe 各向异性均已实现零回退通用扩展（滞回面积误差 \(0.37\%\text{–}0.91\%\)、各向异性 15 格均值 \(5.76\%\)），而不可逆塑性、链锁奇异与薄壳后屈曲失稳为诚实界定的物理边界。</figcaption>
       </figure>
-      <p class="sec-takeaway">小结：切向矢量模态将三维表面 MSEN 压至 \(35.52\%\)（反超低预算 VBD 与 SOFA），消融确立 modal_warping 与 Newmark-β 为帕累托唯一胜出者，并在真三维网格上清晰划定链锁、塑性、强各向异性与屈曲边界。</p>
+      <p class="sec-takeaway">小结：切向矢量模态将三维表面 MSEN 压至 \(35.52\%\)（反超低预算 VBD 与 SOFA），消融确立 modal_warping 与 Newmark-β 为帕累托唯一胜出者；通用本构扩展已攻克 \(O(K)\) Kelvin–Voigt 粘弹性（误差 \(0.26\%\text{–}0.69\%\)）、Gent 硬化（\(0.000\%\)）与通用三维 Barnett–Lothe 各向异性接触（\(20\times\) 误差降至 \(22.97\%\)），同时诚实保留链锁奇异、J2 塑性与超薄壳后屈曲三条真实物理边界。</p>
 
       <!-- Section 5 -->
       <h2 id="s-5">5. 新增外部基线与全 38 基线总榜</h2>
@@ -1180,6 +1180,9 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <li>V. Modi, N. Sharp, O. Perel, S. Sueda, and D. I. W. Levin, “Simplicits: Mesh-Free, Geometry-Agnostic Elastic Simulation,” <em>ACM Transactions on Graphics</em>, 2024.</li>
         <li>S. L. Delp et al., “OpenSim: Open-Source Software to Create and Analyze Dynamic Simulations of Movement,” <em>IEEE Trans. Biomedical Engineering</em>, 2007; M. A. Sherman et al., “Simbody,” <em>Procedia IUTAM</em>, 2011.</li>
         <li>F. Faure, C. Duriez, H. Delingette, J. Allard, B. Gilles, S. Marchesseau, H. Talbot, H. Courtecuisse, G. Bousquet, I. Peterlik, and S. Cotin, “SOFA: A Multi-Model Framework for Interactive Physical Simulation,” <em>Soft Tissue Biomechanical Modeling for Computer Assisted Surgery</em>, 2012.</li>
+        <li>A. N. Gent, “A New Constitutive Relation for Rubber,” <em>Rubber Chemistry and Technology</em>, 69(1):59–61, 1996.</li>
+        <li>D. M. Barnett and J. Lothe, “Line Force Loadings on Anisotropic Half-Spaces and Wedges,” <em>Physica Norvegica</em>, 8:13–22, 1975; T. C. T. Ting, <em>Anisotropic Elasticity: Theory and Applications</em>, Oxford University Press, 1996.</li>
+        <li>J. J. Vlassak and W. D. Nix, “Measuring the Elastic Properties of Anisotropic Materials by Means of Indentation Experiments,” <em>Journal of the Mechanics and Physics of Solids</em>, 42(8):1223–1245, 1994; I. Argatov and G. Mishuris, “Indentation Testing of Anisotropic Materials,” <em>arXiv:1506.06919</em>, 2016.</li>
       </ol>
 
       <footer class="pagefoot">
