@@ -712,7 +712,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <div class="demo">
           <h4>线性混合蒙皮（LBS）软肢体包覆碰撞（全量 16 真求解器两段式 3D 多宫格）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_skinned_limb.mp4"></video>
-          <p>看点：4×4 全量 16 个真实独立求解器两段式对比（前段实时墙钟竞速、后段同物理时刻峰值包覆与回弹）。结论：接入固定根骨边界与 IPC \(C^2\) 体积保正势垒后，本文（\(8.44\text{ ms}\) / \(118.5\text{ Hz}\)，XY L2 \(34.1\%\) 非真值 #2/15，\(\min\det(F)=0.639\)，\(0\) 翻转）平滑包覆蓝球紧贴 FEM-IPC 真值，而 Simplicits 飞出画面、Newton VBD/OGC/DAT 穿穿球体（\(215\text{–}276\text{ mm}\)）、PureABD 僵直无弯曲、Winkler/Hertz/SOFA 深度穿透。</p>
+          <p>看点：4×4 全量 16 个真实独立求解器两段式对比（前段实时墙钟竞速、后段同物理时刻峰值包覆与回弹）。结论：接入固定根骨边界与 IPC \(C^2\) 体积保正势垒后，本文（\(8.44\text{ ms}\) / \(118.5\text{ Hz}\)，XY 末端 L2 \(34.14\%\) 非真值 #2/15，\(\min\det(F)=0.639\)，\(0\) 翻转）平滑包覆蓝球紧贴 FEM-IPC 真值，而 Simplicits 发散飞出画面（\(743.7\%\)）、Newton VBD/OGC/DAT 深度穿透球体（\(215\text{–}276\text{ mm}\)）、PureABD 僵直无弯曲（\(100.0\%\)）、Winkler/Hertz/SOFA 明显穿透（\(45\text{–}78\text{ mm}\)）。</p>
         </div>
         <div class="demo">
           <h4>5 骨 LBS 细长 C 形弯弧撞击凹马鞍（零样本）</h4>
@@ -1173,9 +1173,9 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 
       <div class="grid">
         <div class="demo">
-          <h4>场景 1 · 六齿尖锐齿轮–软环面非凸碰撞（全量 25 适用基线真实 3D 多宫格）</h4>
+          <h4>场景 1 · 六齿尖锐齿轮–软环面非凸碰撞（16 真求解器 + 4 组 2.5× 特写两段式 3D 多宫格）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/scene1_sharp_gear_25baselines_3dgrid.mp4"></video>
-          <p>看点：5×5 全量 25 个适用基线真实 3D 同屏对比尖齿撞击凹陷环面的接触与回弹过程。结论：本文在零未见训练条件下零穿透贴合 FEM-IPC 真值，快于全部体网格 FEM 求解器一个量级以上，同时避免刚体与罚函数基线的穿透与弹道失真。</p>
+          <p>看点：前段实时墙钟竞速 + 后段同物理时刻 16 个真实求解器同屏对比尖齿撞击凹陷环面的接触与回弹过程（底行附 4 组实时 \(2.5\times\) 尖齿接触特写）。结论：本文（\(15.0\text{ ms}\) / \(66.7\text{ Hz}\)，质心误差 \(5.67\%\)，\(0\) 穿透）在零未见训练条件下紧贴 FEM-IPC 真值（\(41.4\text{ ms}\)，提速 \(2.76\times\)），而 Newton VBD/OGC+DAT 误差达 \(50.0\%\text{–}62.1\%\)、Winkler/OpenSim/Hertz/BEM 深度穿透 \(95.9\text{–}111.6\text{ mm}\)、MuJoCo 弹道失真 \(90.1\%\text{–}250.0\%\)。</p>
         </div>
         <div class="demo">
           <h4>场景 2 · 高摩擦 1000× 软硬混堆多兔落盒（N=12，18 真引擎 + 2 组 2.0× 特写两段式实录）</h4>
@@ -1200,7 +1200,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <div class="demo">
           <h4>场景 6 · 悬臂蒙皮（LBS）软肢体大弯曲包覆碰撞（全量 16 真求解器两段式 3D 多宫格）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/scene6_lbs_limb_16baselines_3dgrid.mp4"></video>
-          <p>看点：4×4 全量 16 个真实独立求解器两段式对比（前段实时墙钟竞速、后段同物理时刻大弯曲包覆与回弹）。结论：本文（\(8.44\text{ ms}\) / \(118.5\text{ Hz}\)，XY L2 \(34.1\%\) #2/15，\(\min\det(F)=0.639\)，\(0\) 翻转）平滑包覆球体紧贴真值，显著优于穿穿球体的 Newton VBD/OGC/DAT（\(215\text{–}276\text{ mm}\)）、飞出画面的 Simplicits、僵直的 PureABD 与慢 \(17\times\) 的 Genesis FEM。</p>
+          <p>看点：4×4 全量 16 个真实独立求解器两段式对比（前段实时墙钟竞速、后段同物理时刻大弯曲包覆与回弹）。结论：本文（\(8.44\text{ ms}\) / \(118.5\text{ Hz}\)，快于真值 \(1.43\times\)，XY 末端 L2 \(34.14\%\) 非真值 #2/15，最大穿透 \(14.07\text{ mm}\) 贴合真值 \(15.17\text{ mm}\)，\(\min\det(F)=0.639\)，\(0\) 翻转）平滑包覆球体紧贴真值，显著优于深度穿透球体的 Newton VBD/OGC/DAT（\(215\text{–}276\text{ mm}\)）、发散飞出画面的 Simplicits（\(743.7\%\)）、僵直的 PureABD（\(100.0\%\)）、穿透的 Winkler/Hertz/SOFA（\(45\text{–}78\text{ mm}\)）与慢 \(17\times\) 的 Genesis FEM。</p>
         </div>
       </div>
 
