@@ -1207,7 +1207,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
       </div>
 
       <h3 id="s-5-2">5.2 统一主线跑至静止（Run-to-Rest）端到端核验套件（<code>check_demo_rest.py ALL PASS</code>）</h3>
-      <p>为消除固定步数截断与独立小程序口径偏差，以下 5 组 2026-12-29 新增演示全部由统一主线接触内核（<code>_pairs_contact_boundary_qp_batch</code> + 80 阶表面模态 + 同一组 5-seed 14D 权重，零人工阻尼、零独立接触公式）驱动，全部严格跑至真实物理静止（\(\max_i \|v_i\| &lt; 10^{-3} L/\text{s}\) 且 \(E_k / E_{k0} &lt; 10^{-4}\) 连续保持 \(0.5\text{ s}\)），画面叠字与单一数据源 <code>results.json</code> 逐项对齐，并通过 <code>check_demo_rest.py</code> 全项自动验收（<code>ALL PASS</code>）：</p>
+      <p>为消除固定步数截断与独立小程序口径偏差，以下 6 组 2026-12-29 新增演示（含 5 组 <code>check_demo_rest.py ALL PASS</code> 正向验证与 1 组如实标注边界的 Limitations 失败案例）全部由统一主线接触内核（<code>_pairs_contact_boundary_qp_batch</code> + 80 阶表面模态 + 同一组 5-seed 14D 权重，零人工阻尼、零独立接触公式）驱动，画面叠字与单一数据源 <code>results.json</code> 逐项对齐：</p>
 
       <div class="grid">
         <div class="demo">
@@ -1234,6 +1234,11 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
           <h4>C4 · 多体堆叠（\(N=4\) 未见软圆环，24,192 四面体，14D 权重 + 零人工阻尼）vs <code>libuipc</code> GT 跑至静止（<code>ALL PASS 5/5</code>）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/c4_multibody_4tori_rest_1229.mp4"></video>
           <p>看点：同一份无初穿多体金字塔堆叠场景（\(N=4\) 软圆环，共 24,192 四面体，\(E=3\times 10^5\text{ Pa}\)、\(\mu=0.6\)、\(\Delta t=0.015\text{ s}\)），本文默认加载正式 14D 权重且关闭一切人工阻尼（<code>linear_damping=0.0</code>），全程跑至静止（总时长 \(39.06\text{ s}\)，尾段帧差 \(0.01\)，叠字 \(11/11\) 精确匹配）。按多体统计口径汇报：终态堆高 <strong>\(8.11\text{ m}\)</strong> 贴合真值 <strong>\(7.44\text{ m}\)</strong>（相对偏差 \(+9.0\%\)），全程零翻转（\(\min\det(A)=0.9796\)），静止时间 \(22.16\text{ s}\)（真值 \(37.38\text{ s}\)）；如实说明在 24k 低四面体规模下本文单步中位 \(29.59\text{ ms}\) / 均值 \(35.07\text{ ms}\) 慢于真值（中位 \(12.45\text{ ms}\) / 均值 \(16.37\text{ ms}\)），高分辨率网格加速交叉点见 E3 基准。</p>
+        </div>
+        <div class="demo">
+          <h4>Limitations · 典型失败案例：12.5:1 柔细长梁落覆软圆环（如实展示 12-DoF 仿射全局弯曲边界）</h4>
+          <video controls muted loop playsinline preload="metadata" src="assets/videos/c4_limitations_slender_beam_rest_1229.mp4"></video>
+          <p>看点：将 \(10.0\times 0.8\times 1.2\text{ m}\)（长细比 \(12.5:1\)，\(E=1.5\times 10^5\text{ Pa}\)）柔细长梁自由落覆于软圆环上方，严格同参数对比 <code>libuipc</code> FEM-IPC 真值与 12-DoF 仿射本文（零特判、零人工阻尼）。结论（如实暴露方法边界）：真值中细长梁在圆环中央孔洞处产生明显的 U 形全局弹性弯曲下垂（跨中挠度 <strong>\(0.172\text{ m}\)</strong>，\(574\) 步静止于 \(8.13\text{ s}\)），而 12-DoF 仿射子空间原理上无法表示全局弯曲（跨中挠度 <strong>\(0.000\text{ m}\)</strong>，质心误差 \(6.87\%\)，且在圆环双缘出现微幅无阻尼摇摆，如实标注 <code>not_at_rest</code>）；此类大弯曲细长结构需按第 2.2 节接入锁定骨骼 LBS 子空间或双向模态惯性/局部旋转扩展。</p>
         </div>
       </div>
 
