@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-29 00:32 PST",
+  "updated_at": "2026-12-29 09:26 PST",
   "report_week_label": "Week 12–13",
   "notes": "Single-source-of-truth registry mapping Week 12-13 web numbers (including all 17 SIGGRAPH #4309 audited items) to exact on-disk JSON files and field paths. Derived speedups must compute from numerator/denominator in the same protocol.",
   "entries": {
@@ -129,6 +129,84 @@
       "ours_tangential_msen_pct": 52.04,
       "newton_vbd_3d_msen_pct": 1.98,
       "al_ipc_3d_msen_pct": 4.56
+    },
+    "e1_four_arm_showdown": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_4301_r1_contribution_1229/bench_4301_r1_four_arm_showdown.json",
+      "arm0_phys_med_pct": 39.92,
+      "arm1_const_med_pct": 29.74,
+      "arm2_lin4d_med_pct": 31.63,
+      "arm3_neural_med_pct": 17.98,
+      "ood14_neural_med_pct": 8.70,
+      "required_tokens": ["39.92%", "29.74%", "31.63%", "17.98%", "8.70%"]
+    },
+    "e1_scheme_a_freeze": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_scheme_a_freeze_1229/scheme_a_freeze_eval.json",
+      "shape_disjoint_5fold_med_pct": 18.97,
+      "ood14_mean_pct": 12.57,
+      "required_tokens": ["18.97\\%", "12.57\\%", "leakage_free=True"]
+    },
+    "e2_variational_consistency": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_e2_force_energy_drift_1229/e2_full_comparison.json + /nas/xiaoyingwang/Neural-IPC/outputs/final/e2_energy_consistency_1229/e2_results.json",
+      "fd_5pct_variational_pct": 1.42,
+      "fd_5pct_nonvariational_pct": 18.94,
+      "drift_1000step_neural_pct": 0.15,
+      "drift_1000step_drake_pct": 99.02,
+      "required_tokens": ["1.42%", "18.94%", "0.15%", "99.02%", "passive=True"]
+    },
+    "e3_mesh_crossover": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/e3_mesh_crossover_1229/e3_mesh_crossover_summary.json",
+      "ours_ms_median": 6.32,
+      "gt_ms_median": 50.76,
+      "speedup": 8.04,
+      "crossover_mean_tets": 4849,
+      "required_tokens": ["263,424", "50.76 / 54.91 / 57.10", "6.32 / 8.39 / 20.23", "8.04× / 6.55×"]
+    },
+    "e4_official_8engine": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/e4_official_8engine_summary_1229.json",
+      "ours_ms_median": 14.26,
+      "gt_ms_median": 14.35,
+      "speedup": 1.01,
+      "required_tokens": ["14.26", "49.12", "422.25", "536.79", "29.37%"]
+    },
+    "e5_bunny_ear_flop": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_e5_bunny_ear_flop_1229/full_summary.json",
+      "ours_ms_median": 1.158,
+      "gt_ms_median": 32.654,
+      "speedup": 28.2,
+      "surface_rmse_mm": 118.87,
+      "required_tokens": ["e5_bunny_ear_flop_rest_1229.mp4", "28.2", "118.87"]
+    },
+    "c4_articulated_gripper": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/demos/official/c4_articulated_gripper_torus_1229/results.json",
+      "com_rel_l2_pct": 1.92,
+      "required_tokens": ["c4_articulated_gripper_torus_1229.mp4", "1.92"]
+    },
+    "c4_lbs_dynamic_limb": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_lbs_dynamic_limb_1229/results.json",
+      "ours_ms_median": 0.152,
+      "gt_ms_median": 6.397,
+      "speedup": 42.16,
+      "required_tokens": ["c4_lbs_dynamic_limb_1229.mp4", "42.16"]
+    },
+    "c4_multibody_4tori": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/demos/official/c4_multibody_4tori_rest_1229/results.json",
+      "pile_h_ours_m": 8.11,
+      "pile_h_gt_m": 7.44,
+      "required_tokens": ["c4_multibody_4tori_rest_1229.mp4", "8.11", "7.44"]
+    },
+    "c4_oblique_friction_impact": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/demos/official/c4_oblique_friction_impact_rest_1229/results.json",
+      "ours_ms_median": 7.94,
+      "gt_ms_median": 10.85,
+      "speedup": 1.37,
+      "required_tokens": ["c4_oblique_friction_impact_rest_1229.mp4", "7.94", "11.01"]
+    },
+    "r2_gt_convergence": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_4302_gt_convergence_1229/gt_convergence_summary.json",
+      "dt_fine_com_pct": 0.016,
+      "tol_fine_com_pct": 0.002,
+      "mesh_fine_com_pct": 1.531,
+      "required_tokens": ["0.041%", "0.016%", "0.002%", "1.531%"]
     }
   }
 }
