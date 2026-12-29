@@ -1207,7 +1207,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
       </div>
 
       <h3 id="s-5-2">5.2 统一主线跑至静止（Run-to-Rest）端到端核验套件（<code>check_demo_rest.py ALL PASS</code>）</h3>
-      <p>为消除固定步数截断与独立小程序口径偏差，以下 4 组 2026-12-29 新增演示全部由统一主线接触内核（<code>_pairs_contact_boundary_qp_batch</code> + 80 阶表面模态 + 同一组 5-seed 14D 权重，零人工阻尼、零独立接触公式）驱动，全部严格跑至真实物理静止（\(\max_i \|v_i\| &lt; 10^{-3} L/\text{s}\) 且 \(E_k / E_{k0} &lt; 10^{-4}\) 连续保持 \(0.5\text{ s}\)），画面叠字与单一数据源 <code>results.json</code> 逐项对齐，并通过 <code>check_demo_rest.py</code> 全项自动验收（<code>ALL PASS</code>）：</p>
+      <p>为消除固定步数截断与独立小程序口径偏差，以下 5 组 2026-12-29 新增演示全部由统一主线接触内核（<code>_pairs_contact_boundary_qp_batch</code> + 80 阶表面模态 + 同一组 5-seed 14D 权重，零人工阻尼、零独立接触公式）驱动，全部严格跑至真实物理静止（\(\max_i \|v_i\| &lt; 10^{-3} L/\text{s}\) 且 \(E_k / E_{k0} &lt; 10^{-4}\) 连续保持 \(0.5\text{ s}\)），画面叠字与单一数据源 <code>results.json</code> 逐项对齐，并通过 <code>check_demo_rest.py</code> 全项自动验收（<code>ALL PASS</code>）：</p>
 
       <div class="grid">
         <div class="demo">
@@ -1229,6 +1229,11 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
           <h4>C4 · 锁定骨骼表面模态 LBS 动态软肢体 vs <code>libuipc</code> GT 跑至静止（<code>ALL PASS 5/5</code>）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/c4_lbs_dynamic_limb_1229.mp4"></video>
           <p>看点：在锁定骨骼自由度下重新计算表面模态并接入统一接触势能与链式法则的 LBS 动态软肢体落地碰障对照（叠字 \(10/10\) 精确匹配）。实测结果：相对 <code>libuipc</code> FEM-IPC 真值（中位 \(6.397\text{ ms}\) / 均值 \(6.086\text{ ms}\)，最大穿透 \(0.0\text{ mm}\)），本文实现中位单步 <strong>\(0.152\text{ ms}\)</strong>（均值 \(0.146\text{ ms}\)，提速 <strong>\(42.16\times\)</strong>），全网格表面 RMSE 仅 <strong>\(7.174\text{ mm}\)</strong>（优于无接触运动学基线的 \(8.022\text{ mm}\)）且地面穿透严格为 <strong>\(0.0\text{ mm}\)</strong>（对比无接触基线穿透 \(36.61\text{ mm}\)）。</p>
+        </div>
+        <div class="demo">
+          <h4>C4 · 多体堆叠（\(N=4\) 未见软圆环，24,192 四面体，14D 权重 + 零人工阻尼）vs <code>libuipc</code> GT 跑至静止（<code>ALL PASS 5/5</code>）</h4>
+          <video controls muted loop playsinline preload="metadata" src="assets/videos/c4_multibody_4tori_rest_1229.mp4"></video>
+          <p>看点：同一份无初穿多体金字塔堆叠场景（\(N=4\) 软圆环，共 24,192 四面体，\(E=3\times 10^5\text{ Pa}\)、\(\mu=0.6\)、\(\Delta t=0.015\text{ s}\)），本文默认加载正式 14D 权重且关闭一切人工阻尼（<code>linear_damping=0.0</code>），全程跑至静止（总时长 \(39.06\text{ s}\)，尾段帧差 \(0.01\)，叠字 \(11/11\) 精确匹配）。按多体统计口径汇报：终态堆高 <strong>\(8.11\text{ m}\)</strong> 贴合真值 <strong>\(7.44\text{ m}\)</strong>（相对偏差 \(+9.0\%\)），全程零翻转（\(\min\det(A)=0.9796\)），静止时间 \(22.16\text{ s}\)（真值 \(37.38\text{ s}\)）；如实说明在 24k 低四面体规模下本文单步中位 \(29.59\text{ ms}\) / 均值 \(35.07\text{ ms}\) 慢于真值（中位 \(12.45\text{ ms}\) / 均值 \(16.37\text{ ms}\)），高分辨率网格加速交叉点见 E3 基准。</p>
         </div>
       </div>
 
