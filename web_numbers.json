@@ -175,12 +175,15 @@
       "required_tokens": ["14.26", "49.12", "422.25", "536.79", "29.37%"]
     },
     "e5_bunny_ear_flop": {
-      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_e5_bunny_ear_flop_1229/full_summary.json",
-      "ours_ms_median": 1.158,
-      "gt_ms_median": 32.654,
-      "speedup": 28.2,
-      "surface_rmse_mm": 118.87,
-      "required_tokens": ["e5_bunny_ear_flop_rest_1229.mp4", "28.2", "118.87"]
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_t8_soft_bunny_twoway_1229/full_summary.json",
+      "ours_ms_median": 5.055,
+      "gt_ms_median": 75.584,
+      "speedup": 14.95,
+      "ear_flop_rel_l2_pct": 29.9,
+      "peak_err_pct": 12.46,
+      "surface_rmse_mm": 1.65,
+      "rest_ratio": 1.284,
+      "required_tokens": ["e5_bunny_ear_flop_rest_1229.mp4", "14.95", "29.90", "12.46", "1.65", "1.284"]
     },
     "c4_articulated_gripper": {
       "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/demos/official/c4_articulated_gripper_gravity_1229/results.json",
