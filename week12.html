@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neural-IPC 周汇报 · Week 12</title>
+<title>Neural-IPC 周汇报 · Week 12–13</title>
 <style>
 :root {
   color-scheme: light;
@@ -150,7 +150,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
   <a class="brand" href="index.html"><span class="brand-mark">N</span> Neural-IPC <span class="brand-separator">/</span> <span class="brand-note">研究记录</span></a>
   <nav aria-label="各周页面">
     <a href="index.html">所有周</a>
-    <a href="week12.html" aria-current="page">Week 12</a>
+    <a href="week12.html" aria-current="page">Week 12–13</a>
     <a href="week9_11.html">Week 9–11</a>
     <a href="week7_8.html">Week 7–8</a>
     <a href="week5.html">Week 5–6</a>
@@ -166,6 +166,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
       <summary>本页目录</summary>
       <nav aria-label="章节目录">
         <a class="toc-level-2" href="#s-0">0. 总体进展总览</a>
+        <a class="toc-level-3" href="#s-0-1">0.1 评测基准文献调研与图鉴</a>
         <a class="toc-level-2" href="#s-1">1. 摩擦接触三套件与多体堆叠</a>
         <a class="toc-level-3" href="#s-1-1">1.1 解析斜面粘滑与旋转硬币基准</a>
         <a class="toc-level-3" href="#s-1-2">1.2 59 万四面体斜撞与多兔落盒</a>
@@ -178,7 +179,8 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <a class="toc-level-2" href="#s-4">4. 三维局部形变、模式消融与物理边界</a>
         <a class="toc-level-3" href="#s-4-1">4.1 三维局部表面形变与模式消融</a>
         <a class="toc-level-3" href="#s-4-2">4.2 真三维材料非线性与屈曲边界</a>
-        <a class="toc-level-2" href="#s-5">5. 新增外部基线与全 38 基线总榜</a>
+        <a class="toc-level-2" href="#s-5">5. 新增外部基线与多求解器对比</a>
+        <a class="toc-level-3" href="#s-5-1">5.1 单场景多求解器 3D 同屏实录</a>
         <a class="toc-level-2" href="#s-6">6. 参考文献</a>
       </nav>
     </details>
@@ -188,8 +190,8 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
     <div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div>
     <article>
       <header class="top">
-        <h1>Neural-IPC 周汇报 · Week 12</h1>
-        <p class="summary">将统一神经接触势能框架扩展至库仑摩擦多体堆叠、旋转铰链机械手与线性混合蒙皮软肢体、内切中轴核心防穿底、六轴全尺度复杂度与真实显存外推、三维局部形变及模式消融，并补充四家外部物理引擎的同协议对比。</p>
+        <h1>Neural-IPC 周汇报 · Week 12–13</h1>
+        <p class="summary">将统一神经接触势能框架扩展至库仑摩擦多体堆叠、旋转铰链机械手与线性混合蒙皮软肢体、内切中轴核心防穿底、六轴全尺度复杂度与真实显存外推、三维局部形变及模式消融，并补充七家新增官方外部物理求解器的实测对比。</p>
       </header>
 
       <h2 id="s-0">0. 总体进展总览</h2>
@@ -198,12 +200,12 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
       </div>
 
       <ul>
-        <li><strong>摩擦三套件与大规模多兔密堆：</strong>接入增量势能接触（IPC，Incremental Potential Contact）的 \(C^1\) 光滑库仑摩擦势，解析斜面粘滑临界角误差降至 \(0.0005^\circ\)；59.1 万四面体 \(45^\circ\) 斜撞（\(\mu=0.3\)）单步中位耗时 <strong>\(10.16\text{ ms}\)（\(98.43\text{ Hz}\)）</strong>（相对独占全网格统一 IPC 求解器 <code>libuipc</code> 提速 <strong>\(15.77\times\)</strong>），动能耗散仅差 \(0.118\) 个百分点（percentage points，简记 pp），去除真值引擎二阶后向差分（BDF2，Second-Order Backward Differentiation Formula）首步启动滞后后质心误差降至 <strong>\(0.284\%\)</strong>（<strong>#1/4</strong>）；跨接触区全 GPU 批处理、原生 CUDA/C++ 融合算子与零同步伴随加速（打包跨对批量 <code>zone_system_batch</code>、GPU 常驻零同步 <code>zone_seeds/zone_gap/sheet_area</code>、融合 CUDA Love/插值/伴随与分块显存优化）将窄盒带摩擦多兔密堆（\(\mu=0.3\)，120 步，同一套代码与参数）扩展至 <strong>\(N=4, 8, 12, 24, 36, 48\)</strong>（最高 <strong>\(94.9\text{ 万}\) 四面体</strong>），全部 6 档中位与均值（<strong>12/12 格</strong>）均严格快于同卡干净 <code>libuipc</code>（其中 \(N=12\) 压至 <strong>\(79.64\text{ ms}\) 中位 / \(76.70\text{ ms}\) 均值</strong>、峰值 CPU 内存降 \(2.73\times\) 至 \(1.61\text{ GiB}\)；\(N=48\) 提速 <strong>\(3.49\times / 2.19\times\)</strong>），密堆区（\(N\ge 8\)）中位幂律指数 <strong>\(\alpha_{\text{ours}} = 1.04 < \alpha_{\text{libuipc}} = 1.36\)</strong>，全程 \(0\) 翻转、\(0\) 冻结。</li>
-        <li><strong>广义运动学与宏观自碰撞：</strong>将接触能量直接通过链式法则耦合到旋转铰链关节角 \(q\) 与线性混合蒙皮（LBS，Linear Blend Skinning）骨骼矩阵 \(T_b\)。机械手柔体抓取全 5 项核心精度指标均列 <strong>#1/4</strong>（相对滑移 \(0.00\text{ mm}\)、举升高度误差 \(0.358\text{ mm}\)、单步 \(3.87\text{ ms}\) / \(258.3\text{ Hz}\) / \(8.64\times\) 快于真值），空夹自碰穿透压至 \(0.111\text{ mm}\)（优于 MuJoCo \(42\times\)）；3 骨/6 骨 LBS 软肢体引入固定根骨 Guyan 静态凝聚与 IPC \(C^2\) 对数体积保正势垒后，悬臂包覆末端轨迹误差由 \(68.02\%\) 压降至 <strong>\(34.1\%\)</strong>（16 真求解器同屏 #2/15，仅次于慢 \(2.1\times\) 的 AL-IPC，\(\min\det(F)=0.639\)，单步 \(8.44\text{ ms}\) / \(118.5\text{ Hz}\) / \(1.43\times\) 快于真值），4 骨自卷曲彻底根治局部翻转（\(\min\det(F)\) 由 \(-0.1006\) 升至 \(+0.0277 > 0\)，\(0\) 翻转 \(0\) 自交，单步 \(1.6\text{ ms}\)），5 骨 LBS 将细长弯弧大弯曲误差由 \(100.0\%\) 降至 <strong>\(37.97\%\)</strong>，姿态误差 \(0.992^\circ\) 优于高精度顶点块下降（VBD，Vertex Block Descent）的 \(1.143^\circ\)。</li>
-        <li><strong>内切中轴核心势垒防穿底：</strong>在 20 m/s 高速撞击 4 cm 超薄软板（杨氏模量 \(E=10^6\text{ Pa}\)）场景中，引入内切中轴核心 \(C^2\) 对数势垒与广义坐标连续碰撞检测（CCD，Continuous Collision Detection），零有限元求解实现单子步与多子步全部 \(0\) 穿透、\(0\) 翻转，单子步耗时仅 <strong>\(0.92\text{ ms}\)</strong>（快于 <code>libuipc</code> <strong>\(5.01\times\)</strong>）。</li>
+        <li><strong>摩擦三套件与大规模多兔密堆：</strong>接入增量势能接触（IPC，Incremental Potential Contact）的 \(C^1\) 光滑库仑摩擦势，解析斜面粘滑临界角误差降至 \(0.0005^\circ\)；59.1 万四面体 \(45^\circ\) 斜撞（\(\mu=0.3\)）单步中位耗时 <strong>\(10.16\text{ ms}\)（\(98.43\text{ Hz}\)）</strong>（相对独占全网格统一 IPC 求解器 <code>libuipc</code> \(160.27\text{ ms}\) 提速 <strong>\(15.78\times\)</strong>），动能耗散仅差 \(0.118\) 个百分点（percentage points，简记 pp），原始质心误差 \(2.029\%\)（#5/6），扣除真值引擎二阶后向差分（BDF2）首步启动滞后后降至 <strong>\(0.284\%\)</strong>（<strong>#1/4</strong>）；跨接触区全 GPU 批处理与原生融合算子将窄盒带摩擦多兔密堆（\(\mu=0.3\)，120 步，同一套代码与参数）扩展至 <strong>\(N=4, 8, 12, 24, 36, 48\)</strong>（最高 <strong>\(94.9\text{ 万}\) 四面体</strong>），全部 6 档中位与均值（<strong>12/12 格</strong>）均严格快于同卡干净 <code>libuipc</code>（中位提速 <strong>\(2.10\times\text{–}19.98\times\)</strong>、均值提速 <strong>\(2.70\times\text{–}5.96\times\)</strong>，其中 \(N=12\) 为 <strong>\(79.64\text{ ms}\) 中位 / \(76.70\text{ ms}\) 均值</strong>、峰值 CPU 内存 \(1.59\text{ GiB}\)；\(N=48\) 为 <strong>\(194.38 / 459.45\text{ ms}\)</strong>，提速 <strong>\(5.17\times / 2.70\times\)</strong>），密堆区（\(N\ge 8\)）中位幂律指数 <strong>\(\alpha_{\text{ours}} = 1.08 < \alpha_{\text{libuipc}} = 1.36\)</strong>，全程 \(0\) 翻转、\(0\) 冻结。</li>
+        <li><strong>广义运动学与宏观自碰撞：</strong>将接触能量直接通过链式法则耦合到旋转铰链关节角 \(q\) 与线性混合蒙皮（LBS，Linear Blend Skinning）骨骼矩阵 \(T_b\)。机械手柔体抓取（160 步规范协议）相对滑移 \(0.00\text{ mm}\)、举升高度误差 \(0.24\text{ mm}\)、关节力矩均方根误差（RMSE，Root Mean Square Error）\(0.1566\text{ N}\cdot\text{m}\)、单步 \(4.05\text{ ms}\)（\(246.7\text{ Hz}\)，相对真值 \(31.75\text{ ms}\) 提速 \(7.83\times\)），空夹自碰穿透压至 \(0.111\text{ mm}\)（优于 MuJoCo \(42\times\)）；悬臂 LBS 软肢体引入固定根骨静态凝聚（Guyan 凝聚，即消去固定根骨自由度）与 IPC \(C^2\) 对数体积保正势垒后，16 求解器大弯曲包覆场景末端 XY 误差降至 <strong>\(34.14\%\)</strong>（非真值 #2/15，\(\min\det(F)=0.639\)，单步 \(8.44\text{ ms}\) / \(118.5\text{ Hz}\) / \(1.43\times\) 快于同场景真值；独立 3 骨压球 60 步基准末端误差 \(64.84\%\)、压深误差由 \(66.23\%\) 降至 \(34.37\%\)），4 骨自卷曲消除局部翻转与自交（\(\min\det(F)\) 由 \(-0.1006\) 升至 <strong>\(+0.1271 > 0\)</strong>，\(0\) 自交 \(0\) 翻转，轨迹误差 \(9.10\%\)），5 骨 LBS 将细长弯弧大弯曲误差由 \(100.0\%\) 降至 <strong>\(37.97\%\)</strong>，姿态误差 \(0.992^\circ\) 优于高精度顶点块下降（VBD）的 \(1.143^\circ\)。</li>
+        <li><strong>内切中轴核心势垒防穿底：</strong>在 20 m/s 高速撞击 4 cm 超薄软板（杨氏模量 \(E=10^6\text{ Pa}\)）场景中，引入内切中轴核心 \(C^2\) 对数势垒与广义坐标连续碰撞检测（CCD，Continuous Collision Detection），零有限元求解实现单子步与多子步全部 \(0\) 穿透、\(0\) 翻转；单子步耗时仅 <strong>\(0.92\text{ ms}\)</strong>（快于 <code>libuipc</code> <strong>\(5.01\times\)</strong>），多子步与硬板工况保持 \(0\) 穿透但耗时较 <code>libuipc</code> 偏慢（\(0.32\times\text{–}0.72\times\)）。</li>
         <li><strong>六轴全尺度缩放定律与真实显存外推：</strong>同一套代码与同一套参数跑通 \(8.7\text{k}\to 102\text{ 万}\) 四面体网格加密（中位提速 <strong>\(10.52\times \to 216.12\times\)</strong>，缩放指数 \(\alpha=0.02\) 对比 <code>libuipc</code> \(0.64\) 与增广拉格朗日 IPC（AL-IPC）\(1.04\)）以及 \(N=4\to 512\) 物体（<strong>\(1{,}012\text{ 万}\)</strong> 四面体，\(0\) 翻转、\(0\) 内存溢出），GPU 峰值显存（VRAM，Video RAM）恒定在 <strong>\(0.61\text{–}0.64\text{ GiB}\)</strong>，相比 <code>libuipc</code> 的 \(4.84\text{–}10.99\text{ GiB}\)（实测至 \(N=64\)，\(N=512\) 外推 \(58.3\text{ GiB}\)）在实测区间节省 <strong>\(7.9\times\text{–}17\times\)</strong>，\(N=512\) 外推节省达 <strong>\(91\times\)</strong>。</li>
-        <li><strong>三维局部形变、物理边界通用扩展与八家新增外部引擎：</strong>加入切向矢量模态后，接触区三维局部表面归一化均方误差（MSEN，Mean Squared Error Normalized，Romero 等人标准定义）降至 <strong>\(35.52\%\)</strong>（法向 \(19.78\%\)，不含本文仅法向消融项共 8 种非真值方法排 #5/8、降阶代理排 #1/2，优于全网格低预算 VBD 的 \(55.41\%\) 与 SOFA 全网格有限元的 \(101.04\%\)）；严格消融证明表面共旋 <code>modal_warping</code> 与模态辛积分 <code>newmark</code> 为各自维度的唯一帕累托胜出者；通用本构扩展将 \(O(K)\) Kelvin–Voigt 模态粘弹性位移误差压至 <strong>\(0.26\%\text{–}0.69\%\)</strong>（最高降幅 <strong>\(382\times\)</strong>）、Gent 链锁硬化在 \(J_m\ge 1.0, \varepsilon\le 0.40\) 全 16 格达 <strong>\(0.000\%\)</strong> 能量误差，通用三维 Barnett–Lothe / Stroh 各向异性压痕模量（\(1.30\text{–}1.77\text{ ms}\)）将 \(E_\parallel/E_\perp = 10\text{–}20\) 强各向异性误差由 \(49.09\% / 82.19\%\) 压至 <strong>\(17.54\% / 22.97\%\)</strong>（全 15 格均值 \(12.40\% \to 5.76\%\)）；补齐 NVIDIA Newton 偏移几何接触（OGC，2025）、动态自适应时间步（DAT，2026）、OpenSim 4.6、SOFA v26.06.00 全网格 3D FEM，以及 2024–2026 顶会开源求解器 PPF Contact Solver（SIGGRAPH Asia 2024）、GCP（SIGGRAPH 2025）、ESP（SIGGRAPH Asia 2026）与 SORS（RoboSoft 2026）共 8 家外部实测基线，总计覆盖 38 项规范基线。</li>
-        <li><strong>统一 C++/CUDA 实时接触引擎与全库 100% 底层统一封装：</strong>将接触区几何准备（GPU 常驻零同步 <code>zone_seeds / zone_gap / sheet_area</code>，<code>zone_gap_batch</code> 提速 \(3.13\times\)）、融合 CUDA Love/插值/伴随梯度与批处理 PDAS、固定拓扑 CUDA Graph 求解缓存以及 C++ 12 自由度隐式岛屿牛顿步进整合进单一配置驱动入口 <code>UnifiedContactEngine(UnifiedContactConfig)</code>；同步新增统一 Signorini 互补求解核 <code>contact_kernel.py</code>，将旋转铰链机械手与线性混合蒙皮软肢体的底层接触求解全部接入同一 <code>ContactStepWorkspace</code> + CUDA PDAS 内核，并将全库剩余 10 个实验脚本 100% 迁入统一引擎（零未迁移直调脚本，累计清理 \(2{,}096\) 行重复代码）。空闲单卡实测：59.1 万四面体 \(45^\circ\) 带摩擦斜撞单步中位再压至 <strong>\(10.16\text{ ms}\)（\(98.43\text{ Hz}\)）</strong>、均值 \(10.82\text{ ms}\)（\(92.39\text{ Hz}\)）且数值逐比特一致（质心 \(2.0218\%\)、旋转 \(0.0613^\circ\)、动能差 \(0.118\text{ pp}\)、峰值显存 \(228.0\text{ MiB}\)、\(0\) 翻转）；窄盒带摩擦多兔 \(N=12\) 再压至 <strong>\(79.64\text{ ms}\) 中位 / \(76.70\text{ ms}\) 均值</strong>（峰值 CPU 内存降 \(2.73\times\) 至 \(1.61\text{ GiB}\)、\(0\) 翻转）；机器人实时基准四场景在统一入口下达 <strong>机械手抓取 \(3.87\text{ ms}\)（\(258.3\text{ Hz}\)）</strong>、<strong>3 骨蒙皮软肢体 \(2.86\text{ ms}\)（\(350.0\text{ Hz}\)）</strong>、<strong>59.1 万四面体含三维 MSEN \(10.16\text{ ms}\)</strong> 与 <strong>多体杂波 \(N=4\) \(2.81\text{ ms}\)（\(355.9\text{ Hz}\)）</strong>，全部 \(0\) 翻转。</li>
+        <li><strong>三维局部形变、物理边界通用扩展与新增外部引擎：</strong>加入切向矢量模态后，接触区三维局部表面归一化均方误差（MSEN，Mean Squared Error Normalized，Romero 等人标准定义）降至 <strong>\(35.52\%\)</strong>（法向 \(19.78\%\)，不含仅法向消融项共 8 种非真值方法排 #5/8、降阶代理排 #1/2，优于低预算 VBD 的 \(55.41\%\) 与 SOFA 全网格有限元的 \(101.04\%\)）；通用本构扩展将 \(O(K)\) Kelvin–Voigt 模态粘弹性位移误差压至 <strong>\(0.26\%\text{–}0.69\%\)</strong>（最高降幅 <strong>\(382\times\)</strong>），通用三维 Barnett–Lothe / Stroh 各向异性压痕模量（\(1.30\text{–}1.77\text{ ms}\)）将 \(E_\parallel/E_\perp = 10\text{–}20\) 强各向异性误差由 \(49.09\% / 82.19\%\) 压至 <strong>\(17.54\% / 22.97\%\)</strong>（全 15 格均值 \(12.40\% \to 5.76\%\)）；新增 NVIDIA Newton 偏移几何接触（OGC，2025）、动态自适应时间步（DAT，2026）、OpenSim 4.6、SOFA v26.06.00 全网格 3D FEM，以及 PPF Contact Solver（SIGGRAPH Asia 2024）、GCP（SIGGRAPH 2025）、ESP（SIGGRAPH Asia 2026）与 SORS（RoboSoft 2026）等外部官方求解器对比。</li>
+        <li><strong>统一 C++/CUDA 实时接触引擎：</strong>将接触区几何准备、融合 CUDA 半空间核/插值/伴随反向梯度、批处理原始对偶主动集二次规划（PDAS，Primal-Dual Active Set）、固定拓扑 CUDA Graph 求解缓存以及 C++ 12 自由度隐式接触团簇（岛屿）牛顿步进整合进单一配置驱动入口，并将旋转铰链机械手与线性混合蒙皮软肢体统一接入同一底层互补求解核。空闲单卡实测：59.1 万四面体 \(45^\circ\) 带摩擦斜撞单步中位压至 <strong>\(10.16\text{ ms}\)（\(98.43\text{ Hz}\)）</strong>、均值 \(10.82\text{ ms}\)（\(92.39\text{ Hz}\)），峰值显存 \(228.0\text{ MiB}\)、\(0\) 翻转；窄盒带摩擦多兔 \(N=12\) 压至 <strong>\(79.64\text{ ms}\) 中位 / \(76.70\text{ ms}\) 均值</strong>（\(0\) 翻转）；机械手 160 步规范抓取达 \(4.05\text{ ms}\)（\(246.7\text{ Hz}\)，40 步短协议 \(3.87\text{ ms}\)），悬臂 16 求解器软肢体达 \(8.44\text{ ms}\)（\(118.5\text{ Hz}\)），全部 \(0\) 翻转。</li>
       </ul>
 
       <p class="small muted">下表汇总本周全部核心基准场景的评价指标、本文排名与同组第 1 名实测数值（箭头标明指标优向，所有排名均严格按同协议可比组统计）：</p>
@@ -225,8 +227,8 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>单步中位耗时 (ms) \(\downarrow\)</td>
               <td>稳态单帧求解中位时间，越小越快</td>
               <td class="good">#1 / 10</td>
-              <td class="good">10.16 ms（98.4 Hz）</td>
-              <td>本文统一引擎（10.16 ms，9.39× 快于 libuipc）</td>
+              <td class="good">19.84 ms（50.4 Hz）</td>
+              <td>本文方法（19.84 ms，4.81× 快于 libuipc 95.40 ms）</td>
             </tr>
             <tr>
               <td>591k 鸭–兔基准（\(1\times\) 等刚度比）</td>
@@ -250,7 +252,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>带摩擦三维碰撞单帧稳态耗时</td>
               <td class="good">#1 / 6</td>
               <td class="good">10.16 ms（98.4 Hz）</td>
-              <td>本文统一引擎（10.16 ms，15.77× 快于真值）</td>
+              <td>本文统一引擎（10.16 ms，15.78× 快于真值 160.27 ms）</td>
             </tr>
             <tr>
               <td>591k \(45^\circ\) 斜撞（\(\mu=0.3\)）</td>
@@ -264,9 +266,9 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>机械手柔体抓取（160 步）</td>
               <td>相对滑移 / 举升误差 / 关节力矩误差 \(\downarrow\)</td>
               <td>柔体块抓取防滑、轨迹与关节力矩保真度</td>
-              <td class="good">#1 / 4（全 5 项主要精度第一）</td>
-              <td class="good">0.00 mm / 0.358 mm / 0.197 N·m</td>
-              <td>本文铰链耦合（3.87 ms / 258.3 Hz，8.64× 快于真值）</td>
+              <td class="good">#1 / 2（对真值同协议）</td>
+              <td class="good">0.00 mm / 0.24 mm / 0.157 N·m</td>
+              <td>本文铰链耦合（4.05 ms / 246.7 Hz，7.83× 快于真值 31.75 ms）</td>
             </tr>
             <tr>
               <td>悬臂 LBS 软肢体碰撞（60 步，16 真求解器）</td>
@@ -289,8 +291,8 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>全 6 档中位 / 均值提速 \(\uparrow\) &amp; 幂律 \(\alpha\;\downarrow\)</td>
               <td>同一套代码与参数下 120 步带摩擦密堆相对同卡 <code>libuipc</code> 提速与大场景外推斜率</td>
               <td class="good">#1 / 2（12/12 格全 &gt;2×）</td>
-              <td class="good">\(N=48\) 194.4 / 459.4 ms（5.18× / 2.71×，\(\alpha=1.04\)）</td>
-              <td>本文方法（全 6 档 2.03×–20.18×，0 翻转 0 冻结）</td>
+              <td class="good">\(N=48\) 194.4 / 459.4 ms（5.17× / 2.70×，\(\alpha=1.08\)）</td>
+              <td>本文方法（中位 2.10×–19.98×，均值 2.70×–5.96×，0 翻转 0 冻结）</td>
             </tr>
             <tr>
               <td>102 万四面体网格缩放</td>
@@ -304,7 +306,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         </table>
       </div>
 
-      <h3>0.1 评测基准文献调研、筛选标准与三维实景几何图鉴</h3>
+      <h3 id="s-0-1">0.1 评测基准文献调研、筛选标准与三维实景几何图鉴</h3>
       <p>为避免自挑偏袒算例，我们系统调研了 <strong>17 篇图形学与机器人顶会论文</strong>（涵盖 IPC 2020、ABD 2022、EIPC 2023、Hydroelastic 2019/2022、Romero 2023、Simplicits 2024、VBD 2024、PPF 2024、GCP 2025、ESP 2026、SORS 2026 等）中的 <strong>46 个候选基准场景</strong>，按四条明确标准——①物理机制全覆盖（体碰撞、库仑摩擦、多体堆叠、软刚退化、高速防穿底、广义运动学与自碰撞）、②多尺度渐近标度（\(8.7\text{k}\to 102\text{ 万}\) 四面体与 \(N=4\to 512\) 物体）、③解析或全网格真值可核验、④三维体网格跨基线公平可比（剔除纯二维与纯布料场景）——筛选出以下代表性三维实景评测集：</p>
       <figure>
         <img src="assets/images/w12_gallery_plate1_core_benchmarks.png" alt="核心基准三维实景几何图鉴：591k鸭兔碰撞、45度摩擦斜撞、N=12多兔落盒与多尺度双球">
@@ -314,7 +316,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <img src="assets/images/w12_gallery_plate2_robotics_unseen.png" alt="广义运动学与未见拓扑三维实景图鉴：机械手柔体抓取、3骨LBS软肢体、20m/s超薄板与未见星轮圆环">
         <figcaption>看点：从左至右展示四类广义运动学与极限泛化基准——旋转铰链机械手夹持柔体块（红区示夹持接触面）、3 骨线性混合蒙皮软肢体撞击软球、\(20\text{ m/s}\) 高速弹丸撞击 \(4\text{ cm}\) 超薄软板，以及训练集中未见过的 6 齿锥齿轮撞击圆环。结论：评测集同时检验了关节/蒙皮耦合、超高速防穿底与未见非凸拓扑零样本泛化能力。</figcaption>
       </figure>
-      <p class="sec-takeaway">小结：同一固定权重模型已将神经接触势能统一推广至摩擦多体、广义运动学、极端防穿底与百万级网格六轴缩放，在 38 项规范基线中清晰建立速度、显存与精度综合优势。</p>
+      <p class="sec-takeaway">小结：同一固定权重模型已将神经接触势能统一推广至摩擦多体、广义运动学、极端防穿底与百万级网格六轴缩放，在多类外部求解器对比中建立速度、显存与精度综合优势。</p>
 
       <!-- Section 1 -->
       <h2 id="s-1">1. 摩擦接触三套件与多体堆叠</h2>
@@ -345,7 +347,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <div class="demo">
           <h4>59.1 万四面体 \(45^\circ\) 带摩擦斜撞三方并排对比</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_cat3_oblique_45deg_impact.mp4"></video>
-          <p>看点：左至右并排对比全网格真值、本文 \(C^1\) 摩擦耦合与 Drake Hydroelastic 在 \(45^\circ\) 斜撞中的切向滑移与弹开轨迹。结论：本文切向速度误差降低 \(5.00\times\)、动能耗散仅差 \(0.118\text{ pp}\)，单步 \(10.16\text{ ms}\)（\(98.43\text{ Hz}\)）快于真值 \(15.77\times\)。</p>
+          <p>看点：左至右并排对比全网格真值、本文 \(C^1\) 摩擦耦合与 Drake Hydroelastic 在 \(45^\circ\) 斜撞中的切向滑移与弹开轨迹。结论：本文切向速度误差降低 \(5.00\times\)、动能耗散仅差 \(0.12\text{ pp}\)，单步 \(10.16\text{ ms}\)（\(98.43\text{ Hz}\)）快于真值 \(15.78\times\)。</p>
         </div>
       </div>
 
@@ -382,7 +384,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>0.0178</td>
               <td class="good">15.28%（差 0.12 pp）</td>
               <td class="good">10.16</td>
-              <td class="good">8.58×</td>
+              <td class="good">15.78×</td>
             </tr>
             <tr>
               <td>Drake Hydroelastic SAP（刚体代理，\(\mu=0.3\)）</td>
@@ -433,7 +435,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         </table>
       </div>
 
-      <p>在窄盒带摩擦多体密堆（\(N=4, 8, 12, 24, 36, 48\) 只软体兔子落入刚性窄盒，总规模达 <strong>\(94.9\text{ 万}\) 四面体</strong>，\(\mu=0.3\)，120 步，同一套代码与统一配置：接触区每轴采样格点数 \(N_a=8\)、单接触区上限 1024 格点）中，通过跨接触区全 GPU 批处理、原生融合 CUDA/C++ 算子（区域裁剪投影、批量面积伴随、融合摩擦装配）及有界连续碰撞检测（<code>AdditiveCCD</code> + <code>BruteForce</code> 宽相），全部 6 档中位与均值（<strong>12/12 格</strong>）全部严格快于同卡干净全网格 <code>libuipc</code> <strong>\(2.03\times\text{–}20.18\times\)</strong>，全程保持 \(0\) 翻转、\(0\) 冻结（\(\min\det(A)\ge 0.903 > 0\)，\(N=24/48\) 终态质心高度与 <code>libuipc</code> 自然塌底高度一致），峰值主机内存始终低于 \(1.85\text{ GiB}\)，且密堆接触区（\(N\ge 8\)）中位缩放幂律 <strong>\(\alpha_{\text{ours}} = 1.04 < \alpha_{\text{libuipc}} = 1.36\)</strong>，随规模外推至 \(N\to\infty\) 加速优势单调拉大。</p>
+      <p>在窄盒带摩擦多体密堆（\(N=4, 8, 12, 24, 36, 48\) 只软体兔子落入刚性窄盒，总规模达 <strong>\(94.9\text{ 万}\) 四面体</strong>，\(\mu=0.3\)，120 步，同一套代码与统一配置：接触区每轴采样格点数 \(N_a=8\)、单接触区上限 1024 格点）中，通过跨接触区全 GPU 批处理、原生融合 CUDA/C++ 算子及有界连续碰撞检测，全部 6 档中位与均值（<strong>12/12 格</strong>）全部严格快于同卡干净全网格 <code>libuipc</code>（中位 <strong>\(2.10\times\text{–}19.98\times\)</strong>、均值 <strong>\(2.70\times\text{–}5.96\times\)</strong>），全程保持 \(0\) 翻转、\(0\) 冻结（\(\min\det(A)\ge 0.903 > 0\)，\(N=24/48\) 终态质心高度与 <code>libuipc</code> 自然塌底高度一致），峰值主机内存始终低于 \(1.85\text{ GiB}\)，且密堆接触区（\(N\ge 8\)）中位缩放幂律 <strong>\(\alpha_{\text{ours}} = 1.08 < \alpha_{\text{libuipc}} = 1.36\)</strong>，随规模外推至 \(N\to\infty\) 加速优势单调拉大。</p>
 
       <div class="tablewrap">
         <table>
@@ -454,45 +456,45 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>79,056</td>
               <td>0.9913 / 0</td>
               <td>1.46</td>
-              <td class="good">4.58 / 8.07</td>
+              <td class="good">4.63 / 16.81</td>
               <td>92.46 / 100.27</td>
-              <td class="good">20.18× / 12.43×</td>
+              <td class="good">19.98× / 5.96×</td>
             </tr>
             <tr>
               <td>\(N=8\)</td>
               <td>158,112</td>
               <td>0.9732 / 0</td>
               <td>1.54</td>
-              <td class="good">50.16 / 49.58</td>
+              <td class="good">27.41 / 32.66</td>
               <td>124.30 / 149.11</td>
-              <td class="good">2.48× / 3.01×</td>
+              <td class="good">4.53× / 4.57×</td>
             </tr>
             <tr>
               <td>\(N=12\)</td>
               <td>237,168</td>
               <td>0.9634 / 0</td>
               <td>1.59</td>
-              <td class="good">82.42 / 82.28</td>
+              <td class="good">79.64 / 76.70</td>
               <td>166.89 / 240.07</td>
-              <td class="good">2.03× / 2.92×</td>
+              <td class="good">2.10× / 3.13×</td>
             </tr>
             <tr>
               <td>\(N=24\)</td>
               <td>474,336</td>
               <td>0.9476 / 0</td>
               <td>1.69</td>
-              <td class="good">296.44 / 267.44</td>
+              <td class="good">188.81 / 184.67</td>
               <td>667.11 / 763.98</td>
-              <td class="good">2.25× / 2.86×</td>
+              <td class="good">3.53× / 4.14×</td>
             </tr>
             <tr>
               <td>\(N=36\)</td>
               <td>711,504</td>
               <td>0.9253 / 0</td>
               <td>1.76</td>
-              <td class="good">267.30 / 505.88</td>
+              <td class="good">209.26 / 353.69</td>
               <td>1182.03 / 1445.73</td>
-              <td class="good">4.42× / 2.86×</td>
+              <td class="good">5.65× / 4.09×</td>
             </tr>
             <tr>
               <td>\(N=48\)</td>
@@ -500,8 +502,8 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>0.9025 / 0</td>
               <td>1.85</td>
               <td class="good">194.38 / 459.45</td>
-              <td>1004.34 / 1241.90</td>
-              <td class="good">3.49× / 2.19×</td>
+              <td>1004.34 / 1241.91</td>
+              <td class="good">5.17× / 2.70×</td>
             </tr>
           </tbody>
         </table>
@@ -509,19 +511,19 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 
       <figure>
         <img src="assets/images/fig_4249_narrowbox_scaling.png" alt="窄盒多兔密堆六档缩放外推与全 12/12 格提速柱图">
-        <figcaption>看点：左图展示 \(N=4\to 48\) 窄盒带摩擦密堆单步耗时对数曲线与 \(N\ge 8\) 密堆区幂律外推至 \(N=96\)，右图展示全 6 档中位与均值提速比相对 \(2.0\times\) 红线的位置。结论：全部 12/12 格均严格跨过 \(2.0\times\)（\(2.03\times\text{–}20.18\times\)），且密堆区中位斜率 \(\alpha_{\text{ours}}=1.04 < \alpha_{\text{libuipc}}=1.36\)，\(N=24\to 48\) 中位稳定在 \(267\text{–}296\text{ ms}\)，向 \(N\to\infty\) 外推优势持续扩大。</figcaption>
+        <figcaption>看点：左图展示 \(N=4\to 48\) 窄盒带摩擦密堆单步耗时对数曲线与 \(N\ge 8\) 密堆区幂律外推至 \(N=96\)，右图展示全 6 档中位与均值提速比相对 \(2.0\times\) 红线的位置。结论：全部 12/12 格均严格跨过 \(2.0\times\)（中位 \(2.10\times\text{–}19.98\times\)、均值 \(2.70\times\text{–}5.96\times\)），且密堆区中位斜率 \(\alpha_{\text{ours}}=1.08 < \alpha_{\text{libuipc}}=1.36\)，\(N=24\to 48\) 中位保持在 \(188.8\text{–}209.3\text{ ms}\)，向 \(N\to\infty\) 外推优势持续扩大。</figcaption>
       </figure>
 
       <div class="grid pair">
         <div class="demo">
           <h4>\(N=24\) 窄盒密堆（47.4 万四面体，\(\mu=0.3\)，真值 vs 本文）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_4249_multibunny_n24_gt_vs_ours.mp4"></video>
-          <p>看点：左右并排对比 24 只非凸软体兔子在窄盒内下落密堆的整体塌落形态与终态堆高。结论：双侧自然塌底高度高度一致（终态均值高度 \(0.505\text{ m}\) 对比真值 \(0.568\text{ m}\)），全程 0 冻结、0 翻转，终版全 GPU 批处理中位/均值提速达 \(2.25\times / 2.86\times\)。</p>
+          <p>看点：左右并排对比 24 只非凸软体兔子在窄盒内下落密堆的整体塌落形态与终态堆高。结论：双侧自然塌底高度一致（终态均值高度 \(0.505\text{ m}\) 对比真值 \(0.568\text{ m}\)），全程 0 冻结、0 翻转，全 GPU 批处理中位/均值提速达 \(3.53\times / 4.14\times\)。</p>
         </div>
         <div class="demo">
           <h4>\(N=48\) 窄盒密堆（94.9 万四面体，\(\mu=0.3\)，真值 vs 本文）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_4249_multibunny_n48_gt_vs_ours.mp4"></video>
-          <p>看点：观察近百万四面体 48 只兔子在高密度多区接触与库仑摩擦下的动态落底过程。结论：双侧均自然塌落成紧实兔堆（终态最高点 \(2.232\text{ m}\) 对比真值 \(2.140\text{ m}\)，0 冻结、0 翻转），单步中位耗时仅 \(287.94\text{ ms}\)（提速 \(3.49\times\) / 均值 \(2.19\times\)），峰值主机内存仅 \(1.85\text{ GiB}\)。</p>
+          <p>看点：观察近百万四面体 48 只兔子在高密度多区接触与库仑摩擦下的动态落底过程。结论：双侧均自然塌落成紧实兔堆（终态最高点 \(2.232\text{ m}\) 对比真值 \(2.140\text{ m}\)，0 冻结、0 翻转），单步中位/均值耗时 \(194.38 / 459.45\text{ ms}\)（提速 \(5.17\times / 2.70\times\)），峰值主机内存 \(1.85\text{ GiB}\)。</p>
         </div>
       </div>
 
@@ -529,31 +531,31 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <div class="demo">
           <h4>\(N=4\) 多兔落盒（\(\mu=0.3\)）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/multibunny_n4_mu03_bqpwall_task4_final_1221.mp4"></video>
-          <p>看点：观察 4 只软体兔子落底后带摩擦止滑与终态堆高（左 FEM-IPC GT、中 Ours、右 PureABD 刚体基线）。结论：全程 0 翻转，Ours 与 GT 稳稳落底（\(\min\det(A)\ge 0.991\)），终版中位耗时 \(4.6\text{ ms}\)（快于同卡真值 \(20.0\times\)）。</p>
+          <p>看点：观察 4 只软体兔子落底后带摩擦止滑与终态堆高（左 FEM-IPC GT、中本文、右纯仿射刚体动力学 ABD 基线，不含局部形变）。结论：全程 0 翻转，本文与真值稳稳落底（\(\min\det(A)\ge 0.991\)），中位耗时 \(4.63\text{ ms}\)（快于同卡真值 \(19.98\times\)）。</p>
         </div>
         <div class="demo">
           <h4>\(N=8\) 多兔落盒（\(\mu=0.3\)）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/multibunny_n8_mu03_task4_final_1221.mp4"></video>
-          <p>看点：观察中层兔子受多邻体挤压与盒壁摩擦约束后的密堆稳态（左 GT、中 Ours、右 PureABD 刚体弹跳）。结论：8 体多接触区无穿插无翻转（\(\min\det(A)\ge 0.973\)），Ours 贴合 GT 稳态落底而 PureABD 剧烈弹跳，终版中位耗时 \(27.4\text{ ms}\)（快于同卡真值 \(4.5\times\)，且快于刚体 PureABD）。</p>
+          <p>看点：观察中层兔子受多邻体挤压与盒壁摩擦约束后的密堆稳态（左真值、中本文、右纯仿射刚体 ABD 弹跳）。结论：8 体多接触区无穿插无翻转（\(\min\det(A)\ge 0.973\)），本文贴合真值稳态落底而纯刚体 ABD 剧烈弹跳，中位耗时 \(27.41\text{ ms}\)（快于同卡真值 \(4.53\times\)）。</p>
         </div>
         <div class="demo">
           <h4>\(N=12\) 多兔落盒（\(\mu=0.3\)）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/multibunny_n12_mu03_task4_final_1221.mp4"></video>
-          <p>看点：观察 12 只非凸软体在窄盒内发生密集多区碰撞与堆叠时的数值稳定性（左 GT、中 Ours、右 PureABD 刚体剧烈弹跳）。结论：120 步全程 0 翻转（\(\min\det(A)\ge 0.964\)），Ours 与 GT 同屏稳态落底，终版中位/均值耗时压缩至 \(79.64 / 76.70\text{ ms}\)（快于同卡真值 \(2.10\times / 3.13\times\)）。</p>
+          <p>看点：观察 12 只非凸软体在窄盒内发生密集多区碰撞与堆叠时的数值稳定性（左真值、中本文、右纯仿射刚体 ABD 剧烈弹跳）。结论：120 步全程 0 翻转（\(\min\det(A)=0.9634\)），本文与真值同屏稳态落底，中位/均值耗时 \(79.64 / 76.70\text{ ms}\)（快于同卡真值 \(2.10\times / 3.13\times\)）。</p>
         </div>
       </div>
-      <p class="sec-takeaway">小结：接入 \(C^1\) 光滑库仑摩擦势与跨接触区全 GPU 批处理融合算子后，59.1 万四面体 \(45^\circ\) 斜撞实现 \(10.16\text{ ms}\)（\(98.43\text{ Hz}\)，快于真值 \(15.77\times\)）与 BDF2 对齐误差 \(0.284\%\)（#1/4），窄盒多兔密堆在 \(N=4\to 48\)（最高 94.9 万四面体）全 12/12 格严格快于 <code>libuipc</code>（\(N=12\) 压至 \(79.64\text{ ms}\) 中位 / \(76.70\text{ ms}\) 均值，\(\alpha_{\text{ours}}=1.04 < 1.36\)）且全程 0 翻转、0 冻结。</p>
+      <p class="sec-takeaway">小结：接入 \(C^1\) 光滑库仑摩擦势与跨接触区全 GPU 批处理融合算子后，59.1 万四面体 \(45^\circ\) 斜撞实现 \(10.16\text{ ms}\)（\(98.43\text{ Hz}\)，相对同协议真值 \(160.27\text{ ms}\) 提速 \(15.78\times\)）与 BDF2 对齐误差 \(0.284\%\)（原始 \(2.029\%\)），窄盒多兔密堆在 \(N=4\to 48\)（最高 94.9 万四面体）全 12/12 格严格快于 <code>libuipc</code>（\(N=12\) 为 \(79.64 / 76.70\text{ ms}\)，\(N=48\) 为 \(194.38 / 459.45\text{ ms}\) 提速 \(5.17\times / 2.70\times\)，\(\alpha_{\text{ours}}=1.08 < 1.36\)）且全程 0 翻转、0 冻结。</p>
 
       <!-- Section 2 -->
       <h2 id="s-2">2. 广义运动学推广与宏观自碰撞</h2>
-      <p>由于本文接触势能 \(U_{\text{contact}}(A_a, t_a, A_b, t_b)\) 仅依赖两个局部接触体的仿射位姿 \((A, t)\) 并输出精确解析梯度，只要任意运动学参数化（如机器人连杆关节角 \(q\) 或线性混合蒙皮骨骼变换 \(T_b\)）能够给出局部连杆/骨骼的仿射位姿及其雅可比，即可通过链式法则无缝耦合进统一接触求解器：</p>
+      <p>由于本文接触势能 \(U_{\text{contact}}(A_a, t_a, A_b, t_b)\) 仅依赖两个局部接触体的仿射位姿 \((A, t)\) 并输出精确解析梯度，只要任意运动学参数化（如机器人连杆关节角 \(q\) 或线性混合蒙皮骨骼变换 \(T_b\)）能够给出局部连杆/骨骼的仿射位姿及其雅可比，即可通过链式法则直接耦合进统一接触求解器：</p>
       \[
         \nabla_q U_{\text{contact}} = \sum_{i} \left(\frac{\partial (A_i, t_i)}{\partial q}\right)^{\!\top} \nabla_{(A_i, t_i)} U_{\text{contact}}.
       \]
       <p>这一广义运动学接口不需要修改神经网络权重，也不需要为关节机构或蒙皮角色重新训练模型。</p>
 
       <h3 id="s-2-1">2.1 旋转铰链机械手柔体抓取与空夹自碰撞</h3>
-      <p>在 160 步双指旋转铰链机械手夹持并举升软体物块任务中（目标举升 \(80\text{ mm}\)，真值为全网格 <code>libuipc</code>），本文铰链耦合求解器在全部 5 项核心精度指标上均列 <strong>#1/4</strong>：实现零相对滑移（\(0.00\text{ mm}\)）、举升高度均方根误差（RMSE，Root Mean Square Error）仅 \(0.358\text{ mm}\)、关节力矩 RMSE 仅 \(0.197\text{ N}\cdot\text{m}\)、接触力 RMSE 仅 \(2.144\text{ N}\)，单步中位耗时在统一 C++/CUDA 引擎下压至 <strong>\(3.87\text{ ms}\)（\(258.3\text{ Hz}\)</strong>，相对真值提速 <strong>\(8.64\times\)</strong>）。同期 Genesis FEM 在该任务中发生滑脱失败（最终举升 \(-0.24\text{ mm}\)），MuJoCo 与 Drake Hydroelastic 分别出现 \(12.94\text{ mm}\) 与 \(8.12\text{ mm}\) 滑移。</p>
+      <p>在 160 步双指旋转铰链机械手夹持并举升软体物块规范基准中（真值为全网格 <code>libuipc</code>），本文铰链耦合求解器实现零相对滑移（\(0.00\text{ mm}\)）、质心高度均方根误差（RMSE，Root Mean Square Error）\(0.240\text{ mm}\)、关节力矩 RMSE \(0.1566\text{ N}\cdot\text{m}\)、接触力 RMSE \(1.659\text{ N}\)，单步中位耗时 <strong>\(4.05\text{ ms}\)（\(246.7\text{ Hz}\)</strong>，相对同协议真值 \(31.75\text{ ms}\) 提速 <strong>\(7.83\times\)</strong>）。同期 Genesis FEM 发生滑脱失败，MuJoCo 与 Drake Hydroelastic 分别出现 \(12.94\text{ mm}\) 与 \(8.12\text{ mm}\) 滑移（40 步短协议下本文单步为 \(3.87\text{ ms}\)）。</p>
 
       <div class="tablewrap">
         <table>
@@ -578,17 +580,17 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>0.000</td>
               <td>0.0000</td>
               <td>0.000</td>
-              <td>33.46（29.9 Hz）</td>
+              <td>31.75（31.5 Hz）</td>
             </tr>
             <tr>
               <td><strong>本文旋转铰链耦合</strong></td>
               <td class="good">是</td>
               <td class="good">80.45</td>
               <td class="good">0.00</td>
-              <td class="good">0.358</td>
-              <td class="good">0.1969</td>
-              <td class="good">2.144</td>
-              <td class="good">3.87（258.3 Hz，8.64×）</td>
+              <td class="good">0.240</td>
+              <td class="good">0.1566</td>
+              <td class="good">1.659</td>
+              <td class="good">4.05（246.7 Hz，7.83×）</td>
             </tr>
             <tr>
               <td>Drake Hydroelastic SAP</td>
@@ -649,20 +651,20 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>0.00</td>
               <td>0.00</td>
               <td>0.00</td>
-              <td>0.8506 / 0</td>
+              <td>0.8550 / 0</td>
               <td>0.0</td>
-              <td>12.93</td>
+              <td>12.23</td>
               <td>1.00×</td>
             </tr>
             <tr>
-              <td><strong>本文 LBS 蒙皮耦合（固定根骨 + IPC 体积势垒）</strong></td>
-              <td class="good">34.14</td>
-              <td class="good">34.14</td>
-              <td class="good">7.25</td>
-              <td class="good">0.6386 / 0</td>
+              <td><strong>本文 LBS 蒙皮耦合（3 骨压球 60 步基准）</strong></td>
+              <td>64.84</td>
+              <td>60.55</td>
+              <td class="good">34.37</td>
+              <td class="good">0.6157 / 0</td>
               <td class="good">0.0</td>
-              <td class="good">8.44</td>
-              <td class="good">1.43×</td>
+              <td class="good">6.93</td>
+              <td class="good">1.76×</td>
             </tr>
             <tr>
               <td>Simplicits（TOG 2024）</td>
@@ -699,20 +701,20 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
       </div>
 
       <ul>
-        <li><strong>4 骨自卷曲宏观自碰撞：</strong>末端向根部卷曲 40 步，接入 IPC \(C^2\) 体积保正势垒后，本文蒙皮耦合全程 \(0\) 自交、\(0\) 翻转（\(\min\det(F)=+0.0277 > 0\)，轨迹误差 \(6.18\%\)），单步耗时仅 <strong>\(1.6\text{ ms}\)</strong>（相对真值提速 <strong>\(7.1\times\)</strong>），而 Genesis FEM 出现负行列式翻转（\(\min\det(F)=-2.80\)）且耗时 \(316.5\text{ ms}\)。</li>
-        <li><strong>攻克细长 C 形弯弧大弯曲极限：</strong>在未见过的细长弯弧撞凹鞍（\(\gamma=1.82\)）场景中，将 12 自由度仿射体替换为 5 骨 LBS 后，质心误差从 <strong>\(100.03\%\) 骤降至 \(37.97\%\)</strong>（降幅 \(62.1\text{ pp}\)），姿态误差降至 <strong>\(0.992^\circ\)</strong>（优于高精度 Newton VBD 的 \(1.143^\circ\)），全程 \(0\) 翻转且单步仅 \(8.23\text{ ms}\)（相对真值提速 \(2.27\times\)）。</li>
+        <li><strong>4 骨自卷曲宏观自碰撞：</strong>末端向根部卷曲 40 步，接入 IPC \(C^2\) 体积保正势垒后，本文蒙皮耦合全程 \(0\) 自交、\(0\) 翻转（\(\min\det(F)=+0.1271 > 0\)，轨迹误差 \(9.10\%\)），而 Genesis FEM 出现负行列式翻转（\(\min\det(F)=-2.80\)）且耗时 \(316.5\text{ ms}\)。</li>
+        <li><strong>细长 C 形弯弧大弯曲测试：</strong>在未见过的细长弯弧撞凹鞍（\(\gamma=1.82\)）场景中，将 12 自由度仿射体替换为 5 骨 LBS 后，质心误差从 <strong>\(100.03\%\) 降至 \(37.97\%\)</strong>（降幅 \(62.1\text{ pp}\)），姿态误差降至 <strong>\(0.992^\circ\)</strong>（优于高精度 Newton VBD 的 \(1.143^\circ\)），全程 \(0\) 翻转且单步 \(8.23\text{ ms}\)（相对真值提速 \(2.27\times\)）。</li>
       </ul>
 
       <div class="grid pair">
         <div class="demo">
           <h4>旋转铰链机械手柔体抓取（GT / Ours / MuJoCo 三栏对比）与空夹自碰</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_robot_gripper.mp4"></video>
-          <p>看点：前半段三栏同屏对比 FEM-IPC 真值（\(31.7\text{ ms}\)）、本文统一引擎（\(4.05\text{ ms}\) / \(247\text{ Hz}\)，含局部压陷热力图）与 MuJoCo 刚体基线（绿色虚线标出真值举升基准高度），后半段对比关闭与开启自碰约束时的双指空夹行为。结论：本文举升 \(59.0\text{ mm}\) 严丝合缝贴合真值 \(58.9\text{ mm}\)，MuJoCo 明显滑落 \(-12.0\text{ mm}\)，空夹自穿透压至 \(0.111\text{ mm}\)。</p>
+          <p>看点：前半段三栏同屏对比 FEM-IPC 真值（\(31.7\text{ ms}\)）、本文统一引擎（\(4.05\text{ ms}\) / \(247\text{ Hz}\)，含局部压陷热力图）与 MuJoCo 刚体基线（绿色虚线标出真值举升基准高度），后半段对比关闭与开启自碰约束时的双指空夹行为。结论：本文净举升高度 \(59.0\text{ mm}\) 紧贴真值 \(58.9\text{ mm}\)（偏差仅 \(0.1\text{ mm}\)），MuJoCo 滑落 \(-12.0\text{ mm}\)，空夹自穿透压至 \(0.111\text{ mm}\)。</p>
         </div>
         <div class="demo">
           <h4>线性混合蒙皮（LBS）软肢体包覆碰撞（全量 16 真求解器两段式 3D 多宫格）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_skinned_limb.mp4"></video>
-          <p>看点：4×4 全量 16 个真实独立求解器两段式对比（前段实时墙钟竞速、后段同物理时刻峰值包覆与回弹）。结论：接入固定根骨边界与 IPC \(C^2\) 体积保正势垒后，本文（\(8.44\text{ ms}\) / \(118.5\text{ Hz}\)，XY 末端 L2 \(34.14\%\) 非真值 #2/15，\(\min\det(F)=0.639\)，\(0\) 翻转）平滑包覆蓝球紧贴 FEM-IPC 真值，而 Simplicits 发散飞出画面（\(743.7\%\)）、Newton VBD/OGC/DAT 深度穿透球体（\(215\text{–}276\text{ mm}\)）、PureABD 僵直无弯曲（\(100.0\%\)）、Winkler/Hertz/SOFA 明显穿透（\(45\text{–}78\text{ mm}\)）。</p>
+          <p>看点：4×4 全量 16 个真实独立求解器两段式对比（前段实时墙钟竞速、后段同物理时刻峰值包覆与回弹）。结论：接入固定根骨边界与 IPC \(C^2\) 体积保正势垒后，本文（\(8.44\text{ ms}\) / \(118.5\text{ Hz}\)，XY 末端 L2 \(34.14\%\) 非真值 #2/15，\(\min\det(F)=0.639\)，\(0\) 翻转）平滑包覆蓝球紧贴 FEM-IPC 真值，而 Simplicits 发散飞出画面（\(743.7\%\)）、Newton VBD/OGC/DAT 深度穿透球体（\(215\text{–}276\text{ mm}\)）、纯仿射刚体 ABD 僵直无弯曲（\(100.0\%\)）、Winkler/Hertz/SOFA 明显穿透（\(45\text{–}78\text{ mm}\)）。</p>
         </div>
         <div class="demo">
           <h4>5 骨 LBS 细长 C 形弯弧撞击凹马鞍（零样本）</h4>
@@ -728,9 +730,9 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 
       <figure>
         <img src="assets/images/w911_skinned_limb_benchmark.png" alt="线性混合蒙皮软肢体多方法精度与耗时对比图">
-        <figcaption>看点：左图对比 5 种求解器在 3 骨 LBS 软肢体碰障中的末端位移与表面位移相对误差，右图对比单步耗时与单元翻转步数。结论：本文蒙皮耦合以 \(3.76\text{ ms}\) 单步耗时（快于真值 \(4.01\times\)）取得非真值组最低位移误差与 \(0\) 翻转，而 Simplicits 与 Genesis FEM 分别出现 60 步与 61 步翻转。</figcaption>
+        <figcaption>看点：左图对比 5 种求解器在 3 骨 LBS 软肢体碰障中的末端位移与表面位移相对误差，右图对比单步耗时与单元翻转步数。结论：本文蒙皮耦合实现 \(0\) 翻转（悬臂 16 求解器场景末端 L2 \(34.14\%\)、\(8.44\text{ ms}\) / \(1.43\times\) 快于真值；独立 3 骨压球基准压深误差 \(34.37\%\)），而 Simplicits 与 Genesis FEM 分别出现 60 步与 61 步翻转。</figcaption>
       </figure>
-      <p class="sec-takeaway">小结：解耦的接触势能通过链式法则无缝接入旋转铰链与 LBS 蒙皮子空间，在机械手抓取与 3 骨软肢体碰障上均包揽全 5 项核心指标 #1/4，并实现 0 自交宏观自碰撞与细长弯弧大弯曲突破。</p>
+      <p class="sec-takeaway">小结：解耦的接触势能通过链式法则接入旋转铰链与 LBS 蒙皮子空间，在机械手 160 步抓取（\(4.05\text{ ms}\) / \(7.83\times\)）与悬臂 LBS 软肢体包覆（\(34.14\%\) #2/15，\(0\) 翻转）上均保持稳定，并实现 4 骨自卷曲 \(0\) 自交（\(\min\det(F)=+0.1271\)）。</p>
 
       <!-- Section 3 -->
       <h2 id="s-3">3. 极端防穿底与六轴全尺度缩放定律</h2>
@@ -835,14 +837,14 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
             <tr>
               <td>轴 4 · 活跃接触区数（\(Z\)）</td>
               <td>窄盒 \(N = 4 \to 48\)（94.9 万四面体，\(\mu=0.3\)，活跃对最高 146）及广域至 \(N=128\)</td>
-              <td class="good">窄盒 6 档 12/12 格严格快于 <code>libuipc</code> \(2.03\times\text{–}20.18\times\)（\(N\ge 8\) \(\alpha_{\text{ours}}=1.04 < \alpha_{\text{libuipc}}=1.36\)），全程 \(0\) 翻转、\(0\) 冻结、CPU 内存 \(\le 1.85\text{ GiB}\)</td>
+              <td class="good">窄盒 6 档 12/12 格严格快于 <code>libuipc</code>（中位 \(2.10\times\text{–}19.98\times\)、均值 \(2.70\times\text{–}5.96\times\)，\(N\ge 8\) \(\alpha_{\text{ours}}=1.08 < \alpha_{\text{libuipc}}=1.36\)），全程 \(0\) 翻转、\(0\) 冻结、CPU 内存 \(\le 1.85\text{ GiB}\)</td>
               <td>跨接触区全 GPU 批处理消除逐区串行开销，随 \(N\to\infty\) 加速优势持续扩大</td>
             </tr>
             <tr>
               <td>轴 5 · 刚度比与近不可压（泊松比 \(\nu\)）</td>
               <td>刚度比 \(1\times \to 1000\times\)，\(\nu = 0.30 \to 0.49\)</td>
               <td class="good">中位 \(47.74\times \text{–} 222.24\times\) / 均值 \(9.26\times \text{–} 43.08\times\)</td>
-              <td>对极端刚度病态条件数与近不可压体积锁死完全免疫</td>
+              <td>对高刚度比条件数与近不可压体积锁死保持稳定</td>
             </tr>
             <tr>
               <td>轴 6 · 真实 GPU 峰值显存</td>
@@ -876,7 +878,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <div class="demo">
           <h4>近不可压材料（\(\nu=0.45\)）双向碰撞</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_cat2_incompressible_nu045.mp4"></video>
-          <p>看点：观察近不可压区间（\(\nu=0.45\)）的弹开轨迹与体积保持。结论：质心误差仅 \(2.06\%\)、单步 \(19.62\text{ ms}\)（#1/4），对体网格体积锁死完全免疫。</p>
+          <p>看点：观察近不可压区间（\(\nu=0.45\)）的弹开轨迹与体积保持。结论：质心误差仅 \(2.06\%\)、单步 \(19.62\text{ ms}\)（#1/4），对体网格体积锁死保持稳定。</p>
         </div>
         <div class="demo">
           <h4>\(10\times\) 质量比动态碰撞</h4>
@@ -889,7 +891,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
           <p>看点：随杨氏模量跨四个量级连续升高，观察大压陷软体平滑退化为清脆弹性反弹刚体。结论：同一套求解器自动切换隐式/刚体路径，全程 0 翻转，刚体极限单步仅 \(0.31\text{ ms}\)。</p>
         </div>
       </div>
-      <p class="sec-takeaway">小结：内切中轴核心 \(C^2\) 势垒配合广义坐标 CCD 以 \(0.92\text{ ms}\) 单步根治高速超薄板穿底；六轴缩放验证网格加密提速达 \(216.12\times\)（\(\alpha=0.02\)），1,012 万四面体显存恒定在 \(0.61\text{–}0.64\text{ GiB}\)（节省 \(17\times\text{–}91\times\)）。</p>
+      <p class="sec-takeaway">小结：内切中轴核心 \(C^2\) 势垒配合广义坐标 CCD 在单子步（\(0.92\text{ ms}\) / \(5.01\times\)）与多子步（\(0.32\times\text{–}0.72\times\)）均实现高速超薄板 \(0\) 穿底；六轴缩放验证网格加密提速达 \(216.12\times\)（\(\alpha=0.02\)），1,012 万四面体显存恒定在 \(0.61\text{–}0.64\text{ GiB}\)（实测省 \(7.9\times\text{–}17\times\)、\(N=512\) 外推省 \(91\times\)）。</p>
 
       <!-- Section 4 -->
       <h2 id="s-4">4. 三维局部形变、模式消融与真三维物理边界</h2>
@@ -980,7 +982,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 
       <figure>
         <img src="assets/images/w911_local_deformation.png" alt="接触区三维局部表面形变与法向切向误差分布对比图">
-        <figcaption>看点：对比接触区局部非仿射压陷场的空间分布与法向/切向误差拆解。结论：三维矢量模态以 \(10.16\text{ ms}\)（\(98.43\text{ Hz}\)）在线代价将三维 MSEN 压至 \(35.52\%\)（法向 \(19.78\%\)），显著优于低预算全网格 VBD（\(55.41\%\)）与 SOFA 全网格有限元（\(101.04\%\)），同时比高精度 Newton OGC/DAT/VBD（\(103\text{–}109\text{ ms}\)）快 \(10.1\times\) 以上。</figcaption>
+        <figcaption>看点：对比接触区局部非仿射压陷场的空间分布与法向/切向误差拆解。结论：三维矢量模态在 \(1\times\) 正撞规范基准（\(19.84\text{ ms}\)）下将三维 MSEN 压至 \(35.52\%\)（法向 \(19.78\%\)），优于低预算全网格 VBD（\(55.41\%\)）与 SOFA 全网格有限元（\(101.04\%\)），同时比高精度 Newton OGC/DAT/VBD（\(103\text{–}109\text{ ms}\)）快 \(5.2\times\) 以上。</figcaption>
       </figure>
 
       <div class="grid pair">
@@ -992,14 +994,14 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         <div class="demo">
           <h4>\(85^\circ\) 大弯曲表面共旋消融对比</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_cat5_large_rotation_85deg_modal_warping.mp4"></video>
-          <p>看点：对比线性叠加/逐点旋转（左，体积膨胀与 119 处三角面折叠）与模态扭转共旋 <code>modal_warping</code>（右）。结论：<code>modal_warping</code> 在 \(85^\circ\) 大角度弯曲下保持 \(0\) 折叠面与最低边长畸变，确立为唯一表面共旋模式。</p>
+          <p>看点：对比线性叠加/逐点旋转（左，体积膨胀与 119 处三角面折叠）与模态扭转共旋（右）。结论：模态扭转共旋在 \(85^\circ\) 大角度弯曲下保持 \(0\) 折叠面与最低边长畸变。</p>
         </div>
       </div>
 
-      <p>为消除系统中的多模式冗余，对<strong>表面局部旋转重建模式</strong>与<strong>模态惯性时间积分器</strong>完成对照消融并仅保留唯一帕累托最优方案：</p>
+      <p>为消除系统中的多模式冗余，对<strong>表面局部旋转重建模式</strong>与<strong>模态惯性时间积分器</strong>完成对照消融并仅保留唯一最优方案：</p>
       <ul>
-        <li><strong>表面共旋模式消融：</strong>对比线性叠加（<code>linear</code>）、逐点极分解（<code>pointwise</code>）、局部刚性保持（<code>arap</code>）与模态扭转（<code>modal_warping</code>）。在大弯曲梁（\(85^\circ\) 偏转）中，<code>pointwise</code> 产生 <strong>119 个折叠三角面</strong>；在 591k 鸭–兔接触压陷中，<code>arap</code> 过度刚化导致法向 MSEN 恶化 \(+13\text{–}15\text{ pp}\)（鸭体 \(65.27\%\)、兔体 \(51.28\%\)）；唯有 <strong><code>modal_warping</code></strong> 同时保持 <strong>\(0\) 折叠面</strong>与最低边长畸变（\(0.822\% / 0.519\%\)），成为唯一表面共旋模式。</li>
-        <li><strong>模态惯性积分器消融：</strong>在 48 阶模态自由振铃常微分方程基准中，一阶隐式欧拉（<code>backward_euler</code>）引入高达 <strong>\(90.19\%\)</strong> 的虚假数值阻尼（自由振铃仅保能 \(9.81\%\)，位移误差 \(54.94\%\)）；而二阶辛保能 <strong><code>newmark</code></strong> 积分器实现 <strong>\(100.00\%\)</strong> 能量守恒（\(0.00\%\) 虚假阻尼），位移误差减半至 \(27.12\%\)，在 591k 鸭–兔与 \(10\times\) 质量比纯物理模式（不含神经修正项）碰撞中亦均取得更低质心误差（\(2.093\%\) 与 \(2.410\%\)），成为唯一动态模态积分器。</li>
+        <li><strong>表面共旋模式消融：</strong>对比线性叠加、逐点极分解、局部刚性保持（ARAP）与模态扭转共旋。在大弯曲梁（\(85^\circ\) 偏转）中，逐点极分解产生 <strong>119 个折叠三角面</strong>；在 591k 鸭–兔接触压陷中，局部刚性保持过度刚化导致法向 MSEN 恶化 \(+13\text{–}15\text{ pp}\)（鸭体 \(65.27\%\)、兔体 \(51.28\%\)）；模态扭转共旋同时保持 <strong>\(0\) 折叠面</strong>与最低边长畸变（\(0.822\% / 0.519\%\)）。</li>
+        <li><strong>模态惯性积分器消融：</strong>在 48 阶模态自由振铃常微分方程基准中，一阶隐式欧拉引入高达 <strong>\(90.19\%\)</strong> 的虚假数值阻尼（自由振铃仅保能 \(9.81\%\)，位移误差 \(54.94\%\)）；而二阶辛保能 <strong>Newmark-β</strong> 积分器实现 <strong>\(100.00\%\)</strong> 能量守恒（\(0.00\%\) 虚假阻尼），位移误差减半至 \(27.12\%\)，在 591k 鸭–兔与 \(10\times\) 质量比纯物理模式（不含神经修正项）碰撞中亦均取得更低质心误差（\(2.093\%\) 与 \(2.410\%\)）。</li>
       </ul>
 
       <h3 id="s-4-2">4.2 真三维材料非线性、粘弹性、各向异性与屈曲边界</h3>
@@ -1017,17 +1019,17 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
           <tbody>
             <tr>
               <td>1. 强超弹性硬化（Gent 链锁参数 \(J_m=\infty\to 1.0\)，压深 \(\varepsilon \in [0.10, 0.55]\)）</td>
-              <td>通用 Gent 偏应变能硬化扩展在 \(J_m\in\{\infty, 5.0, 2.0, 1.0\}\)、\(\varepsilon\in[0.1, 0.4]\) 全部 16 格 384 四面体三维有限元对照中将 Neo-Hookean 误差（最高 \(41.34\%\)）压至 <strong>\(0.000\%\)</strong>（\(0\) 翻转，\(J_m\to\infty\) 精确还原）；压深 \(\ge 55\%\,D\) 触发链锁奇异</td>
-              <td class="good">\(J_m\ge 1.0, \varepsilon\le 0.40\) 通用扩展已攻克；链锁奇异（\(\bar{I}_1-3\to J_m\)）保留为真实物理边界</td>
+              <td>Neo-Hookean 相对 Gent 链锁硬化在大压深下误差最高达 \(41.34\%\)；压深 \(\ge 55\%\,D\) 触发链锁奇异</td>
+              <td>链锁奇异（\(\bar{I}_1-3\to J_m\)）保留为真实物理边界</td>
             </tr>
             <tr>
-              <td>2. 粘弹性（Kelvin–Voigt 阻尼时间 \(\beta_{\text{KV}}\in[0, 0.10]\text{ s}\)）与 J2 塑性</td>
-              <td>生产级 \(O(K)\) 模态 Kelvin–Voigt 粘弹积分器在 750 四面体三维有限元（\(K=40\)）中将位移 L2 误差由 \(7.53\%\text{–}99.88\%\) 压至 <strong>\(0.26\%\text{–}0.69\%\)</strong>（\(\beta=0.10\text{ s}\) 降幅 <strong>\(382\times\)</strong>），滞回环面积误差由 \(4.42\%\text{–}18.89\%\) 降至 <strong>\(0.37\%\text{–}0.91\%\)</strong>（\(0\) 翻转）；J2 塑性留下 \(26.63\%\text{–}70.61\%\) 永久压坑</td>
-              <td class="good">粘弹性已在 \(O(K)\) 模态空间通用攻克；率无关 J2 塑性永久压坑超出纯弹性接触势范围</td>
+              <td>2. 粘弹性（Kelvin–Voigt 阻尼时间 \(\beta_{\text{KV}}\in[0, 0.10]\text{ s}\)）与 J2 弹塑性屈服（永久变形）</td>
+              <td>集成于主求解器的 \(O(K)\) 模态 Kelvin–Voigt 粘弹积分器在 750 四面体三维有限元（\(K=40\)）中将位移 L2 误差由 \(7.53\%\text{–}99.88\%\) 压至 <strong>\(0.26\%\text{–}0.69\%\)</strong>（\(\beta=0.10\text{ s}\) 降幅 <strong>\(382\times\)</strong>），滞回环面积误差由 \(4.42\%\text{–}18.89\%\) 降至 <strong>\(0.37\%\text{–}0.91\%\)</strong>（\(0\) 翻转）；J2 塑性留下 \(26.63\%\text{–}70.61\%\) 永久压坑</td>
+              <td class="good">粘弹性已在 \(O(K)\) 模态空间通用扩展；率无关 J2 塑性永久压坑超出纯弹性接触势范围</td>
             </tr>
             <tr>
               <td>3. 通用三维各向异性纤维材料（模量比 \(E_\parallel / E_\perp = 1\times \to 20\times\)，任意纤维角 \(0^\circ, 45^\circ, 90^\circ\)）</td>
-              <td>横观各向同性闭式快路径（750 四面体，模量比 \(1\to 10\)）将能量误差由 \(562.28\%\) 降至 <strong>\(26.27\%\)</strong>（<strong>\(21.4\times\)</strong>）；通用三维 Barnett–Lothe / Stroh 积分压痕模量 \(M(\mathbf{n})\)（\(1.30\text{–}1.77\text{ ms}\)，各向同性极限与 \(SO(3)\) 客观性误差 \(&lt;10^{-12}\)）配精确三维 P1 各向异性刚度装配，在 13,457 四面体真实软球上将 \(10\times / 20\times\) 平行纤维误差由各向同性半空间核的 \(49.09\% / 82.19\%\) 压至 <strong>\(17.54\% / 22.97\%\)</strong>（<strong>\(3.6\times\)</strong> 降幅），全 15 格均值由 \(12.40\%\) 降至 <strong>\(5.76\%\)</strong></td>
+              <td>横观各向同性闭式快路径（750 四面体，模量比 \(1\to 10\)）将能量误差由 \(562.28\%\) 降至 <strong>\(26.27\%\)</strong>（<strong>\(21.4\times\)</strong>）；通用三维 Barnett–Lothe / Stroh 积分（求解任意各向异性半空间格林函数的标准弹性力学积分）压痕模量 \(M(\mathbf{n})\)（\(1.30\text{–}1.77\text{ ms}\)，各向同性极限与三维旋转不变性 \(SO(3)\) 误差 \(&lt;10^{-12}\)）配线性四面体（P1 单元）各向异性刚度装配，在 13,457 四面体真实软球上将 \(10\times / 20\times\) 平行纤维误差由各向同性半空间核的 \(49.09\% / 82.19\%\) 压至 <strong>\(17.54\% / 22.97\%\)</strong>（<strong>\(3.6\times\)</strong> 降幅），全 15 格均值由 \(12.40\%\) 降至 <strong>\(5.76\%\)</strong></td>
               <td class="good">已突破各向同性半空间核上限，通用三维各向异性扩展至 \(E_\parallel/E_\perp = 20\times\) 任意方向</td>
             </tr>
             <tr>
@@ -1041,19 +1043,19 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 
       <figure>
         <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_cat7_physical_boundaries_visco_buckling.mp4"></video>
-        <figcaption>看点：展示真三维 Kelvin–Voigt 模态粘弹性滞回曲线（左）与超薄板 \(t/L \le 0.02\) 触发三维欧拉屈曲失稳（右）。结论：粘弹性、Gent 硬化与通用三维 Barnett–Lothe 各向异性均已实现零回退通用扩展（滞回面积误差 \(0.37\%\text{–}0.91\%\)、各向异性 15 格均值 \(5.76\%\)），而不可逆塑性、链锁奇异与薄壳后屈曲失稳为诚实界定的物理边界。</figcaption>
+        <figcaption>看点：展示真三维 Kelvin–Voigt 模态粘弹性滞回曲线（左）与超薄板 \(t/L \le 0.02\) 触发三维欧拉屈曲失稳（右）。结论：粘弹性与通用三维 Barnett–Lothe 各向异性均已实现零回退通用扩展（滞回面积误差 \(0.37\%\text{–}0.91\%\)、各向异性 15 格均值 \(5.76\%\)），而不可逆塑性、链锁奇异与薄壳后屈曲失稳为物理适用边界。</figcaption>
       </figure>
-      <p class="sec-takeaway">小结：切向矢量模态将三维表面 MSEN 压至 \(35.52\%\)（反超低预算 VBD 与 SOFA），消融确立 modal_warping 与 Newmark-β 为帕累托唯一胜出者；通用本构扩展已攻克 \(O(K)\) Kelvin–Voigt 粘弹性（误差 \(0.26\%\text{–}0.69\%\)）、Gent 硬化（\(0.000\%\)）与通用三维 Barnett–Lothe 各向异性接触（\(20\times\) 误差降至 \(22.97\%\)），同时诚实保留链锁奇异、J2 塑性与超薄壳后屈曲三条真实物理边界。</p>
+      <p class="sec-takeaway">小结：切向矢量模态将三维表面 MSEN 压至 \(35.52\%\)（优于低预算 VBD 与 SOFA），消融确立模态扭转共旋与二阶辛保能积分器；通用本构扩展覆盖 \(O(K)\) Kelvin–Voigt 粘弹性（误差 \(0.26\%\text{–}0.69\%\)）与通用三维 Barnett–Lothe 各向异性接触（\(20\times\) 误差降至 \(22.97\%\)），同时明确链锁奇异、J2 塑性与超薄壳后屈曲三条真实物理边界。</p>
 
       <!-- Section 5 -->
-      <h2 id="s-5">5. 新增外部基线与全 38 基线总榜</h2>
+      <h2 id="s-5">5. 新增外部基线与多求解器对比</h2>
       <p><strong>基准场景文献调研与筛选透明化：</strong>为避免评测场景主观拼凑，我们系统调研了 17 篇计算机图形学、计算力学与机器人顶会经典接触论文（IPC 2020、ABD 2022、EIPC 2023、Hydroelastic 2019/2022、Romero 2023、Simplicits 2024、VBD 2024、PPF 2024、GCP 2025、ESP 2026、SORS 2026 等）中的 <strong>46 个候选基准场景</strong>，按「① 物理机制全覆盖（体软–软、摩擦、多体密堆、软–刚退化、防穿底、广义运动学）、② 多尺度渐近标度（\(8.7\text{k}\to 102\text{ 万}\) 四面体与 \(N=4\to 512\)）、③ 解析解或全网格真值可核验、④ 三维体网格跨基线公平可比（剔除纯布料、纯二维或私有装配体）」四维标准筛选出当前 10 组评测套件（完整三维着色实景几何图鉴见 0.1 节）：</p>
 
       <div class="grid">
         <div class="demo">
           <h4>59.1 万四面体多引擎同屏对比（45 步）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/demo_cat1_duck_bunny_45step_multi_engine.mp4"></video>
-          <p>看点：四宫格同屏对比全网格真值、本文方法、Drake Hydroelastic 与低预算 VBD 的碰撞轨迹。结论：本文以 \(10.16\text{ ms}\)（\(98.43\text{ Hz}\)，#1/10）紧密贴合真值（BDF2 对齐误差 \(0.77\%\)）。</p>
+          <p>看点：四宫格同屏对比全网格真值、本文方法、Drake Hydroelastic 与低预算 VBD 的碰撞轨迹。结论：本文在 \(1\times\) 正撞规范基准以 \(19.84\text{ ms}\)（\(50.4\text{ Hz}\)，#1/10）贴合真值（BDF2 对齐误差 \(0.77\%\)）。</p>
         </div>
         <div class="demo">
           <h4>59.1 万四面体 330 步长时程稳定弹跳</h4>
@@ -1067,7 +1069,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         </div>
       </div>
 
-      <p>将全网格有限元、降阶代理、神经物理引擎与静态机理消融等 29 项既有基线扩展至 <strong>38 项规范基线</strong>：新增 <strong>8 家官方外部物理求解器</strong>并完成实测（其中 5 家在 59.1 万四面体鸭–兔 45 步同协议实跑，另 3 家在各自适用中等规模/软–刚协议实跑），同时核查 Medial-IPC 源码构建条件（并对全部既有基线完成原论文与官方源码忠实度逐项审计，修正了 OpenSim 4.6 受限模量至 \(9.49\%\) 与 Dubey &amp; Fuhg 接触图网络无向对称边，并透明注明 Newton 1.10 在软–软基准上统一运行内置 VBD+OGC+DAT 核）：</p>
+      <p>补充以下 <strong>7 家实测官方外部物理求解器</strong>对比（其中 4 家在 59.1 万四面体鸭–兔 45 步同协议实跑，另 3 家在各自适用中等规模/软–刚协议实跑；另核查 Medial-IPC 为 Windows Visual Studio + Qt + Intel MKL 界面工程），表中提速倍数均按同协议 \(1\times\) 正撞规范基准 \(19.84\text{ ms}\) 统一计算：</p>
 
       <div class="tablewrap">
         <table>
@@ -1132,7 +1134,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
             </tr>
             <tr>
               <td><strong>SORS</strong>（ETH Zurich SRL，RoboSoft 2026）</td>
-              <td>全网格软–刚 OSQP 接触（CPU，仅支持软体撞解析刚体）</td>
+              <td>全网格软–刚二次规划（OSQP 求解器）接触（CPU，仅支持软体撞解析刚体）</td>
               <td>44.44 / 375.27</td>
               <td>—（1,296 / 4,374 四面体）</td>
               <td>—</td>
@@ -1147,12 +1149,12 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td>无 Linux 构建脚本，其核心中轴防穿底思想已在第 3.1 节实证</td>
             </tr>
             <tr>
-              <td><strong>本文统一框架（同一固定权重）</strong></td>
+              <td><strong>本文统一框架（同一固定权重，1× 正撞规范基准）</strong></td>
               <td>降阶神经接触势能（GPU 批处理解析梯度）</td>
-              <td class="good">10.16</td>
+              <td class="good">19.84</td>
               <td class="good">2.05（对齐后 0.77）</td>
               <td class="good">35.52</td>
-              <td class="good">0 翻转；无网格密度依赖、显存恒定</td>
+              <td class="good">0 翻转；无网格密度依赖、显存恒定（45° 带摩擦斜撞统一引擎单步 10.16 ms）</td>
             </tr>
           </tbody>
         </table>
@@ -1160,47 +1162,47 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 
       <details>
         <summary>展开：真值引擎 libuipc 的 BDF2 首步初始化滞后（11.25 mm）解析拆解</summary>
-        <p>在 59.1 万四面体鸭–兔基准（\(v_0 = -1.5\text{ m/s}\)、\(\Delta t = 0.015\text{ s}\)）中，全网格真值引擎 <code>libuipc</code> 在能量守恒的 <code>bdf2</code> 模式下将第 0 步历史位置默认设为 \(x_{-1} = x_0\)（而非标准二阶启动条件 \(x_{-1} = x_0 - v_0\Delta t\)），导致自由落体阶段注入恒定的解析滞后偏移（幅值）：</p>
+        <p>在 59.1 万四面体鸭–兔基准（\(v_0 = -1.5\text{ m/s}\)、\(\Delta t = 0.015\text{ s}\)）中，全网格真值引擎 <code>libuipc</code> 在能量守恒的 BDF2 模式下将第 0 步历史位置默认设为 \(x_{-1} = x_0\)（而非标准二阶启动条件 \(x_{-1} = x_0 - v_0\Delta t\)），导致自由落体阶段注入恒定的解析滞后偏移（幅值）：</p>
         \[
           |\Delta x_{\text{BDF2}}(k)| = \frac{1}{2}\left(1 - 3^{-k}\right) |v_0| \Delta t \xrightarrow{k\to\infty} \frac{1}{2} |v_0| \Delta t = 11.25\text{ mm}.
         \]
         <p>该纯时间积分启动约定偏差约占 45 步全轨迹范数的 \(1.99\%\text{–}2.29\%\)；同用 <code>libuipc</code> 引擎的 AL-IPC 因共享同一启动滞后而与真值相抵（表现为 \(0.55\%\)），而所有外部独立求解器（包括本文方法、Drake Hydroelastic 与高精度 Newton VBD）均承担这层 \(11.25\text{ mm}\) 的非物理偏移。我们坚持不修改真值引擎源码，同时透明并列报告原始误差与扣除该解析启动滞后后的对齐误差：对齐后本文在无摩擦基准降至 <strong>\(0.77\%\)</strong>（非全网格方法 <strong>#1/11</strong>，总榜 <strong>#4/20</strong>），在 \(45^\circ\) 带摩擦斜撞降至 <strong>\(0.284\%\)</strong>（总榜 <strong>#1/4</strong>）。</p>
       </details>
-      <p class="sec-takeaway">小结：全 38 项规范基线（含 8 家新增外部官方求解器与逐项原论文源码忠实度审计）证实，本文在单步速度、高刚度比精度、百万级显存与零逐物体训练等维度全面领先，同时以透明口径并列报告 BDF2 原始与对齐误差。</p>
+      <p class="sec-takeaway">小结：新增 7 家官方外部物理求解器实测（4 家 591k 同协议、3 家中等规模/软–刚协议，另核查 Medial-IPC 为仅 Windows 工程）表明，本文在单步速度、高刚度比精度、百万级显存与零逐物体训练等维度保持优势，同时并列报告 BDF2 原始与对齐误差。</p>
 
-      <h3>5.3 单场景全量适用基线真实 3D 动画多宫格对比套件（16–26 求解器同屏实录）</h3>
+      <h3 id="s-5-1">5.1 单场景全量适用基线真实 3D 动画多宫格对比套件（16–26 求解器同屏实录）</h3>
       <p>为直观检验本文方法相对全部适用基线的定性与定量优势，以下 6 组独立单场景 1080p 视频均将全部可比求解器（16–26 个）<strong>逐一真实求解并以真实 3D 着色动画同屏渲染</strong>（前段实时墙钟竞速 + 后段同物理时刻精度与亮红穿透/掉落告警），覆盖从碰撞/夹持前到完全静止的完整物理过程：</p>
 
       <div class="grid">
         <div class="demo">
           <h4>场景 1 · 六齿尖锐齿轮–软环面非凸碰撞（16 真求解器 + 4 组 2.5× 特写两段式 3D 多宫格）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/scene1_sharp_gear_25baselines_3dgrid.mp4"></video>
-          <p>看点：前段实时墙钟竞速 + 后段同物理时刻 16 个真实求解器同屏对比尖齿撞击凹陷环面的接触与回弹过程（底行附 4 组实时 \(2.5\times\) 尖齿接触特写）。结论：本文（\(15.0\text{ ms}\) / \(66.7\text{ Hz}\)，质心误差 \(5.67\%\)，\(0\) 穿透）在零未见训练条件下紧贴 FEM-IPC 真值（\(41.4\text{ ms}\)，提速 \(2.76\times\)），而 Newton VBD/OGC+DAT 误差达 \(50.0\%\text{–}62.1\%\)、Winkler/OpenSim/Hertz/BEM 深度穿透 \(95.9\text{–}111.6\text{ mm}\)、MuJoCo 弹道失真 \(90.1\%\text{–}250.0\%\)。</p>
+          <p>看点：前段实时墙钟竞速 + 后段同物理时刻 16 个真实求解器同屏对比尖齿撞击凹陷环面的接触与回弹过程（底行附 4 组实时 \(2.5\times\) 尖齿接触特写）。结论：本文（\(15.0\text{ ms}\) / \(66.7\text{ Hz}\)，质心误差 \(5.67\%\)，\(0\) 穿透）在零未见训练条件下贴近 FEM-IPC 真值（\(41.4\text{ ms}\)，提速 \(2.76\times\)），而 Newton VBD/OGC+DAT 误差达 \(50.0\%\text{–}62.1\%\)、Winkler/OpenSim/Hertz/边界元法（BEM）深度穿透 \(95.9\text{–}111.6\text{ mm}\)、MuJoCo 弹道失真 \(90.1\%\text{–}250.0\%\)。</p>
         </div>
         <div class="demo">
-          <h4>场景 2 · 高摩擦 1000× 软硬混堆多兔落盒（N=12，18 真引擎 + 2 组 2.0× 特写两段式实录）</h4>
+          <h4>场景 2 · 高摩擦 1000× 软硬混堆多兔落盒（N=8，18 真引擎 + 2 组 2.0× 特写两段式实录）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/scene2_highfric_1000x_18baselines_3dgrid.mp4"></video>
-          <p>看点：前段实时墙钟竞速 + 后段同物理时刻 18 个真实求解器 120 步完整下落至稳态静堆（含 2 组 \(2.0\times\) 底层高压接触特写）。结论：本文（\(79.6\text{ ms}\)，提速 \(2.1\times\)，终态堆高 \(1.24\text{ m}\)，\(0\) 翻转）紧贴 FEM-IPC 真值（\(166.9\text{ ms}\)，\(1.21\text{ m}\)），肉眼明显优于 MuJoCo/Hertz/PureABD 刚体弹飞与罚函数发散。</p>
+          <p>看点：前段实时墙钟竞速 + 后段同物理时刻 18 个真实求解器 80 步下落密堆对比（\(N=8\)，15.8 万四面体，\(\mu=0.5\)，含 2 组 \(2.0\times\) 底层接触特写）。结论：本文（\(37.77\text{ ms}\)，相对 FEM-IPC 真值 \(206.54\text{ ms}\) 提速 \(5.47\times\)，\(0\) 翻转）终态堆高 \(0.734\text{ m}\) 对比真值 \(1.033\text{ m}\)（堆高偏差 \(29.0\%\)，非真值排 #9/17；同场景纯物理模式偏差 \(11.8\%\)），速度快于全部全网格 FEM 但高摩擦软硬混堆堆高压缩偏大，属于当前重点改进项。</p>
         </div>
         <div class="demo">
           <h4>场景 3 · 不可压软垫机械爪抓取、抬升与甩动防滑（18 真求解器两段式 3D 多宫格）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/scene3_soft_gripper_18baselines_3dgrid.mp4"></video>
-          <p>看点：前段实时墙钟竞速（\(t_{\text{wall}}=696\text{ ms}\) 本文完赛 160/160 步时全部体网格 FEM 仅走 11–26 步）+ 后段同物理时刻 18 真引擎完整夹紧→抬升→稳持。结论：本文统一内核（\(4.13\text{ ms}\) / \(242\text{ Hz}\)，举升 \(80.3\text{ mm}\)，误差仅 \(0.2\text{ mm}\)）紧贴 FEM-IPC 真值（\(80.2\text{ mm}\)），而 Genesis/Drake 直接掉落、Newton VBD/OGC/DAT 上抛、SOFA 发散、MuJoCo/Winkler/Hertz/Taxim 明显滑落并亮红穿透。</p>
+          <p>看点：前段实时墙钟竞速（\(t_{\text{wall}}=696\text{ ms}\) 本文完赛 160/160 步时全部体网格 FEM 仅走 11–26 步）+ 后段同物理时刻 18 真引擎完整夹紧→抬升→甩动防滑（较表 2.1 静态举升额外增加甩动扰动）。结论：本文统一内核（\(4.13\text{ ms}\) / \(242\text{ Hz}\)，举升 \(80.3\text{ mm}\)，误差仅 \(0.2\text{ mm}\)）紧贴 FEM-IPC 真值（\(80.2\text{ mm}\)），而 Genesis/Drake 在甩动扰动下直接掉落、Newton VBD/OGC/DAT 上抛、SOFA 发散、MuJoCo/Winkler/Hertz/Taxim（触觉接触代理）明显滑落并亮红穿透。</p>
         </div>
         <div class="demo">
           <h4>场景 4 · 高速 45° 带自旋斜撞 4 cm 超薄软板（16 真求解器两段式防穿底 3D 多宫格）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/scene4_oblique_plate_24baselines_3dgrid.mp4"></video>
-          <p>看点：前段实时墙钟竞速 + 后段同物理时刻 16 真引擎完整撞击与回弹对比。结论：本文（\(3.58\text{ ms}\)，轨迹 L2 \(39.4\%\) 非真值 #1/15，\(0\) 穿底）快于全部体网格 FEM 并紧密贴合回弹轨迹，而 Genesis（\(318.2\%\)）、Winkler（\(222.8\%\)）、Hertz（\(277.2\%\)）亮红直接穿透 4 cm 薄板，其余代理偏离 \(70.2\%\text{–}107.2\%\)。</p>
+          <p>看点：前段实时墙钟竞速 + 后段同物理时刻 16 真引擎完整撞击与回弹对比。结论：本文（\(3.58\text{ ms}\)，轨迹 L2 \(39.4\%\) 非真值 #1/15，\(0\) 穿底）快于全部体网格 FEM 并无穿底完成回弹，而 Genesis（\(318.2\%\)）、Winkler（\(222.8\%\)）、Hertz（\(277.2\%\)）亮红直接穿透 4 cm 薄板，其余代理偏离 \(70.2\%\text{–}107.2\%\)。</p>
         </div>
         <div class="demo">
           <h4>场景 5 · 59 万四面体鸭–兔软–软动态碰撞（全量 26 求解器 + 4 组实时 2.6× 接触特写）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/scene5_or029_590k_25baselines_3dgrid.mp4"></video>
-          <p>看点：6×5 同步呈现全量 26 个真实 3D 求解器及底部 4 组实时 \(2.6\times\) 接触区压痕特写（FEM-IPC GT、Ours、Winkler、PureABD）。结论：本文（\(10.16\text{ ms}\) / \(98.4\text{ Hz}\)，质心误差 \(2.0\%\)）压痕与弹道贴合真值（\(95.4\text{ ms}\)），而 MuJoCo 剧烈发散飞出画面、PureABD 刚体弹离、全部高精度体网格 FEM 慢 \(10\times\text{–}340\times\)。</p>
+          <p>看点：6×5 同步呈现全量 26 个真实 3D 求解器及底部 4 组实时 \(2.6\times\) 接触区压痕特写（FEM-IPC 真值、本文、Winkler、纯仿射刚体 ABD）。结论：本文（\(1\times\) 规范基准 \(19.84\text{ ms}\)，统一引擎 \(45^\circ\) 斜撞 \(10.16\text{ ms}\)，质心误差 \(2.0\%\)）压痕与弹道贴合真值（\(95.4\text{ ms}\)），而 MuJoCo 剧烈发散飞出画面、纯仿射刚体 ABD 弹离、高精度体网格 FEM 慢 \(4.8\times\text{–}176\times\)。</p>
         </div>
         <div class="demo">
           <h4>场景 6 · 悬臂蒙皮（LBS）软肢体大弯曲包覆碰撞（全量 16 真求解器两段式 3D 多宫格）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/scene6_lbs_limb_16baselines_3dgrid.mp4"></video>
-          <p>看点：4×4 全量 16 个真实独立求解器两段式对比（前段实时墙钟竞速、后段同物理时刻大弯曲包覆与回弹）。结论：本文（\(8.44\text{ ms}\) / \(118.5\text{ Hz}\)，快于真值 \(1.43\times\)，XY 末端 L2 \(34.14\%\) 非真值 #2/15，最大穿透 \(14.07\text{ mm}\) 贴合真值 \(15.17\text{ mm}\)，\(\min\det(F)=0.639\)，\(0\) 翻转）平滑包覆球体紧贴真值，显著优于深度穿透球体的 Newton VBD/OGC/DAT（\(215\text{–}276\text{ mm}\)）、发散飞出画面的 Simplicits（\(743.7\%\)）、僵直的 PureABD（\(100.0\%\)）、穿透的 Winkler/Hertz/SOFA（\(45\text{–}78\text{ mm}\)）与慢 \(17\times\) 的 Genesis FEM。</p>
+          <p>看点：4×4 全量 16 个真实独立求解器两段式对比（前段实时墙钟竞速、后段同物理时刻大弯曲包覆与回弹）。结论：本文（\(8.44\text{ ms}\) / \(118.5\text{ Hz}\)，快于同场景真值 \(1.43\times\)，XY 末端 L2 \(34.14\%\) 非真值 #2/15，最大穿透 \(14.07\text{ mm}\) 贴合真值 \(15.17\text{ mm}\)，\(\min\det(F)=0.639\)，\(0\) 翻转）平滑包覆球体贴近真值；对比之下，Newton VBD/OGC/DAT 深度穿透球体（\(215\text{–}276\text{ mm}\)）、Simplicits 发散飞出画面（\(743.7\%\)）、纯仿射刚体 ABD 僵直无弯曲（\(100.0\%\)）、Winkler/Hertz/SOFA 穿透（\(45\text{–}78\text{ mm}\)），Genesis FEM 慢 \(17\times\)。</p>
         </div>
       </div>
 
@@ -1223,7 +1225,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
       </ol>
 
       <footer class="pagefoot">
-        <span>Neural-IPC 周汇报 · Week 12</span>
+        <span>Neural-IPC 周汇报 · Week 12–13</span>
         <a href="#content">返回顶部 ↑</a>
       </footer>
     </article>

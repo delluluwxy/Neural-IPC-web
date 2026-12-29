@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-28 20:09 PST",
+  "report_week_label": "Week 12–13",
+  "notes": "Single-source-of-truth registry mapping Week 12-13 web numbers to exact on-disk JSON files and field paths. Derived speedups must compute from numerator/denominator in the same protocol.",
+  "entries": {
+    "mesh.or029.n_tets": {
+      "value": 590813,
+      "display_wan": "59.1 万",
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/general_shapes/kkt_ipc_1120/mesh_e008_or029/tet_uniform_A_e0.08.npz + tet_uniform_B_e0.08.npz",
+      "field_path": "242980 + 347833"
+    },
+    "canonical_1x.ours_ms_median": {
+      "value": 19.84,
+      "unit": "ms",
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/canonical_45step_same_protocol_1221/R7d_h96_3seed_theta_gpu_verify_main_4796791a_opt_e_45step.json",
+      "commit": "4796791a"
+    },
+    "friction45.ours_ms_median": {
+      "value": 10.159,
+      "display": "10.16 ms",
+      "hz": 98.43,
+      "com_rel_l2_pct": 2.0218,
+      "rot_rmse_deg": 0.0613,
+      "ke_diss_err_pp": 0.118,
+      "peak_vram_mb": 228.04,
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/p0_4267_realtime_robotics/profile_4267_final_main_1e73b67e_suiteB_gpu6.json",
+      "commit": "1e73b67e"
+    },
+    "friction45.libuipc_ms_median": {
+      "value": 160.27,
+      "speedup_vs_ours": 15.78,
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/p0f_friction_benchmarks_1221/friction_suite_b_external_baselines_1222.json"
+    },
+    "narrowbox.summary": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/scaling_4249_narrow_box/summary_4249_assets.json",
+      "ns": [4, 8, 12, 24, 36, 48],
+      "ours_median_ms": [4.628, 27.413, 79.643, 188.814, 209.256, 194.381],
+      "ours_mean_ms": [16.813, 32.656, 76.698, 184.672, 353.694, 459.449],
+      "libuipc_median_ms": [92.458, 124.3, 166.892, 667.114, 1182.031, 1004.336],
+      "libuipc_mean_ms": [100.268, 149.108, 240.074, 763.981, 1445.728, 1241.905],
+      "speedup_median": [19.978, 4.534, 2.096, 3.533, 5.649, 5.167],
+      "speedup_mean": [5.964, 4.566, 3.13, 4.137, 4.088, 2.703],
+      "alpha_ours_median": 1.0783,
+      "alpha_libuipc_median": 1.3563
+    },
+    "gripper_160step": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/robot_gripper_benchmark/robot_gripper_benchmark.json",
+      "commit": "1e73b67e",
+      "ours_ms_median": 4.054,
+      "ours_hz": 246.7,
+      "gt_ms_median": 31.748,
+      "speedup": 7.83,
+      "lift_err_mm": 0.24,
+      "torque_rmse_nm": 0.1566,
+      "force_rmse_n": 1.659
+    },
+    "lbs_scene6_16baselines": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/demos/official/hard_diff_demos_4280/scene6_lbs_limb_16baselines_quant.json",
+      "xy_tip_l2_pct": 34.14,
+      "ours_ms_median": 8.441,
+      "ours_hz": 118.5,
+      "min_det_F": 0.6386,
+      "rank_non_gt": "#2/15"
+    },
+    "lbs_4bone_self_collision": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/intermediate/v1228/limb/o/skinned_limb_benchmark.md",
+      "commit": "471e4c5d",
+      "self_intersection_frames": 0,
+      "min_det_F": 0.1271,
+      "traj_l2_pct": 9.10,
+      "three_bone_tip_l2_pct": 64.84,
+      "three_bone_surf_l2_pct": 60.55,
+      "three_bone_indent_err_pct": 34.37
+    },
+    "scene2_highfric_1000x": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/demos/official/hard_diff_demos_4280/scene2_highfric_1000x_38baselines_quant.json",
+      "N": 8,
+      "steps": 80,
+      "ours_ms_median": 37.77,
+      "gt_ms_median": 206.54,
+      "speedup": 5.47,
+      "ours_final_pile_h_m": 0.734,
+      "gt_final_pile_h_m": 1.033,
+      "dh_pct": 29.0,
+      "rank_non_gt": "#9/17",
+      "physics_only_dh_pct": 11.8
+    },
+    "msen_3d_or029": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/local_deformation_msen_table_1223/or029_45step_3d_msen_all_baselines.json",
+      "ours_3d_msen_pct": 35.52,
+      "ours_normal_msen_pct": 19.78,
+      "ours_tangential_msen_pct": 52.04,
+      "newton_vbd_3d_msen_pct": 1.98,
+      "al_ipc_3d_msen_pct": 4.56
+    }
+  }
+}
