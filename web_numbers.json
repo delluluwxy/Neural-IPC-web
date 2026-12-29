@@ -155,11 +155,17 @@
     },
     "e3_mesh_crossover": {
       "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/e3_mesh_crossover_1229/e3_mesh_crossover_summary.json",
-      "ours_ms_median": 6.32,
-      "gt_ms_median": 50.76,
-      "speedup": 8.04,
+      "ours_ms_median": 20.23,
+      "gt_ms_median": 57.10,
+      "speedup": 2.82,
       "crossover_mean_tets": 4849,
-      "required_tokens": ["263,424", "50.76 / 54.91 / 57.10", "6.32 / 8.39 / 20.23", "8.04× / 6.55×"]
+      "required_tokens": ["263,424", "57.10 / 54.91", "20.23 / 8.39", "2.82× / 6.55×"]
+    },
+    "e3b_ours_vs_abd_soft_showdown": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_4313_ours_vs_abd_1229/ours_vs_abd_showdown.json",
+      "ours_ms_median": 19.49,
+      "gt_ms_median": 11.22,
+      "required_tokens": ["57.48%", "121.94%", "4.91%", "10.00%", "382.19%", "14.63%"]
     },
     "e4_official_8engine": {
       "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/e4_official_8engine_summary_1229.json",

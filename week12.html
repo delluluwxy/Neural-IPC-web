@@ -1226,9 +1226,9 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
           <p>看点：双刚性真网格旋转手指直接调用主线 <code>_pairs_contact_boundary_qp_batch</code> + 80 模态 + 正式 14D 权重 + IPC \(C^1\) 摩擦，并通过精确链式法则反传关节接触力矩（峰值 \(416.0\text{ kN}\cdot\text{m}\)，零独立接触公式），完成夹紧→上提→稳定悬停至静止全流程（总时长 \(18.88\text{ s}\)，尾段帧差 \(0.01\)，叠字 \(11/11\) 匹配）。实测结果：相对 <code>libuipc</code> FEM-IPC 真值（中位 \(10.57\text{ ms}\) / 均值 \(60.96\text{ ms}\)，静止于 \(17.88\text{ s}\)），本文统一耦合（中位 \(19.01\text{ ms}\) / 均值 <strong>\(27.75\text{ ms}\)</strong>，平均提速 <strong>\(2.20\times\)</strong>，静止于 \(2.42\text{ s}\)）实现全过程质心相对误差仅 <strong>\(1.92\%\)</strong> 且全程无穿透。</p>
         </div>
         <div class="demo">
-          <h4>C4 · 锁定骨骼表面模态 LBS 动态软肢体 vs <code>libuipc</code> GT 跑至静止（<code>ALL PASS 5/5</code>）</h4>
+          <h4>C4 · LBS 动态软肢体扩展（仅共用 QP 求解核，尚未接入 80 模态与 14D 网络）vs <code>libuipc</code> GT 跑至静止（<code>ALL PASS 5/5</code>）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/c4_lbs_dynamic_limb_1229.mp4"></video>
-          <p>看点：在锁定骨骼自由度下重新计算表面模态并接入统一接触势能与链式法则的 LBS 动态软肢体落地碰障对照（叠字 \(10/10\) 精确匹配）。实测结果：相对 <code>libuipc</code> FEM-IPC 真值（中位 \(6.397\text{ ms}\) / 均值 \(6.086\text{ ms}\)，最大穿透 \(0.0\text{ mm}\)），本文实现中位单步 <strong>\(0.152\text{ ms}\)</strong>（均值 \(0.146\text{ ms}\)，提速 <strong>\(42.16\times\)</strong>），全网格表面 RMSE 仅 <strong>\(7.174\text{ mm}\)</strong>（优于无接触运动学基线的 \(8.022\text{ mm}\)）且地面穿透严格为 <strong>\(0.0\text{ mm}\)</strong>（对比无接触基线穿透 \(36.61\text{ mm}\)）。</p>
+          <p>看点（如实标注当前接入范围）：<code>skinning.py</code>（第 435 行）目前仅共用主线 Signorini QP 求解核（<code>solve_signorini_qp_unified</code>），<strong>尚未接入完整 80 阶表面模态与 14D 神经接触势能</strong>（需在锁定骨骼自由度下重新计算表面模态并重新训练，已列为后续扩展、不计入当前核心主结果）。本条仅作当前共用 QP 核的跑至静止验证（叠字 \(10/10\) 精确匹配）：相对 <code>libuipc</code> FEM-IPC 真值（中位 \(6.397\text{ ms}\) / 均值 \(6.086\text{ ms}\)，最大穿透 \(0.0\text{ mm}\)），当前实现中位单步 <strong>\(0.152\text{ ms}\)</strong>（均值 \(0.146\text{ ms}\)，提速 <strong>\(42.16\times\)</strong>），全网格表面 RMSE 为 <strong>\(7.174\text{ mm}\)</strong>（优于无接触运动学基线的 \(8.022\text{ mm}\)），地面穿透为 <strong>\(0.0\text{ mm}\)</strong>（无接触基线穿透 \(36.61\text{ mm}\)）。</p>
         </div>
         <div class="demo">
           <h4>C4 · 多体堆叠（\(N=4\) 未见软圆环，24,192 四面体，14D 权重 + 零人工阻尼）vs <code>libuipc</code> GT 跑至静止（<code>ALL PASS 5/5</code>）</h4>
@@ -1325,31 +1325,65 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
           </tbody>
         </table>
       </div>
+      <p><strong>E2 如实说明：</strong>① 神经版在 \(5\%/10\%\,H\) 压深下仍有 \(1.42\%\text{–}3.00\%\) 的 24-DoF 有限差分梯度残差（优于非变分 \(18.94\%\text{–}20.37\%\) 但尚非机器精度严格一致），源于整对推理中离散接触半径 \(a_0\) 与活跃集边界在微扰下的阶跃跳变（正由逐格变分 QP 方案彻底消除）；② 1,000 步弹跳中纯物理总能量漂移 \(10.46\%\) 而神经版为 \(0.15\%\)，并非纯物理更不保守，而是离散时间积分与接触活跃集切换在不同反弹高度下的相位累积差异；③ Drake Hydroelastic SAP 的 \(99.02\%\) 能量衰减属于其速度层接触阻尼带来的物理耗散，不可与无阻尼能量守恒直接混比。</p>
 
-      <h4>E3 · 嵌套四面体网格加密耗时交叉点（同卡 NVIDIA H100 NVL、同提交，均报中位/均值与接触步耗时及离线模态预处理）</h4>
+      <h4>E3 · 嵌套四面体网格加密耗时交叉点（以接触步与全步均值为唯一主口径，同卡 NVIDIA H100 NVL）</h4>
       <div class="tablewrap">
         <table>
           <thead>
             <tr>
               <th>细分级别 \(n_{\text{div}}\)</th>
               <th>总四面体数</th>
-              <th><code>libuipc</code> IPC（中位 / 均值 / 接触步 ms）</th>
-              <th><code>libuipc</code> ABD（中位 / 均值 ms）</th>
-              <th><strong>本文 14D（中位 / 均值 / 接触步 ms）</strong></th>
-              <th><strong>相对 IPC 提速（中位 / 均值）</strong></th>
+              <th><code>libuipc</code> IPC（接触步中位 / 全步均值 ms）</th>
+              <th><code>libuipc</code> ABD（接触步 / 全步均值 ms）</th>
+              <th><strong>本文 14D（接触步中位 / 全步均值 ms）</strong></th>
+              <th><strong>相对 IPC 提速（接触步 / 全步均值）</strong></th>
               <th>离线模态预处理（s）</th>
-              <th>质心 L2 误差</th>
+              <th>本文质心 L2 误差</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>6</td><td>2,592</td><td>5.03 / 5.85 / 7.30</td><td>2.93 / 3.06</td><td>0.69 / 7.98 / 22.72</td><td>7.25× / 0.73×</td><td>14.66</td><td>10.81%</td></tr>
-            <tr><td>12</td><td>20,736</td><td>9.53 / 10.50 / 12.20</td><td>3.36 / 3.50</td><td>0.86 / 5.11 / 21.08</td><td>11.02× / 2.05×</td><td>19.91</td><td>5.24%</td></tr>
-            <tr><td>20</td><td>96,000</td><td>21.38 / 23.63 / 23.50</td><td>3.66 / 3.86</td><td>1.62 / 5.20 / 20.67</td><td>13.20× / 4.54×</td><td>39.30</td><td>7.22%</td></tr>
-            <tr><td><strong>28</strong></td><td><strong>263,424</strong></td><td><strong>50.76 / 54.91 / 57.10</strong></td><td>3.93 / 4.10</td><td><strong>6.32 / 8.39 / 20.23</strong></td><td><strong>8.04× / 6.55×</strong></td><td>79.30</td><td><strong>5.63%</strong></td></tr>
+            <tr><td>6</td><td>2,592</td><td>7.30 / 5.85</td><td>2.93 / 3.06</td><td>22.72 / 7.98</td><td>0.32× / 0.73×</td><td>14.66</td><td>10.81%</td></tr>
+            <tr><td>12</td><td>20,736</td><td>12.20 / 10.50</td><td>3.36 / 3.50</td><td>21.08 / 5.11</td><td>0.58× / 2.05×</td><td>19.91</td><td>5.24%</td></tr>
+            <tr><td>20</td><td>96,000</td><td>23.50 / 23.63</td><td>3.66 / 3.86</td><td>20.67 / 5.20</td><td>1.14× / 4.54×</td><td>39.30</td><td>7.22%</td></tr>
+            <tr><td><strong>28</strong></td><td><strong>263,424</strong></td><td><strong>57.10 / 54.91</strong></td><td>3.93 / 4.10</td><td><strong>20.23 / 8.39</strong></td><td><strong>2.82× / 6.55×</strong></td><td>79.30</td><td><strong>5.63%</strong></td></tr>
           </tbody>
         </table>
       </div>
-      <p>核心缩放结论：当四面体规模扩大 \(101.6\times\)（\(2{,}592 \to 263{,}424\)）时，全网格 <code>libuipc</code> 接触步中位耗时上升 <strong>\(7.83\times\)</strong>（\(7.30 \to 57.10\text{ ms}\)），而本文接触步中位耗时保持几乎恒定（\(22.72 \to 20.23\text{ ms}\)），与体网格分辨率解耦；全步均值耗时交叉点位于 <strong>\(4{,}849\) 四面体</strong>，接触步在 \(263{,}424\) 四面体处亦达到 \(2.82\times\) 净提速（全步均值 \(6.55\times\)，<code>min_det_A = 0.9958</code>）。</p>
+      <p>核心缩放结论（去除无接触自由落体中位数水分后的诚实口径）：当四面体规模扩大 \(101.6\times\)（\(2{,}592 \to 263{,}424\)）时，全网格 <code>libuipc</code> 接触步中位耗时上升 <strong>\(7.83\times\)</strong>（\(7.30 \to 57.10\text{ ms}\)），而本文接触步中位耗时保持几乎恒定（\(22.72 \to 20.23\text{ ms}\)）。在接触步口径下，本文约在 <strong>\(10\) 万四面体</strong>处与全网格 IPC 打平（\(n_{\text{div}}=20\) 达 \(1.14\times\)），在 \(263{,}424\) 四面体处取得 <strong>\(2.82\times\)</strong> 接触步净提速（全步均值 \(6.55\times\)，<code>min_det_A = 0.9958</code>）。</p>
+
+      <h4>E3-B · 本文 vs 纯仿射刚体（Pure ABD）决定性软接触精度对照（回应「ABD 更快为何还需本文」）</h4>
+      <p>由于 <code>libuipc</code> Pure ABD 不解接触柔度 QP、单步恒为 \(3\text{–}4\text{ ms}\)，速度绝非本文相对 ABD 的卖点，<strong>决定性差异在软接触物理精度</strong>。下表在同卡（NVIDIA H100 NVL，提交 <code>58084ee1</code>，权重 <code>6b1a70c9</code>）上以相同四面体网格与初速（\(v_y=-2.0\text{ m/s}\)、\(\Delta t=0.015\text{ s}\)、45 步）对比全网格 FEM-IPC 真值：</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>场景（四面体数，杨氏模量 \(E\)）</th>
+              <th>方法</th>
+              <th>质心 L2 误差</th>
+              <th>峰值接触力误差</th>
+              <th>峰值压缩误差</th>
+              <th>反弹速度误差</th>
+              <th>接触步中位 / 全步均值（ms）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>\(n=12\)（20,736 tets），\(E=2\times 10^4\text{ Pa}\)</td><td>Pure ABD（<code>libuipc</code>）</td><td>57.48%</td><td>382.19%</td><td>100.00%</td><td>3792.84%</td><td>3.33 / 3.64</td></tr>
+            <tr><td>\(n=12\)（20,736 tets），\(E=2\times 10^4\text{ Pa}\)</td><td>本文纯物理（80 模态）</td><td>4.05%</td><td>6.44%</td><td>2.42%</td><td>247.29%</td><td>17.29 / 6.98</td></tr>
+            <tr><td><strong>\(n=12\)（20,736 tets），\(E=2\times 10^4\text{ Pa}\)</strong></td><td><strong>本文统一版（80 模态 + 14D）</strong></td><td><strong>4.91%</strong></td><td><strong>14.53%</strong></td><td><strong>9.88%</strong></td><td><strong>413.42%</strong></td><td><strong>19.49 / 7.08</strong></td></tr>
+            <tr><td>\(n=12\)（20,736 tets），\(E=5\times 10^4\text{ Pa}\)</td><td>Pure ABD（<code>libuipc</code>）</td><td>91.87%</td><td>242.39%</td><td>100.00%</td><td>2494.91%</td><td>3.48 / 3.78</td></tr>
+            <tr><td>\(n=12\)（20,736 tets），\(E=5\times 10^4\text{ Pa}\)</td><td>本文纯物理（80 模态）</td><td>5.90%</td><td>6.98%</td><td>4.84%</td><td>144.93%</td><td>18.19 / 5.43</td></tr>
+            <tr><td><strong>\(n=12\)（20,736 tets），\(E=5\times 10^4\text{ Pa}\)</strong></td><td><strong>本文统一版（80 模态 + 14D）</strong></td><td><strong>6.93%</strong></td><td><strong>11.73%</strong></td><td><strong>7.21%</strong></td><td><strong>276.43%</strong></td><td><strong>19.26 / 4.57</strong></td></tr>
+            <tr><td>\(n=12\)（20,736 tets），\(E=1\times 10^5\text{ Pa}\)</td><td>Pure ABD（<code>libuipc</code>）</td><td>119.15%</td><td>174.12%</td><td>100.00%</td><td>1876.78%</td><td>3.44 / 5.86</td></tr>
+            <tr><td>\(n=12\)（20,736 tets），\(E=1\times 10^5\text{ Pa}\)</td><td>本文纯物理（80 模态）</td><td>6.22%</td><td>12.88%</td><td>8.98%</td><td>97.45%</td><td>17.44 / 3.80</td></tr>
+            <tr><td><strong>\(n=12\)（20,736 tets），\(E=1\times 10^5\text{ Pa}\)</strong></td><td><strong>本文统一版（80 模态 + 14D）</strong></td><td><strong>10.06%</strong></td><td><strong>13.84%</strong></td><td><strong>5.27%</strong></td><td><strong>217.14%</strong></td><td><strong>19.61 / 3.67</strong></td></tr>
+            <tr><td>\(n=20\)（96,000 tets），\(E=1\times 10^5\text{ Pa}\)</td><td>Pure ABD（<code>libuipc</code>）</td><td>121.94%</td><td>173.01%</td><td>100.00%</td><td>2522.50%</td><td>3.85 / 4.22</td></tr>
+            <tr><td>\(n=20\)（96,000 tets），\(E=1\times 10^5\text{ Pa}\)</td><td>本文纯物理（80 模态）</td><td>6.68%</td><td>11.45%</td><td>5.33%</td><td>157.77%</td><td>16.85 / 5.33</td></tr>
+            <tr><td><strong>\(n=20\)（96,000 tets），\(E=1\times 10^5\text{ Pa}\)</strong></td><td><strong>本文统一版（80 模态 + 14D）</strong></td><td><strong>10.00%</strong></td><td><strong>14.63%</strong></td><td><strong>8.72%</strong></td><td><strong>300.43%</strong></td><td><strong>20.05 / 5.27</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>结论与如实暴露的问题：</strong>① 相比 Pure ABD（完全丧失局部软压缩、峰值接触力误差 \(173\%\text{–}382\%\)、质心轨迹误差 \(57.5\%\text{–}121.9\%\)），本文表面柔度接触模型将质心误差压低 <strong>\(11.7\times\text{–}13.3\times\)</strong>、峰值接触力误差压低 <strong>\(12\times\text{–}26\times\)</strong>、峰值局部压缩误差由 \(100\%\) 压至 \(5.3\%\text{–}9.9\%\)；② <strong>负面发现（必须如实记录）</strong>：在这 4 组光滑软球上，当前整对推理的 14D 神经版（质心误差 \(4.91\%\text{–}10.06\%\)）反而略差于本文纯物理 80 模态（\(4.05\%\text{–}6.68\%\)），直接反映出当前主线「按逐格特征训练、按整对单倍率推理且三项局部特征填零」的口径错配，正按逐格变分 QP 方案彻底修复并重测。</p>
 
       <h4>R2 · <code>libuipc</code> CUDA BDF2（8 步预滚无滞后）参考解三轴收敛性表</h4>
       <div class="tablewrap">
