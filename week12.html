@@ -233,10 +233,10 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
             <tr>
               <td>591k 鸭–兔基准（\(1\times\) 等刚度比）</td>
               <td>质心相对 L2 误差 (%) \(\downarrow\)</td>
-              <td>相对全网格真值的质心轨迹偏差（括号为 BDF2 启动滞后对齐后在全部 20 个动态基线与 11 个降阶代理中的排名）</td>
-              <td>#6 / 10（对齐后 #4/20；降阶 #1/11）</td>
-              <td>2.05%（对齐后 0.77%）</td>
-              <td>AL-IPC（0.55%）</td>
+              <td>相对全网格真值的质心轨迹偏差（原始单口径；详见第 5 节真值引擎 BDF2 首步滞后解析注记）</td>
+              <td>#6 / 10</td>
+              <td>2.05%</td>
+              <td>AL-IPC（0.55%，同引擎相抵）</td>
             </tr>
             <tr>
               <td>591k 鸭–兔（\(1000\times\) 刚度比）</td>
@@ -257,10 +257,10 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
             <tr>
               <td>591k \(45^\circ\) 斜撞（\(\mu=0.3\)）</td>
               <td>质心相对 L2 误差 (%) \(\downarrow\)</td>
-              <td>带摩擦轨迹误差（原始 6 方法 / BDF2 对齐 4 方法）</td>
-              <td>#5 / 6（对齐后 #1/4）</td>
-              <td>2.03%（对齐后 0.284%）</td>
-              <td>原始 AL-IPC（0.36%）；对齐后本文（0.284%）</td>
+              <td>带摩擦轨迹误差（原始单口径，全部 6 种方法同协议对比）</td>
+              <td>#5 / 6</td>
+              <td>2.03%</td>
+              <td>AL-IPC（0.36%，同引擎相抵）</td>
             </tr>
             <tr>
               <td>机械手柔体抓取（160 步）</td>
@@ -379,7 +379,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
             </tr>
             <tr>
               <td><strong>本文 + IPC \(C^1\) 摩擦（\(\mu=0.3\)）</strong></td>
-              <td><strong>2.029</strong>（对齐后 <strong>0.284</strong>）</td>
+              <td><strong>2.029</strong></td>
               <td>0.062</td>
               <td>0.0178</td>
               <td class="good">15.28%（差 0.12 pp）</td>
@@ -388,7 +388,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
             </tr>
             <tr>
               <td>Drake Hydroelastic SAP（刚体代理，\(\mu=0.3\)）</td>
-              <td>1.791（对齐后 0.517）</td>
+              <td>1.791</td>
               <td>0.125</td>
               <td>0.0044</td>
               <td>15.73%（差 0.57 pp）</td>
@@ -406,7 +406,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
             </tr>
             <tr>
               <td>NVIDIA Newton VBD（4 子步 20 迭代，\(\mu=0.3\)）</td>
-              <td>1.504（对齐后 0.850）</td>
+              <td>1.504</td>
               <td>0.057</td>
               <td>0.0166</td>
               <td>17.60%（差 2.44 pp）</td>
@@ -1152,7 +1152,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
               <td><strong>本文统一框架（同一固定权重，1× 正撞规范基准）</strong></td>
               <td>降阶神经接触势能（GPU 批处理解析梯度）</td>
               <td class="good">19.84</td>
-              <td class="good">2.05（对齐后 0.77）</td>
+              <td class="good">2.05</td>
               <td class="good">35.52</td>
               <td class="good">0 翻转；无网格密度依赖、显存恒定（45° 带摩擦斜撞统一引擎单步 10.16 ms）</td>
             </tr>
@@ -1166,9 +1166,9 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         \[
           |\Delta x_{\text{BDF2}}(k)| = \frac{1}{2}\left(1 - 3^{-k}\right) |v_0| \Delta t \xrightarrow{k\to\infty} \frac{1}{2} |v_0| \Delta t = 11.25\text{ mm}.
         \]
-        <p>该纯时间积分启动约定偏差约占 45 步全轨迹范数的 \(1.99\%\text{–}2.29\%\)；同用 <code>libuipc</code> 引擎的 AL-IPC 因共享同一启动滞后而与真值相抵（表现为 \(0.55\%\)），而所有外部独立求解器（包括本文方法、Drake Hydroelastic 与高精度 Newton VBD）均承担这层 \(11.25\text{ mm}\) 的非物理偏移。我们坚持不修改真值引擎源码，同时透明并列报告原始误差与扣除该解析启动滞后后的对齐误差：对齐后本文在无摩擦基准降至 <strong>\(0.77\%\)</strong>（非全网格方法 <strong>#1/11</strong>，总榜 <strong>#4/20</strong>），在 \(45^\circ\) 带摩擦斜撞降至 <strong>\(0.284\%\)</strong>（总榜 <strong>#1/4</strong>）。</p>
+        <p>该纯时间积分启动约定偏差约占 45 步全轨迹范数的 \(1.99\%\text{–}2.29\%\)；同用 <code>libuipc</code> 引擎的 AL-IPC 因共享同一启动滞后而与真值相抵（表现为 \(0.55\%\)），而所有外部独立求解器（包括本文方法、Drake Hydroelastic 与高精度 Newton VBD）均承担这层 \(11.25\text{ mm}\) 的非物理偏移。全页所有表格均统一采用不改真值源码的单一原始口径（无双口径混排）；若扣除该解析启动偏移（或对真值执行 \(k\ge 10\) 步自由落体预跑 / 首步改用 BDF1），本文在无摩擦基准的解析残差为 <strong>\(0.77\%\)</strong>，在 \(45^\circ\) 带摩擦斜撞的解析残差为 <strong>\(0.284\%\)</strong>。</p>
       </details>
-      <p class="sec-takeaway">小结：新增 7 家官方外部物理求解器实测（4 家 591k 同协议、3 家中等规模/软–刚协议，另核查 Medial-IPC 为仅 Windows 工程）表明，本文在单步速度、高刚度比精度、百万级显存与零逐物体训练等维度保持优势，同时并列报告 BDF2 原始与对齐误差。</p>
+      <p class="sec-takeaway">小结：新增 7 家官方外部物理求解器实测（4 家 591k 同协议、3 家中等规模/软–刚协议，另核查 Medial-IPC 为仅 Windows 工程）表明，本文在单步速度、高刚度比精度、百万级显存与零逐物体训练等维度保持优势；全页表格严格采用单一原始评测口径。</p>
 
       <h3 id="s-5-1">5.1 单场景全量适用基线真实 3D 动画多宫格对比套件（16–26 求解器同屏实录）</h3>
       <p>为直观检验本文方法相对全部适用基线的定性与定量优势，以下 6 组独立单场景 1080p 视频均将全部可比求解器（16–26 个）<strong>逐一真实求解并以真实 3D 着色动画同屏渲染</strong>（前段实时墙钟竞速 + 后段同物理时刻精度与亮红穿透/掉落告警），覆盖从碰撞/夹持前到完全静止的完整物理过程：</p>

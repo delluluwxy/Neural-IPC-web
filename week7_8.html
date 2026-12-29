@@ -253,10 +253,10 @@ html.annot-on #annot-capture { display: block; }
 <a class="toc-level-2" href="#w2">2. 问题定义</a>
 <a class="toc-level-2" href="#w3">3. Pipeline</a>
 <a class="toc-level-3" href="#w3-1">3.1 标准答案</a>
-<a class="toc-level-3" href="#w3-2">3.2 骨架</a>
+<a class="toc-level-3" href="#w3-2">3.2 边界降阶接触模型</a>
 <a class="toc-level-3" href="#w3-3">3.3 残差网络</a>
 <a class="toc-level-3" href="#w3-4">3.4 接入动力学</a>
-<a class="toc-level-2" href="#w4">4. 骨架在边界情况下的表现</a>
+<a class="toc-level-2" href="#w4">4. 边界降阶接触模型在边界情况下的表现</a>
 <a class="toc-level-3" href="#w4-1">4.1 数据</a>
 <a class="toc-level-3" href="#w4-2">4.2 浅压：mode 项不可或缺</a>
 <a class="toc-level-3" href="#w4-3">4.3 大压深：两类成因不同的失效</a>
@@ -272,12 +272,12 @@ html.annot-on #annot-capture { display: block; }
 <a class="toc-level-3" href="#w6-3">6.3 精度与速度：与目标的差距</a>
 <a class="toc-level-2" href="#w7">7. 问题与归因</a>
 <a class="toc-level-2" href="#w8">8. 下一步</a></nav></details></aside><main id="content"><div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div><article>
-<header class="top"><h1>Week 7–8：骨架的边界、残差网络与 12 维动力学对比</h1></header>
-<div class="lead"><p>本阶段回答三个问题：骨架在大压深、材料对调等边界情况下是否仍然准确；残差网络能修正多少；接入 12 维动力学后，与全网格 FEM+IPC 及各 baseline 相比表现如何。</p></div>
+<header class="top"><h1>Week 7–8：边界降阶接触模型的边界、残差网络与 12 维动力学对比</h1></header>
+<div class="lead"><p>本阶段回答三个问题：边界降阶接触模型在大压深、材料对调等边界情况下是否仍然准确；残差网络能修正多少；接入 12 维动力学后，与全网格 FEM+IPC 及各 baseline 相比表现如何。</p></div>
 <section id="w1"><h2>结论</h2>
-<p><span style="color:#c0392b"><strong>骨架在浅压下仍有明显偏差</strong></span>：\(d/H_A\le1/6\) 时与标准答案相差 −13% 至 +46%，多数超出 10%，需要继续归因和 debug。<strong>\(d/H_A\ge1/3\) 时出现两类失效</strong>：多数算例随压深单调偏小，推测源于材料非线性；兔压龙「龙硬 10 倍」在 \(d/H_A=0.408\) 两片夹挤时显著偏大。<strong>材料对调时，骨架方向正确而幅度不足。</strong></p>
+<p><span style="color:#c0392b"><strong>边界降阶接触模型在浅压下仍有明显偏差</strong></span>：\(d/H_A\le1/6\) 时与标准答案相差 −13% 至 +46%，多数超出 10%，需要继续归因和 debug。<strong>\(d/H_A\ge1/3\) 时出现两类失效</strong>：多数算例随压深单调偏小，推测源于材料非线性；兔压龙「龙硬 10 倍」在 \(d/H_A=0.408\) 两片夹挤时显著偏大。<strong>材料对调时，边界降阶接触模型方向正确而幅度不足。</strong></p>
 <p>接入动力学后，<span style="color:#c0392b"><strong>鸭撞兔、龙撞兔的峰值压缩误差分别为 1.72% 和 1.61%</strong></span>，水弹性接触（hydroelastic contact）为 4.20% 和 30.30%，Winkler 弹性地基约 28%。</p>
-<p>该结果有三点保留。第一，<strong>与骨架、hydroelastic、Winkler 相比，7 个对撞算例中胜出 4 个</strong>。第二，<span style="color:#c0392b"><strong>网络在动态中的作用接近全局缩放</strong></span>：将骨架能量乘以常数 0.80 即可达到相近精度。第三，<strong>每步仅比全网格快 1.7 倍</strong>，且慢于 hydroelastic。</p></section>
+<p>该结果有三点保留。第一，<strong>与边界降阶接触模型、hydroelastic、Winkler 相比，7 个对撞算例中胜出 4 个</strong>。第二，<span style="color:#c0392b"><strong>网络在动态中的作用接近全局缩放</strong></span>：将边界降阶接触模型能量乘以常数 0.80 即可达到相近精度。第三，<strong>每步仅比全网格快 1.7 倍</strong>，且慢于 hydroelastic。</p></section>
 <section id="w2"><h2>问题定义</h2>
 <p>粗模型以 12 个自由度描述一个物体：\(3\times3\) 矩阵 \(A\) 与平移 \(t\)，物体上一点按 \(x=AX+t\) 运动，\(X\) 为该点的参考位置。\(A\) 可表达整体转动、拉伸与剪切，但无法表达接触处的局部凹陷，因此两个粗物体相碰时会互相穿透。真实物体通过局部凹陷避免穿透，凹陷中储存的弹性能即为待学习的接触能量：</p>
 <p>\[U(z_A,z_B)=E_{\text{fine}}-E_{\text{coarse}}\]</p>
@@ -323,9 +323,9 @@ html.annot-on #annot-capture { display: block; }
 <figure style="margin:12px 0"><img src="assets/images/w78_fig04.png" width="1624" height="1180" style="width:555px;max-width:100%;height:auto" alt="加载过程：压深 \(d/H_A\) = 0.027、0.060、0.093、0.126 四个时刻的接触区剖面，下方是压深–能量曲线，橙点对应四个时刻。" loading="lazy"><figcaption>加载过程：压深 \(d/H_A\) = 0.027、0.060、0.093、0.126 四个时刻的接触区剖面，下方是压深–能量曲线，橙点对应四个时刻。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig05.png" width="1624" height="1000" style="width:555px;max-width:100%;height:auto" alt="终态：左为表面按位移幅值着色，右为过接触中心剖面的应变分布。" loading="lazy"><figcaption>终态：左为表面按位移幅值着色，右为过接触中心剖面的应变分布。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig06.png" width="1624" height="1180" style="width:555px;max-width:100%;height:auto" alt="锁定的含义：实线是细网格真实变形（含凹陷），虚线是拟合出的仿射形状；锁定的是后者，\(U\) 只计前者多出的部分。" loading="lazy"><figcaption>锁定的含义：实线是细网格真实变形（含凹陷），虚线是拟合出的仿射形状；锁定的是后者，\(U\) 只计前者多出的部分。</figcaption></figure>
-<h3 id="w3-2">骨架</h3>
+<h3 id="w3-2">边界降阶接触模型</h3>
 
-<p>骨架是线弹性无摩擦接触能量。在重叠区铺设边长为 \(h\) 的网格，以各格压强为未知量求解二次规划（一种带「压强只能推、不能拉」条件的标准最优化问题）：</p>
+<p>边界降阶接触模型是线弹性无摩擦接触能量。在重叠区铺设边长为 \(h\) 的网格，以各格压强为未知量求解二次规划（一种带「压强只能推、不能拉」条件的标准最优化问题）：</p>
 <p>\[U_{\text{sk}}=\max_{p\ge 0}\;h^2\Big[\sum_ip_i\,w_i-\tfrac12\,p^\top C\,p\Big],\qquad C=C_{\text{Love}}+C_{\text{mode}}\]</p>
 <p>\(w_i\) 为第 \(i\) 格两未变形表面的重叠量；\(p_i\) 为该格压强，接触只能推不能拉，故 \(p_i\ge0\)；柔度矩阵 \(C\) 的元素 \(C_{ij}\) 为第 \(j\) 格单位压强引起的第 \(i\) 格表面沉降（柔度就是「加单位压强会陷下去多少」，是刚度的倒数）。最优解满足：有压强的格，沉降恰好抵消重叠；无压强的格不穿透。此时最优值等于表面储存的弹性能。</p>
 <details><summary><b>推导：二次规划的来源及其最优值为弹性能</b></summary><p><strong>第 1 步：离散。</strong> 每格压强取常数 \(p_i\)，受力 \(h^2p_i\)。</p>
@@ -346,7 +346,7 @@ html.annot-on #annot-capture { display: block; }
 </ul>
 <p><strong>第 4 步：等价于凹二次规划。</strong> 令 \(f(p)=h^2[p^\top w-\tfrac12p^\top Cp]\)，则 \(\partial f/\partial p_i=-h^2g_i\)。\(p\ge0\) 上极大化的 KKT 条件为：\(p_i&gt;0\) 处 \(g_i=0\)，\(p_i=0\) 处 \(g_i\ge0\)，与第 3 步一致。</p>
 <ul>
-<li><span class="note-cond">条件：\(C\) 正定，\(f\) 严格凹，解唯一。静态骨架记录了 \(C\) 的最小特征值；动态对撞中关闭了正定性检查，且 mode 余项的最小特征值为负（\(-1.66\times10^{-5}\)），动态中 \(C\) 是否始终正定未核实。</span></li>
+<li><span class="note-cond">条件：\(C\) 正定，\(f\) 严格凹，解唯一。静态边界降阶接触模型记录了 \(C\) 的最小特征值；动态对撞中关闭了正定性检查，且 mode 余项的最小特征值为负（\(-1.66\times10^{-5}\)），动态中 \(C\) 是否始终正定未核实。</span></li>
 <li>ref：余能变分原理 （出处未核实）。</li>
 </ul>
 <p><strong>第 5 步：最优值为弹性能。</strong> 表面弹性能为 \(\tfrac12h^2p^\top(Cp)\)。最优解满足 \(p^\top Cp=p^\top w\)，代入得</p>
@@ -356,7 +356,7 @@ html.annot-on #annot-capture { display: block; }
 <li><span class="note-cond">条件：最优解唯一。</span></li>
 <li>ref：Milgrom &amp; Segal (2002), <em>Econometrica</em>。</li>
 </ul></details>
-<p>骨架按以下步骤计算，每步输出均可视化：</p>
+<p>边界降阶接触模型按以下步骤计算，每步输出均可视化：</p>
 <p><strong>步骤 1：放置表面。</strong> 由 12 维状态将两物体的未变形表面放到当前位置，接触处出现穿透。</p>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig07.png" width="1624" height="1000" style="width:555px;max-width:100%;height:auto" alt="同一窗口对照：左为粗模型按 12 维状态放置，接触处互相穿透（深红）；右为细网格终态，接触处凹陷让开。" loading="lazy"><figcaption>同一窗口对照：左为粗模型按 12 维状态放置，接触处互相穿透（深红）；右为细网格终态，接触处凹陷让开。</figcaption></figure>
 <p><strong>步骤 2：识别接触区并确定法向。</strong> 找出重叠区域，按连通性划分为若干接触片，每片确定一个接触法向。</p>
@@ -365,7 +365,7 @@ html.annot-on #annot-capture { display: block; }
 <figure style="margin:12px 0"><img src="assets/images/w78_fig09.png" width="1624" height="1240" style="width:555px;max-width:100%;height:auto" alt="接触区俯视图上的网格：重叠格（红）、向外扩展的候选格（浅橙）与外部格（灰），右下为框内放大。" loading="lazy"><figcaption>接触区俯视图上的网格：重叠格（红）、向外扩展的候选格（浅橙）与外部格（灰），右下为框内放大。</figcaption></figure>
 <p><strong>步骤 4：量取重叠。</strong> 自每格中心沿法向求交，得到两表面的重叠量 \(w_i\)。</p>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig10.png" width="1624" height="920" style="width:555px;max-width:100%;height:auto" alt="左：各格重叠量 \(w_i\) 的俯视热力图（以压深归一化），蓝线为剖面位置；右：沿该剖面的两表面，箭头为每格沿法向量取的重叠。" loading="lazy"><figcaption>左：各格重叠量 \(w_i\) 的俯视热力图（以压深归一化），蓝线为剖面位置；右：沿该剖面的两表面，箭头为每格沿法向量取的重叠。</figcaption></figure>
-<p><strong>步骤 5：组装柔度矩阵。</strong> <strong>骨架的精度取决于 \(C\)。</strong> \(C\) 由两项组成。</p>
+<p><strong>步骤 5：组装柔度矩阵。</strong> <strong>边界降阶接触模型的精度取决于 \(C\)。</strong> \(C\) 由两项组成。</p>
 <p>第一项 \(C_{\text{Love}}\) 将接触处视为半空间，即无限大、无限厚、表面平整的弹性体。一格受压时周围随之沉降，沉降随距离近似按 \(1/r\) 衰减。该项有解析解，只依赖材料与局部几何。</p>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig11.png" width="1624" height="740" style="width:555px;max-width:100%;height:auto" alt="半空间上一格受压 \(p\)，表面呈漏斗状沉降；沉降随距离按 \(1/r\) 衰减。" loading="lazy"><figcaption>半空间上一格受压 \(p\)，表面呈漏斗状沉降；沉降随距离按 \(1/r\) 衰减。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig12.png" width="1624" height="920" style="width:555px;max-width:100%;height:auto" alt="\(C_{\text{Love}}\) 的一行：中心格施加单位压强时其余各格的沉降（左），沉降随距离按 \(1/r\) 衰减（右）。" loading="lazy"><figcaption>\(C_{\text{Love}}\) 的一行：中心格施加单位压强时其余各格的沉降（左），沉降随距离按 \(1/r\) 衰减（右）。</figcaption></figure>
@@ -394,11 +394,11 @@ html.annot-on #annot-capture { display: block; }
 <p><strong>第 2 步：在同一张表面上算「假装是半空间」的答案。</strong> 还是这张兔子表面、这些顶点，但用半空间公式（下陷 = 力 \(/(\pi E&#x27;\times\)距离\()\)）来算「在 \(j\) 按，\(i\) 陷多少」，得到同样大小的表 \(H\)。这个公式只看两点之间的距离，不知道耳朵是薄的、物体是有限大的。</p>
 <p><strong>第 3 步：相减。</strong></p>
 <p>\[R=C_\text{lock}-H\]</p>
-<p>\(R\) 就是「真实物体比半空间多陷或少陷多少」：在耳朵上按，真实情况下整只耳朵会弯下去，比半空间陷得多，\(R\) 在这里是正的（更软）；在厚实的身体上按，本来会有的整体压缩被 12 个数锁住了，比半空间陷得少，\(R\) 在这里是负的（更硬）。要减掉 \(H\) 是因为骨架的 Love 项已经在更细的接触格子上把半空间那部分算过了，mode 只负责补「真实和半空间的差」，否则半空间那部分会被算两次。</p>
+<p>\(R\) 就是「真实物体比半空间多陷或少陷多少」：在耳朵上按，真实情况下整只耳朵会弯下去，比半空间陷得多，\(R\) 在这里是正的（更软）；在厚实的身体上按，本来会有的整体压缩被 12 个数锁住了，比半空间陷得少，\(R\) 在这里是负的（更硬）。要减掉 \(H\) 是因为边界降阶接触模型的 Love 项已经在更细的接触格子上把半空间那部分算过了，mode 只负责补「真实和半空间的差」，否则半空间那部分会被算两次。</p>
 <p><strong>第 4 步：把 \(R\) 压缩成 80 个形状。</strong> \(R\) 有上万 × 上万个数，存不下，用起来也太慢。好在它变化很平缓：半空间里那种「按的那一点附近陷得特别尖」的成分已经被减掉了，剩下的是「整只耳朵弯一下」「整个身体被锁住变硬」这种大范围的变化。这种矩阵可以用少数几个形状拼出来：</p>
 <p>\[R\approx\sum_{m=1}^{80}\sigma_m\,r_m\,r_m^\top\]</p>
 <p>\(r_m\) 是第 \(m\) 个 mode：表面上每个顶点一个数，画出来就是表面上的一种「凹法」，比如「整只左耳往下弯」「背部整体被压平」。\(\sigma_m\) 是这个形状的强度：正的表示这种凹法比半空间软，负的表示比半空间硬。实际代码并不先算出整张 \(R\) 再拆（那样要解上万次有限元），而是用随机化方法：生成 100 个随机的压力分布，对每一个做第 1、2 步，只要 100 次求解；反复乘几遍让主要的形状更突出（幂迭代 4 次）；在这 100 个方向上解一个 100×100 的小特征问题，取出最强的 80 个。这一步每个物体只做一次，十几分钟（兔约 18 分钟、鸭约 13 分钟），存成一张 mode 表；之后不管和谁接触、在哪接触，都直接查表。</p>
-<p><strong>第 5 步：仿真时把 mode 搬到接触格子上。</strong> 骨架在接触区铺了 \(h\times h\) 的小格子。对每个格子 \(i\)：从格子中心沿接触法向打一条线，碰到兔子表面上的点 \(X_i\)；把这个点换回兔子未变形时的位置 \(\bar X_i=A^{-1}(X_i-t)\)（mode 表是在未变形的表面上存的）；找到 \(\bar X_i\) 所在的表面三角形，用三个顶点的 mode 值按距离加权平均，得到 \(\Phi_{i,m}\)，即第 \(m\) 个 mode 在第 \(i\) 格的值。然后拼成 mode 项：</p>
+<p><strong>第 5 步：仿真时把 mode 搬到接触格子上。</strong> 边界降阶接触模型在接触区铺了 \(h\times h\) 的小格子。对每个格子 \(i\)：从格子中心沿接触法向打一条线，碰到兔子表面上的点 \(X_i\)；把这个点换回兔子未变形时的位置 \(\bar X_i=A^{-1}(X_i-t)\)（mode 表是在未变形的表面上存的）；找到 \(\bar X_i\) 所在的表面三角形，用三个顶点的 mode 值按距离加权平均，得到 \(\Phi_{i,m}\)，即第 \(m\) 个 mode 在第 \(i\) 格的值。然后拼成 mode 项：</p>
 <p>\[C^\text{mode}_{ij}=h^2\sum_{m=1}^{80}\sigma_m\,\Phi_{i,m}\,\Phi_{j,m}\]</p>
 <p>意思是：在第 \(j\) 格按一下，第 \(i\) 格除了半空间算出的下陷之外，还要多陷（或少陷）一个量，这个量等于每个 mode 的强度 × 它在 \(j\) 处的值 × 它在 \(i\) 处的值，对 80 个 mode 求和。两个物体各有一张 mode 表，各自的 mode 项都加上，再和 Love 项相加，得到完整的柔度矩阵 \(C\)，进入二次规划求压强。</p>
 <p><strong>回到「薄的地方比半空间软、锁住的整体比半空间硬」：</strong> 前者体现在第 1 步的有限元里耳朵会整片弯，减掉 \(H\) 之后 \(R\) 在耳朵区域是正的，于是出现 \(\sigma&gt;0\)、形状集中在耳朵上的 mode，接触落在耳朵上时 \(\Phi\) 很大，mode 项让那里更软；后者体现在第 1 步锁了 12 个数，物体没法整体压缩，\(R\) 在厚实部位是负的，于是出现 \(\sigma&lt;0\) 的 mode，让那里更硬。</p>
@@ -436,32 +436,32 @@ html.annot-on #annot-capture { display: block; }
 <ul>
 <li><span class="note-cond">条件：mode 在单物体、单片接触下导出。两片同时受压时负 \(\sigma_m\) 叠加，是 3.3 节夹挤算例偏大的来源之一。</span></li>
 </ul></details>
-<p><strong>步骤 6：求解压强与能量。</strong> 用主动集法求解二次规划，得各格压强 \(p_i\)，能量为 \(\tfrac12h^2\sum_ip_iw_i\)。下文记仅含 Love 半空间核的骨架为 \(U_{\text{半空间}}\)（仅半空间核），含 Love 半空间核加 80 个表面模态两项的完整骨架为 \(U_{\text{半空间+模态}}\)（半空间核加表面模态的接触能量）。</p>
-<figure style="margin:12px 0"><img src="assets/images/w78_fig18.png" width="1624" height="920" style="width:555px;max-width:100%;height:auto" alt="骨架解出的压强 \(p_i\) 俯视热力图，蓝线圈出重叠区；有压强的格只是重叠区的一部分。" loading="lazy"><figcaption>骨架解出的压强 \(p_i\) 俯视热力图，蓝线圈出重叠区；有压强的格只是重叠区的一部分。</figcaption></figure>
+<p><strong>步骤 6：求解压强与能量。</strong> 用主动集法求解二次规划，得各格压强 \(p_i\)，能量为 \(\tfrac12h^2\sum_ip_iw_i\)。下文记仅含 Love 半空间核的边界降阶接触模型为 \(U_{\text{半空间}}\)（仅半空间核），含 Love 半空间核加 80 个表面模态两项的完整边界降阶接触模型为 \(U_{\text{半空间+模态}}\)（半空间核加表面模态的接触能量）。</p>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig18.png" width="1624" height="920" style="width:555px;max-width:100%;height:auto" alt="边界降阶接触模型解出的压强 \(p_i\) 俯视热力图，蓝线圈出重叠区；有压强的格只是重叠区的一部分。" loading="lazy"><figcaption>边界降阶接触模型解出的压强 \(p_i\) 俯视热力图，蓝线圈出重叠区；有压强的格只是重叠区的一部分。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig19.png" width="1624" height="880" style="width:555px;max-width:100%;height:auto" alt="过中心剖面上的重叠 \(w\)（黑）与 \(U_{\text{半空间}}\)、\(U_{\text{半空间+模态}}\) 的沉降：有压强的格上，沉降贴合重叠。" loading="lazy"><figcaption>过中心剖面上的重叠 \(w\)（黑）与 \(U_{\text{半空间}}\)、\(U_{\text{半空间+模态}}\) 的沉降：有压强的格上，沉降贴合重叠。</figcaption></figure>
-<figure style="margin:12px 0"><img src="assets/images/w78_fig20.png" width="1624" height="780" style="width:555px;max-width:100%;height:auto" alt="同一套格子、同一视角：骨架压强分布（左）与细网格 IPC 接触力分布（右）。骨架的压强集中在接触区一角，IPC 的接触力分布得更开。" loading="lazy"><figcaption>同一套格子、同一视角：骨架压强分布（左）与细网格 IPC 接触力分布（右）。骨架的压强集中在接触区一角，IPC 的接触力分布得更开。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig20.png" width="1624" height="780" style="width:555px;max-width:100%;height:auto" alt="同一套格子、同一视角：边界降阶接触模型压强分布（左）与细网格 IPC 接触力分布（右）。边界降阶接触模型的压强集中在接触区一角，IPC 的接触力分布得更开。" loading="lazy"><figcaption>同一套格子、同一视角：边界降阶接触模型压强分布（左）与细网格 IPC 接触力分布（右）。边界降阶接触模型的压强集中在接触区一角，IPC 的接触力分布得更开。</figcaption></figure>
 <h3 id="w3-3">残差网络</h3>
 
-<p>网络输出对骨架的对数修正：</p>
+<p>网络输出对边界降阶接触模型的对数修正：</p>
 <p>\[U_\theta=U_{\text{半空间+模态}}\cdot\exp\!\big(\phi(\varepsilon_c)\,\bar g_\theta(f)\big)\]</p>
-<p>\(\bar g_\theta\) 为修正倍数的对数：为零时不修正，为正时增硬，为负时变软；指数保证能量恒正。网络学习的量即「骨架是标准答案的几倍」。</p>
-<p>\(\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)\) 为包络，\(\varepsilon_c=d/\sqrt{a_0H_{\text{eff}}}\) 衡量压深相对接触尺度的大小（\(a_0\) 为接触面积的等效圆半径，\(H_{\text{eff}}\) 为两物体沿法向厚度的较小值）。浅压时 \(\phi\to0\)，结果退回骨架，<strong>已验证的浅压精度不受网络影响</strong>；深压时 \(\phi\to1\)，修正完全打开。</p>
+<p>\(\bar g_\theta\) 为修正倍数的对数：为零时不修正，为正时增硬，为负时变软；指数保证能量恒正。网络学习的量即「边界降阶接触模型是标准答案的几倍」。</p>
+<p>\(\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)\) 为包络，\(\varepsilon_c=d/\sqrt{a_0H_{\text{eff}}}\) 衡量压深相对接触尺度的大小（\(a_0\) 为接触面积的等效圆半径，\(H_{\text{eff}}\) 为两物体沿法向厚度的较小值）。浅压时 \(\phi\to0\)，结果退回边界降阶接触模型，<strong>已验证的浅压精度不受网络影响</strong>；深压时 \(\phi\to1\)，修正完全打开。</p>
 <p>网络对两物体对称：\(\bar g_\theta=\tfrac12[g_\theta(f_{AB})+g_\theta(f_{BA})]\)，\(f_{AB},f_{BA}\) 为交换两物体顺序后的两种特征排列，保证「A 压 B」与「B 压 A」能量相同。</p>
-<p>输入为 18 个无量纲量（没有单位的比值，比如压深 ÷ 接触区大小、两物体硬度之比；换材料或整体缩放时结论都通用），分别对应骨架的一类失效：压深（\(\log(d/a_0)\)、\(\log(d/H_{\text{eff}})\)），mode 修正的大小与符号（\(\log(U_{\text{半空间+模态}}/U_{\text{半空间}})\)、\(\operatorname{asinh}(U_{\text{mode}}/U_{\text{半空间+模态}})\)），每个物体的模量比、泊松比与 Gent 硬化极限，粗状态已有的整体应变，以及物体沿法向的厚度。\(g_\theta\) 为线性函数，仅在线性不足时加入隐藏层。损失为相对能量误差加对数误差项，5 个随机种子训练后取平均。</p>
+<p>输入为 18 个无量纲量（没有单位的比值，比如压深 ÷ 接触区大小、两物体硬度之比；换材料或整体缩放时结论都通用），分别对应边界降阶接触模型的一类失效：压深（\(\log(d/a_0)\)、\(\log(d/H_{\text{eff}})\)），mode 修正的大小与符号（\(\log(U_{\text{半空间+模态}}/U_{\text{半空间}})\)、\(\operatorname{asinh}(U_{\text{mode}}/U_{\text{半空间+模态}})\)），每个物体的模量比、泊松比与 Gent 硬化极限，粗状态已有的整体应变，以及物体沿法向的厚度。\(g_\theta\) 为线性函数，仅在线性不足时加入隐藏层。损失为相对能量误差加对数误差项，5 个随机种子训练后取平均。</p>
 <details><summary><b>推导：乘性修正、无量纲输入、包络与对称化</b></summary><p><strong>第 1 步：乘性而非加性。</strong> 标签能量跨 \(10^3\)–\(10^6\)，加性修正下大能量样本主导训练。对数倍数使各样本处于同一尺度，指数保证能量为正。</p>
 <ul>
-<li><span class="note-cond">条件：骨架与标准答案同号、同量级（3.1 节比值范围 0.42–5.56）。</span></li>
+<li><span class="note-cond">条件：边界降阶接触模型与标准答案同号、同量级（3.1 节比值范围 0.42–5.56）。</span></li>
 </ul>
 <p><strong>第 2 步：倍数仅依赖无量纲量。</strong></p>
 <ul>
-<li>两物体模量同乘 \(\lambda\)（泊松比不变）：neo-Hookean 能量对模量一次齐次，平衡构型不变，标签乘 \(\lambda\)；骨架柔度除以 \(\lambda\)，能量亦乘 \(\lambda\)。比值不变。</li>
+<li>两物体模量同乘 \(\lambda\)（泊松比不变）：neo-Hookean 能量对模量一次齐次，平衡构型不变，标签乘 \(\lambda\)；边界降阶接触模型柔度除以 \(\lambda\)，能量亦乘 \(\lambda\)。比值不变。</li>
 <li>长度同乘 \(s\)：能量密度不变、体积乘 \(s^3\)，两者同乘 \(s^3\)。比值不变。</li>
 <li><span class="note-cond">条件：无其他有量纲参数（无重力、无摩擦，IPC 距离阈值相对压深可忽略）。</span></li>
 <li>ref：Buckingham π 定理，Buckingham (1914), <em>Phys. Rev.</em>。</li>
 </ul>
 <p><strong>第 3 步：包络。</strong> \(\varepsilon_c\to0\) 时 \(\phi\to0\)，\(U_\theta\to U_{\text{半空间+模态}}\)；\(\varepsilon_c\to\infty\) 时 \(\phi\to1\)。\(\phi\) 光滑，故力与刚度连续。</p>
 <ul>
-<li><span class="note-cond">条件：浅压下骨架已足够准确（Week 5–6 已验证）。</span></li>
+<li><span class="note-cond">条件：浅压下边界降阶接触模型已足够准确（Week 5–6 已验证）。</span></li>
 <li>\(\varepsilon_c\) 取 \(d/\sqrt{a_0H_{\text{eff}}}\) 的依据 （出处未核实）。</li>
 </ul>
 <p><strong>第 4 步：对称化。</strong> 对两种排列取平均，任意 \(g\) 均得到交换不变的 \(\bar g\)。</p>
@@ -469,18 +469,18 @@ html.annot-on #annot-capture { display: block; }
 <li><span class="note-cond">条件：标准答案本身对交换两物体不变。</span></li>
 </ul></details>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig21.png" width="1624" height="1060" style="width:555px;max-width:100%;height:auto" alt="残差网络的数据流：特征经线性网络得对数倍数，压深经包络得 \([0,1]\) 权重，二者相乘取指数后乘 \(U_{\text{半空间+模态}}\) 得 \(U_\theta\)。蓝色是数据，橙色是算法。" loading="lazy"><figcaption>残差网络的数据流：特征经线性网络得对数倍数，压深经包络得 \([0,1]\) 权重，二者相乘取指数后乘 \(U_{\text{半空间+模态}}\) 得 \(U_\theta\)。蓝色是数据，橙色是算法。</figcaption></figure>
-<figure style="margin:12px 0"><img src="assets/images/w78_envelope.png" width="1624" height="840" style="width:555px;max-width:100%;height:auto" alt="包络 \(\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)\)：浅压时趋于 0，网络的修正被压掉，能量退回骨架；深压时趋于 1，修正全部放开。" loading="lazy"><figcaption>包络 \(\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)\)：浅压时趋于 0，网络的修正被压掉，能量退回骨架；深压时趋于 1，修正全部放开。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w78_envelope.png" width="1624" height="840" style="width:555px;max-width:100%;height:auto" alt="包络 \(\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)\)：浅压时趋于 0，网络的修正被压掉，能量退回边界降阶接触模型；深压时趋于 1，修正全部放开。" loading="lazy"><figcaption>包络 \(\phi(\varepsilon_c)=\varepsilon_c/(1+\varepsilon_c)\)：浅压时趋于 0，网络的修正被压掉，能量退回边界降阶接触模型；深压时趋于 1，修正全部放开。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig23.png" width="1624" height="1440" style="width:555px;max-width:100%;height:auto" alt="四个代表性场景的 18 维输入特征（按第 1 版权重的均值、标准差归一化）：浅压 0.126（兔压龙·龙硬 10 倍）、深压 0.333（鸭压兔·兔硬 10 倍）、夹挤 0.408（兔压龙·龙硬 10 倍）、材料对调 0.126（兔压龙·兔硬 10 倍）。粗状态取 \(A=I\)，所以整体应变三项为 0。各版权重的训练集：第 1 版权重的训练数据未保存；第 2 版权重为 152 + 54 个场景；第 3 版权重为 152 + 68 = 220 个场景；第 4 版权重为全部 242 个场景。" loading="lazy"><figcaption>四个代表性场景的 18 维输入特征（按第 1 版权重的均值、标准差归一化）：浅压 0.126（兔压龙·龙硬 10 倍）、深压 0.333（鸭压兔·兔硬 10 倍）、夹挤 0.408（兔压龙·龙硬 10 倍）、材料对调 0.126（兔压龙·兔硬 10 倍）。粗状态取 \(A=I\)，所以整体应变三项为 0。各版权重的训练集：第 1 版权重的训练数据未保存；第 2 版权重为 152 + 54 个场景；第 3 版权重为 152 + 68 = 220 个场景；第 4 版权重为全部 242 个场景。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig24.png" width="1624" height="1080" style="width:555px;max-width:100%;height:auto" alt="第 1 版（4.1、4.2 节动态算例所用）线性网络的权重，作用在归一化后的输入上；两物体对称，每物体 7 项取两槽平均。正为增硬，负为变软；误差线是 5 个随机种子的范围。" loading="lazy"><figcaption>第 1 版（4.1、4.2 节动态算例所用）线性网络的权重，作用在归一化后的输入上；两物体对称，每物体 7 项取两槽平均。正为增硬，负为变软；误差线是 5 个随机种子的范围。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig25.png" width="1624" height="1320" style="width:555px;max-width:100%;height:auto" alt="全部 242 个场景的 \(U_{\text{半空间+模态}}\)/全有限元 IPC 参考解（上；下文简称参考解）与第 4 版权重修正后的 \(U_\theta\)/参考解（下）随 \(\varepsilon_c\) 变化。第 4 版权重用全部 242 个场景训练，图中都是训练样本，不代表留出泛化；按参数化与复杂网格分色。" loading="lazy"><figcaption>全部 242 个场景的 \(U_{\text{半空间+模态}}\)/全有限元 IPC 参考解（上；下文简称参考解）与第 4 版权重修正后的 \(U_\theta\)/参考解（下）随 \(\varepsilon_c\) 变化。第 4 版权重用全部 242 个场景训练，图中都是训练样本，不代表留出泛化；按参数化与复杂网格分色。</figcaption></figure>
-<figure style="margin:12px 0"><img src="assets/images/w78_fig26.png" width="1624" height="1120" style="width:555px;max-width:100%;height:auto" alt="全部 242 个场景的预测能量对标准答案能量（双对数），骨架与第 4 版权重修正后分色，附 \(y=x\)。图中都是训练样本，不代表留出泛化。" loading="lazy"><figcaption>全部 242 个场景的预测能量对标准答案能量（双对数），骨架与第 4 版权重修正后分色，附 \(y=x\)。图中都是训练样本，不代表留出泛化。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig26.png" width="1624" height="1120" style="width:555px;max-width:100%;height:auto" alt="全部 242 个场景的预测能量对标准答案能量（双对数），边界降阶接触模型与第 4 版权重修正后分色，附 \(y=x\)。图中都是训练样本，不代表留出泛化。" loading="lazy"><figcaption>全部 242 个场景的预测能量对标准答案能量（双对数），边界降阶接触模型与第 4 版权重修正后分色，附 \(y=x\)。图中都是训练样本，不代表留出泛化。</figcaption></figure>
 <p>数据集共 220 个场景：68 个复杂网格场景（兔、龙、鸭组成 9 对物体，覆盖多档压深、刚度比 1 与 10、泊松比 0.2–0.45 及 Gent 材料）与 152 个参数化场景（补充形状覆盖）。标签均由细网格 + IPC 计算。各份权重的训练数据不同：第 1 版权重（4.1、4.2 与薄鳍算例所用）的训练数据未保存；第 2 版权重为 152 + 54；第 3 版权重为 152 + 68 = 220；第 4 版权重为 242。</p>
 <figure style="margin:12px 0"><img src="assets/images/w78_dataset_gallery.png" width="1624" height="1380" style="width:555px;max-width:100%;height:auto" alt="数据集里的 9 对复杂网格，由兔、龙、鸭三种网格按不同摆放两两组合。蓝色是上面的物体，橙色是下面的物体。" loading="lazy"><figcaption>数据集里的 9 对复杂网格，由兔、龙、鸭三种网格按不同摆放两两组合。蓝色是上面的物体，橙色是下面的物体。</figcaption></figure>
 <h3 id="w3-4">接入动力学</h3>
 
 <p>以 \(U_\theta\) 作为接触势能，两物体的运动方程为 12 维拉格朗日方程，无需细网格：</p>
 <p>\[M_k\ddot q_k=-\frac{\partial}{\partial q_k}\Big[E_{\text{coarse},k}+U_\theta\Big],\qquad k=A,B\]</p>
-<p>\(q_k\) 为物体 \(k\) 的 12 维状态，\(M_k\) 为常数质量矩阵，右端为接触力与整体弹性力。接触力来自同一势能，两物体所受接触力等大反向。每步依次：放置物体，求解骨架，网络给出倍数，求导得力，时间推进。</p>
+<p>\(q_k\) 为物体 \(k\) 的 12 维状态，\(M_k\) 为常数质量矩阵，右端为接触力与整体弹性力。接触力来自同一势能，两物体所受接触力等大反向。每步依次：放置物体，求解边界降阶接触模型，网络给出倍数，求导得力，时间推进。</p>
 <details><summary><b>推导：12 维运动方程与接触力</b></summary><p><strong>第 1 步：动能。</strong> \(x_i=A\rho_i+t\)，</p>
 <p>\[T=\tfrac12M\lVert\dot t\rVert^2+\tfrac12\operatorname{tr}(\dot AJ\dot A^\top),\qquad J=\sum_im_i\rho_i\rho_i^\top\]</p>
 <p>交叉项因 \(\sum_im_i\rho_i=0\) 消去，平移与矩阵部分解耦，质量矩阵为常数。</p>
@@ -497,16 +497,16 @@ html.annot-on #annot-capture { display: block; }
 <ul>
 <li><span class="note-cond">条件：\(U\) 仅依赖相对构型。</span></li>
 </ul>
-<p><strong>第 4 步：骨架梯度。</strong> 由包络定理，压强视为固定：</p>
+<p><strong>第 4 步：边界降阶接触模型梯度。</strong> 由包络定理，压强视为固定：</p>
 <p>\[\frac{\partial S}{\partial q}=h^2\sum_ip_i\frac{\partial w_i}{\partial q}-\tfrac12h^2p^\top\frac{\partial C}{\partial q}p\]</p>
 <p>第一项为压强乘重叠随状态的变化，第二项为接触区移动引起的柔度变化。网络部分用自动微分。</p>
 <ul>
 <li>实现：现有代码只计入第一项（各格压强乘法向得力），未计入 \(\partial C/\partial q\) 项，因此接触力只是 \(-\partial U/\partial q\) 的近似，能量守恒在实现上为近似。</li>
 <li>ref：Milgrom &amp; Segal (2002)。</li>
 </ul></details>
-<figure style="margin:12px 0"><img src="assets/images/w78_fig28.png" width="1624" height="860" style="width:555px;max-width:100%;height:auto" alt="动力学的单步循环：放置 → 骨架 → 网络 → 求导 → 推进，下方是每步的输出。" loading="lazy"><figcaption>动力学的单步循环：放置 → 骨架 → 网络 → 求导 → 推进，下方是每步的输出。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig28.png" width="1624" height="860" style="width:555px;max-width:100%;height:auto" alt="动力学的单步循环：放置 → 边界降阶接触模型 → 网络 → 求导 → 推进，下方是每步的输出。" loading="lazy"><figcaption>动力学的单步循环：放置 → 边界降阶接触模型 → 网络 → 求导 → 推进，下方是每步的输出。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig29.png" width="1624" height="1000" style="width:555px;max-width:100%;height:auto" alt="两物体所受接触合力等大反向（箭头），接触面上贴压强分布。注意：这里画的是静态算例的终态，不是动态对撞的某一帧（动态逐帧数据未保存）。" loading="lazy"><figcaption>两物体所受接触合力等大反向（箭头），接触面上贴压强分布。注意：这里画的是静态算例的终态，不是动态对撞的某一帧（动态逐帧数据未保存）。</figcaption></figure></section>
-<section id="w4"><h2>骨架在边界情况下的表现</h2>
+<section id="w4"><h2>边界降阶接触模型在边界情况下的表现</h2>
 <h3 id="w4-1">数据</h3>
 
 <div class="tablewrap"><table>
@@ -587,36 +587,36 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<p>比值为骨架能量除以参考解；大于 1 表示骨架偏硬。</p>
-<figure style="margin:12px 0"><img src="assets/images/w78_skel_ratio_depth.png" width="1624" height="1120" style="width:555px;max-width:100%;height:auto" alt="完整骨架 \(U_{\text{半空间+模态}}\) 除以标准答案，随压深变化。每条线是一组材料，灰带是 0.9–1.1。" loading="lazy"><figcaption>完整骨架 \(U_{\text{半空间+模态}}\) 除以标准答案，随压深变化。每条线是一组材料，灰带是 0.9–1.1。</figcaption></figure>
+<p>比值为边界降阶接触模型能量除以参考解；大于 1 表示边界降阶接触模型偏硬。</p>
+<figure style="margin:12px 0"><img src="assets/images/w78_skel_ratio_depth.png" width="1624" height="1120" style="width:555px;max-width:100%;height:auto" alt="完整边界降阶接触模型 \(U_{\text{半空间+模态}}\) 除以标准答案，随压深变化。每条线是一组材料，灰带是 0.9–1.1。" loading="lazy"><figcaption>完整边界降阶接触模型 \(U_{\text{半空间+模态}}\) 除以标准答案，随压深变化。每条线是一组材料，灰带是 0.9–1.1。</figcaption></figure>
 <h3 id="w4-2">浅压：mode 项不可或缺</h3>
 
 <p><span style="color:#c0392b"><strong>浅压下仅用半空间不够，加入 mode 后误差明显缩小，但仍超出 10%，需要继续归因和 debug。</strong></span>\(d/H_A=0.125\) 时，\(U_{\text{半空间}}\)/参考解为 0.75–2.74，\(U_{\text{半空间+模态}}\)/参考解收窄至 0.91–1.46。两组物体的偏差方向相反：兔压龙中半空间假设偏硬，鸭压兔中偏软。mode 按各物体自身形状计算，能同时校正两个方向。</p>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig33.png" width="1624" height="1040" style="width:555px;max-width:100%;height:auto" alt="\(d/H_A=0.125\) 各算例只用第一项（\(U_{\text{半空间}}\)）与两项都用（\(U_{\text{半空间+模态}}\)）除以标准答案。" loading="lazy"><figcaption>\(d/H_A=0.125\) 各算例只用第一项（\(U_{\text{半空间}}\)）与两项都用（\(U_{\text{半空间+模态}}\)）除以标准答案。</figcaption></figure>
 <h3 id="w4-3">大压深：两类成因不同的失效</h3>
 
-<p><strong>第一类：单调偏小。</strong> 鸭压兔（单片接触）自 \(d/H_A=0.125\) 至 0.333，比值由 0.91 降至 0.72；兔压龙两组泊松比对调（两片接触）在 0.333 处为 0.70 与 0.74。单片、两片都出现偏小，片数不是区分两类失效的依据。<strong>推测成因是材料非线性</strong>：骨架为线弹性，标准答案为 neo-Hookean，后者在大应变下硬化，骨架缺失这一部分，偏差随压深增大。验证需同状态下的线弹性标准答案，尚未完成。</p>
+<p><strong>第一类：单调偏小。</strong> 鸭压兔（单片接触）自 \(d/H_A=0.125\) 至 0.333，比值由 0.91 降至 0.72；兔压龙两组泊松比对调（两片接触）在 0.333 处为 0.70 与 0.74。单片、两片都出现偏小，片数不是区分两类失效的依据。<strong>推测成因是材料非线性</strong>：边界降阶接触模型为线弹性，标准答案为 neo-Hookean，后者在大应变下硬化，边界降阶接触模型缺失这一部分，偏差随压深增大。验证需同状态下的线弹性标准答案，尚未完成。</p>
 <details><summary><b>推导：材料非线性导致深压偏小</b></summary><p><strong>第 1 步：小应变下一致。</strong> neo-Hookean 能量密度在参考构型处的二阶展开即线弹性能量密度。</p>
 <ul>
 <li>ref：Bonet &amp; Wood, <em>Nonlinear Continuum Mechanics for Finite Element Analysis</em> （出处未核实）。</li>
 </ul>
 <p><strong>第 2 步：大压缩下 neo-Hookean 更硬。</strong> 其体积项含 \(-\mu\ln J\) 与 \((\ln J)^2\)，\(J\to0\) 时能量发散；线弹性为有限二次函数。相同压缩下 neo-Hookean 储能更多，差值随压缩增大。</p>
-<p><strong>第 3 步：结论。</strong> 接触区应变随压深增大，骨架缺失的能量随之增大，比值单调下降（鸭压兔 0.91 → 0.87 → 0.72）。</p>
+<p><strong>第 3 步：结论。</strong> 接触区应变随压深增大，边界降阶接触模型缺失的能量随之增大，比值单调下降（鸭压兔 0.91 → 0.87 → 0.72）。</p>
 <ul>
 <li><span class="note-cond">条件：偏差主要来自材料而非几何非线性（大转动、接触区形状变化）。二者的区分需线弹性标准答案。</span></li>
 </ul></details>
-<figure style="margin:12px 0"><img src="assets/images/w78_fig34.png" width="1624" height="1000" style="width:555px;max-width:100%;height:auto" alt="示意：线弹性（骨架）与 neo-Hookean（标准答案）的应力–应变曲线，两线之间是深压时骨架缺失的能量（推测的成因，未核实）。" loading="lazy"><figcaption>示意：线弹性（骨架）与 neo-Hookean（标准答案）的应力–应变曲线，两线之间是深压时骨架缺失的能量（推测的成因，未核实）。</figcaption></figure>
-<p><strong>第二类：偏大，且加入 mode 后加剧。</strong> 兔压龙「龙硬 10 倍」在 \(d/H_A=0.408\) 时 \(U_{\text{半空间+模态}}\)/参考解为 5.56，高于 \(U_{\text{半空间}}\) 的 3.01。该算例重叠区在龙身上分为两片，法向夹角约 113°，兔被两侧夹持。推测成因有二：<strong>骨架按未变形形状计算重叠，未计入兔向两侧的让位</strong>，使第一项已偏大；<strong>mode 在单物体上导出，两片同时受压时给出负柔度</strong>，进一步抬高能量。</p>
-<figure style="margin:12px 0"><img src="assets/images/w78_fig35.png" width="1624" height="1080" style="width:555px;max-width:100%;height:auto" alt="夹挤算例示意：兔的凸起楔入龙的 V 形凹处，两片接触的法向夹角约 \(113^\circ\)；真实情况下兔向两侧让位，骨架按未变形形状算重叠，没有这部分让位（推测的成因，未核实）。" loading="lazy"><figcaption>夹挤算例示意：兔的凸起楔入龙的 V 形凹处，两片接触的法向夹角约 \(113^\circ\)；真实情况下兔向两侧让位，骨架按未变形形状算重叠，没有这部分让位（推测的成因，未核实）。</figcaption></figure>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig34.png" width="1624" height="1000" style="width:555px;max-width:100%;height:auto" alt="示意：线弹性（边界降阶接触模型）与 neo-Hookean（标准答案）的应力–应变曲线，两线之间是深压时边界降阶接触模型缺失的能量（推测的成因，未核实）。" loading="lazy"><figcaption>示意：线弹性（边界降阶接触模型）与 neo-Hookean（标准答案）的应力–应变曲线，两线之间是深压时边界降阶接触模型缺失的能量（推测的成因，未核实）。</figcaption></figure>
+<p><strong>第二类：偏大，且加入 mode 后加剧。</strong> 兔压龙「龙硬 10 倍」在 \(d/H_A=0.408\) 时 \(U_{\text{半空间+模态}}\)/参考解为 5.56，高于 \(U_{\text{半空间}}\) 的 3.01。该算例重叠区在龙身上分为两片，法向夹角约 113°，兔被两侧夹持。推测成因有二：<strong>边界降阶接触模型按未变形形状计算重叠，未计入兔向两侧的让位</strong>，使第一项已偏大；<strong>mode 在单物体上导出，两片同时受压时给出负柔度</strong>，进一步抬高能量。</p>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig35.png" width="1624" height="1080" style="width:555px;max-width:100%;height:auto" alt="夹挤算例示意：兔的凸起楔入龙的 V 形凹处，两片接触的法向夹角约 \(113^\circ\)；真实情况下兔向两侧让位，边界降阶接触模型按未变形形状算重叠，没有这部分让位（推测的成因，未核实）。" loading="lazy"><figcaption>夹挤算例示意：兔的凸起楔入龙的 V 形凹处，两片接触的法向夹角约 \(113^\circ\)；真实情况下兔向两侧让位，边界降阶接触模型按未变形形状算重叠，没有这部分让位（推测的成因，未核实）。</figcaption></figure>
 <h3 id="w4-4">材料对调</h3>
 
-<p><span style="color:#c0392b"><strong>材料对调时，骨架方向正确、幅度不足</strong></span>；<strong>深压下泊松比对调时方向相反。</strong>杨氏模量是材料有多硬，泊松比是压下去时往旁边鼓多少（越接近 0.5，体积越不可压）。</p>
+<p><span style="color:#c0392b"><strong>材料对调时，边界降阶接触模型方向正确、幅度不足</strong></span>；<strong>深压下泊松比对调时方向相反。</strong>杨氏模量是材料有多硬，泊松比是压下去时往旁边鼓多少（越接近 0.5，体积越不可压）。</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
 <th>对比（同一压深）</th>
 <th>参考解之比</th>
-<th>骨架之比</th>
+<th>边界降阶接触模型之比</th>
 </tr>
 </thead>
 <tbody>
@@ -637,15 +637,15 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<p>刚度对调使真实能量相差 14%，骨架仅分辨出 4%。<strong>推测这部分差异有相当比例来自非线性，线弹性骨架无法补全，这是引入网络的直接动机（未核实：缺同状态的线弹性标准答案）。</strong></p>
-<figure style="margin:12px 0"><img src="assets/images/w78_fig36.png" width="1624" height="1000" style="width:555px;max-width:100%;height:auto" alt="材料对调前后的能量之比：标准答案（灰）与骨架（蓝）。深压泊松比对调时两者方向相反。" loading="lazy"><figcaption>材料对调前后的能量之比：标准答案（灰）与骨架（蓝）。深压泊松比对调时两者方向相反。</figcaption></figure>
+<p>刚度对调使真实能量相差 14%，边界降阶接触模型仅分辨出 4%。<strong>推测这部分差异有相当比例来自非线性，线弹性边界降阶接触模型无法补全，这是引入网络的直接动机（未核实：缺同状态的线弹性标准答案）。</strong></p>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig36.png" width="1624" height="1000" style="width:555px;max-width:100%;height:auto" alt="材料对调前后的能量之比：标准答案（灰）与边界降阶接触模型（蓝）。深压泊松比对调时两者方向相反。" loading="lazy"><figcaption>材料对调前后的能量之比：标准答案（灰）与边界降阶接触模型（蓝）。深压泊松比对调时两者方向相反。</figcaption></figure>
 <h3 id="w4-5">小结</h3>
 
 <div class="tablewrap"><table>
 <thead>
 <tr>
 <th>情况</th>
-<th>骨架表现</th>
+<th>边界降阶接触模型表现</th>
 <th>成因</th>
 </tr>
 </thead>
@@ -689,7 +689,7 @@ html.annot-on #annot-capture { display: block; }
 <h3 id="w5-1">鸭撞兔（等刚度）</h3>
 
 <p>鸭以初速度 1.5 撞击静止的兔，标准答案峰值压缩 12.8% 兔高。</p>
-<figure style="margin:12px 0"><video controls muted playsinline preload="metadata" src="assets/videos/demos_benchmark_5way_or029.mp4" style="width:651px;max-width:100%;height:auto"></video><figcaption>鸭（蓝）以 1.5 的初速度撞向静止的兔（橙），两者杨氏模量都是 \(10^5\)。从左到右：全网格 FEM+IPC（标准答案）、骨架 + 网络、只用骨架、hydroelastic、RigidFormer 基线（外部预训练模型；灰色线框是标准答案的位置）。</figcaption></figure>
+<figure style="margin:12px 0"><video controls muted playsinline preload="metadata" src="assets/videos/demos_benchmark_5way_or029.mp4" style="width:651px;max-width:100%;height:auto"></video><figcaption>鸭（蓝）以 1.5 的初速度撞向静止的兔（橙），两者杨氏模量都是 \(10^5\)。从左到右：全网格 FEM+IPC（标准答案）、边界降阶接触模型 + 网络、仅用边界降阶接触模型、hydroelastic、RigidFormer 基线（外部预训练模型；灰色线框是标准答案的位置）。</figcaption></figure>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -707,13 +707,13 @@ html.annot-on #annot-capture { display: block; }
 <td>13.6 s</td>
 </tr>
 <tr>
-<td><strong>骨架 + 网络</strong></td>
+<td><strong>边界降阶接触模型 + 网络</strong></td>
 <td><strong>1.72%</strong></td>
 <td><strong>0.89°</strong></td>
 <td>8.1 s</td>
 </tr>
 <tr>
-<td>骨架</td>
+<td>边界降阶接触模型</td>
 <td>8.74%</td>
 <td>1.09°</td>
 <td>6.6 s</td>
@@ -738,11 +738,11 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<p><span style="color:#c0392b"><strong>骨架 + 网络误差最小</strong></span>，峰值压缩与转角均优于骨架和 hydroelastic。RigidFormer 仅有刚体状态，两物体互相穿透 19.5% 兔高。</p>
+<p><span style="color:#c0392b"><strong>边界降阶接触模型 + 网络误差最小</strong></span>，峰值压缩与转角均优于边界降阶接触模型和 hydroelastic。RigidFormer 仅有刚体状态，两物体互相穿透 19.5% 兔高。</p>
 <h3 id="w5-2">龙撞兔（深压，尖角接触）</h3>
 
 <p>标准答案峰值压缩 33.6% 兔高，接触点为龙的尖角。</p>
-<figure style="margin:12px 0"><video controls muted playsinline preload="metadata" src="assets/videos/demos_benchmark_dent_fast_or003.mp4" style="width:611px;max-width:100%;height:auto"></video><figcaption>龙撞兔，标准答案峰值压缩 33.6% 兔高，接触处是龙的尖角。从左到右：标准答案、骨架 + 网络、只用骨架、hydroelastic。</figcaption></figure>
+<figure style="margin:12px 0"><video controls muted playsinline preload="metadata" src="assets/videos/demos_benchmark_dent_fast_or003.mp4" style="width:611px;max-width:100%;height:auto"></video><figcaption>龙撞兔，标准答案峰值压缩 33.6% 兔高，接触处是龙的尖角。从左到右：标准答案、边界降阶接触模型 + 网络、仅用边界降阶接触模型、hydroelastic。</figcaption></figure>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -758,12 +758,12 @@ html.annot-on #annot-capture { display: block; }
 <td>—</td>
 </tr>
 <tr>
-<td><strong>骨架 + 网络</strong></td>
+<td><strong>边界降阶接触模型 + 网络</strong></td>
 <td><strong>33.1</strong></td>
 <td><strong>1.61%</strong></td>
 </tr>
 <tr>
-<td>骨架</td>
+<td>边界降阶接触模型</td>
 <td>≈30.2</td>
 <td>10.06%</td>
 </tr>
@@ -779,7 +779,7 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<p><span style="color:#c0392b"><strong>压深越大，差距越大。</strong></span>hydroelastic 与 Winkler 仅压至 23–24% 兔高，显著偏硬：<strong>二者的力只取决于局部重叠，无法反映兔在尖角下的大范围让位</strong>。骨架的柔度包含非局部沉降与物体形状信息，偏硬程度小得多；网络在本例中给出 0.53–0.64 倍修正，<span style="color:#c0392b"><strong>结果与标准答案基本一致</strong></span>。</p>
+<p><span style="color:#c0392b"><strong>压深越大，差距越大。</strong></span>hydroelastic 与 Winkler 仅压至 23–24% 兔高，显著偏硬：<strong>二者的力只取决于局部重叠，无法反映兔在尖角下的大范围让位</strong>。边界降阶接触模型的柔度包含非局部沉降与物体形状信息，偏硬程度小得多；网络在本例中给出 0.53–0.64 倍修正，<span style="color:#c0392b"><strong>结果与标准答案基本一致</strong></span>。</p>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig39.png" width="1624" height="920" style="width:555px;max-width:100%;height:auto" alt="龙撞兔四种方法的峰值压缩，虚线是标准答案 33.6% 兔高。" loading="lazy"><figcaption>龙撞兔四种方法的峰值压缩，虚线是标准答案 33.6% 兔高。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig40.png" width="1624" height="820" style="width:555px;max-width:100%;height:auto" alt="示意：尖角压兔时真实情况是大范围沉降（左）；hydroelastic 与 Winkler 只按尖角正下方的重叠算力（右）。" loading="lazy"><figcaption>示意：尖角压兔时真实情况是大范围沉降（左）；hydroelastic 与 Winkler 只按尖角正下方的重叠算力（右）。</figcaption></figure>
 <h3 id="w5-3">其他算例</h3>
@@ -789,8 +789,8 @@ html.annot-on #annot-capture { display: block; }
 <thead>
 <tr>
 <th>算例</th>
-<th><strong>骨架 + 网络</strong></th>
-<th>骨架</th>
+<th><strong>边界降阶接触模型 + 网络</strong></th>
+<th>边界降阶接触模型</th>
 <th>hydroelastic</th>
 <th>Winkler</th>
 </tr>
@@ -834,9 +834,9 @@ html.annot-on #annot-capture { display: block; }
 </tbody>
 </table></div>
 <p><strong>小压深算例表明包络有效</strong>，网络未损害浅压精度。软鸭撞硬兔时所有方法误差均为 16–22%，推测是鸭颈整体弯曲，超出 12 维的表达范围。</p>
-<p><strong>近不可压算例（泊松比 0.45，材料几乎不能被压缩体积）暴露了网络的缺陷</strong>：骨架已通过柔度计入泊松比，误差仅 3.01%；网络却给出 0.97–1.60 倍（平均 1.23 倍）的增硬修正，误差升至 11.4%。<span style="color:#c0392b"><strong>网络在未见过的材料组合上会给出方向错误的修正。</strong></span></p>
+<p><strong>近不可压算例（泊松比 0.45，材料几乎不能被压缩体积）暴露了网络的缺陷</strong>：边界降阶接触模型已通过柔度计入泊松比，误差仅 3.01%；网络却给出 0.97–1.60 倍（平均 1.23 倍）的增硬修正，误差升至 11.4%。<span style="color:#c0392b"><strong>网络在未见过的材料组合上会给出方向错误的修正。</strong></span></p>
 <p>薄鳍算例中，标准答案的鳍片整体折弯让位，既非仿射变形也非局部凹陷，<strong>12 维无法表达，所有方法误差均超过 15%</strong>。</p>
-<figure style="margin:12px 0"><video controls muted playsinline preload="metadata" src="assets/videos/demos_benchmark_12dof_phys_or008_fast.mp4" style="width:611px;max-width:100%;height:auto"></video><figcaption>鸭撞龙，接触在龙的薄鳍上。从左到右：标准答案、骨架 + 网络、只用骨架、hydroelastic。</figcaption></figure>
+<figure style="margin:12px 0"><video controls muted playsinline preload="metadata" src="assets/videos/demos_benchmark_12dof_phys_or008_fast.mp4" style="width:611px;max-width:100%;height:auto"></video><figcaption>鸭撞龙，接触在龙的薄鳍上。从左到右：标准答案、边界降阶接触模型 + 网络、仅用边界降阶接触模型、hydroelastic。</figcaption></figure>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig41.png" width="1624" height="840" style="width:555px;max-width:100%;height:auto" alt="三种变形：仿射变形 12 维可表达；局部凹陷形状不在 12 维内但能量由 \(U\) 计入；薄件折弯二者都覆盖不了。" loading="lazy"><figcaption>三种变形：仿射变形 12 维可表达；局部凹陷形状不在 12 维内但能量由 \(U\) 计入；薄件折弯二者都覆盖不了。</figcaption></figure></section>
 <section id="w6"><h2>与 baseline 对比</h2>
 <h3 id="w6-1">方法比较</h3>
@@ -858,7 +858,7 @@ html.annot-on #annot-capture { display: block; }
 <td>支持，慢</td>
 </tr>
 <tr>
-<td><strong>骨架 + 网络</strong></td>
+<td><strong>边界降阶接触模型 + 网络</strong></td>
 <td>12 × 2</td>
 <td><strong>柔度矩阵二次规划 × 学习倍数</strong></td>
 <td><strong>支持</strong></td>
@@ -896,8 +896,8 @@ html.annot-on #annot-capture { display: block; }
 <thead>
 <tr>
 <th>算例</th>
-<th><strong>骨架 + 网络</strong></th>
-<th>骨架</th>
+<th><strong>边界降阶接触模型 + 网络</strong></th>
+<th>边界降阶接触模型</th>
 <th>hydroelastic</th>
 <th>Winkler</th>
 </tr>
@@ -959,17 +959,17 @@ html.annot-on #annot-capture { display: block; }
 <h3 id="w6-3">精度与速度：与目标的差距</h3>
 
 <p>目标是精度显著高于所有 baseline、耗时显著低于标准答案。<span style="color:#c0392b"><strong>两项目标均只部分达成。</strong></span></p>
-<p><strong>精度：与骨架、hydroelastic、Winkler 相比，7 个算例胜出 4 个，且胜出时优势显著</strong>（深压 1.61% 对 hydroelastic 30.30%，小压深 2.17% 对 29.57%）。未胜出的 3 个：鸭硬 10 倍时 hydroelastic 更优；软鸭撞硬兔时各方法均为 16–22%；近不可压时网络使结果劣化。<span style="color:#c0392b"><strong>在 12 维可表达、材料处于训练范围内时，骨架 + 网络的精度显著高于 hydroelastic 与 Winkler，深压时尤甚。</strong></span></p>
-<p><strong>速度：每步 73 ms 对全网格 124 ms，仅快 1.7 倍</strong>；薄鳍算例两者均约 120 ms。鸭撞兔总耗时 8.1 s，hydroelastic 5.2 s、Winkler 5.6 s，<strong>我们最慢</strong>。<strong>瓶颈推测在骨架</strong>：每步需重新铺设网格并求解二次规划（未做分段计时，未核实）。</p>
+<p><strong>精度：与边界降阶接触模型、hydroelastic、Winkler 相比，7 个算例胜出 4 个，且胜出时优势显著</strong>（深压 1.61% 对 hydroelastic 30.30%，小压深 2.17% 对 29.57%）。未胜出的 3 个：鸭硬 10 倍时 hydroelastic 更优；软鸭撞硬兔时各方法均为 16–22%；近不可压时网络使结果劣化。<span style="color:#c0392b"><strong>在 12 维可表达、材料处于训练范围内时，边界降阶接触模型 + 网络的精度显著高于 hydroelastic 与 Winkler，深压时尤甚。</strong></span></p>
+<p><strong>速度：每步 73 ms 对全网格 124 ms，仅快 1.7 倍</strong>；薄鳍算例两者均约 120 ms。鸭撞兔总耗时 8.1 s，hydroelastic 5.2 s、Winkler 5.6 s，<strong>我们最慢</strong>。<strong>瓶颈推测在边界降阶接触模型</strong>：每步需重新铺设网格并求解二次规划（未做分段计时，未核实）。</p>
 <figure style="margin:12px 0"><img src="assets/images/w78_fig44.png" width="1624" height="1080" style="width:555px;max-width:100%;height:auto" alt="鸭撞兔各方法的精度与总耗时，竖虚线是标准答案（误差 0）的耗时。" loading="lazy"><figcaption>鸭撞兔各方法的精度与总耗时，竖虚线是标准答案（误差 0）的耗时。</figcaption></figure></section>
 <section id="w7"><h2>问题与归因</h2>
-<p><strong>问题 1：<span style="color:#c0392b">网络在动态中的作用接近全局缩放。</span></strong> 对照实验：去掉网络，将骨架能量乘以常数。</p>
+<p><strong>问题 1：<span style="color:#c0392b">网络在动态中的作用接近全局缩放。</span></strong> 对照实验：去掉网络，将边界降阶接触模型能量乘以常数。</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
 <th>算例</th>
-<th>骨架 × 常数</th>
-<th><strong>骨架 + 网络</strong></th>
+<th>边界降阶接触模型 × 常数</th>
+<th><strong>边界降阶接触模型 + 网络</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -985,17 +985,17 @@ html.annot-on #annot-capture { display: block; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>鸭撞兔上常数 0.80 优于网络。</strong>而静态数据中同压深范围的骨架/标准答案中位数约 1.05，静态并不需要整体变软。因此动态中骨架整体偏硬另有成因，候选为 12 维模型的时间积分方式或标准答案积分器（BDF2）的数值阻尼（时间推进方法本身让运动额外损失能量的数值效应）。<span style="color:#c0392b"><strong>在查明之前，不能认为网络学到了接触能量随状态的变化。</strong></span></p>
-<figure style="margin:12px 0"><img src="assets/images/w78_fig45.png" width="1624" height="900" style="width:555px;max-width:100%;height:auto" alt="去掉网络、把骨架能量乘常数的对照：鸭撞兔乘 0.80 即好于网络；龙撞兔乘 0.80 为 5.58%，乘 0.64（按网络倍数挑的）为 2.56%。" loading="lazy"><figcaption>去掉网络、把骨架能量乘常数的对照：鸭撞兔乘 0.80 即好于网络；龙撞兔乘 0.80 为 5.58%，乘 0.64（按网络倍数挑的）为 2.56%。</figcaption></figure>
+<p><strong>鸭撞兔上常数 0.80 优于网络。</strong>而静态数据中同压深范围的边界降阶接触模型/标准答案中位数约 1.05，静态并不需要整体变软。因此动态中边界降阶接触模型整体偏硬另有成因，候选为 12 维模型的时间积分方式或标准答案积分器（BDF2）的数值阻尼（时间推进方法本身让运动额外损失能量的数值效应）。<span style="color:#c0392b"><strong>在查明之前，不能认为网络学到了接触能量随状态的变化。</strong></span></p>
+<figure style="margin:12px 0"><img src="assets/images/w78_fig45.png" width="1624" height="900" style="width:555px;max-width:100%;height:auto" alt="去掉网络、把边界降阶接触模型能量乘常数的对照：鸭撞兔乘 0.80 即好于网络；龙撞兔乘 0.80 为 5.58%，乘 0.64（按网络倍数挑的）为 2.56%。" loading="lazy"><figcaption>去掉网络、把边界降阶接触模型能量乘常数的对照：鸭撞兔乘 0.80 即好于网络；龙撞兔乘 0.80 为 5.58%，乘 0.64（按网络倍数挑的）为 2.56%。</figcaption></figure>
 <p><strong>问题 2：网络在增硬与变软两个方向上相互牵制。</strong> 加入深压硬化样本后，两类样本的修正方向冲突：软鸭撞硬兔误差 21.64%，近不可压修正方向相反。</p>
-<p><strong>问题 3：多片接触下 mode 给出负柔度</strong>（夹挤算例 mode 低秩项 \(-5.43\times10^6\)），推测是该算例达到 5.56 倍的原因之一（未核实：尚未与「未计让位」拆开）。<strong>若属实，这是骨架的结构缺陷，应在骨架内修正，而非交由网络补偿。</strong></p>
+<p><strong>问题 3：多片接触下 mode 给出负柔度</strong>（夹挤算例 mode 低秩项 \(-5.43\times10^6\)），推测是该算例达到 5.56 倍的原因之一（未核实：尚未与「未计让位」拆开）。<strong>若属实，这是边界降阶接触模型的结构缺陷，应在边界降阶接触模型内修正，而非交由网络补偿。</strong></p>
 <p><strong>问题 4：薄件弯曲超出 12 维表达能力。</strong> 鳍片折弯、鸭颈弯曲影响所有方法，与接触模型无关，需在粗模型中解决。</p>
-<p><strong>问题 5：速度瓶颈推测在骨架</strong>，即每步重新铺设网格与求解二次规划（未做分段计时，未核实）。</p></section>
+<p><strong>问题 5：速度瓶颈推测在边界降阶接触模型</strong>，即每步重新铺设网格与求解二次规划（未做分段计时，未核实）。</p></section>
 <section id="w8"><h2>下一步</h2>
 <ol>
-<li>查明动态中骨架整体偏硬的成因，再确定网络在动态中的学习目标。</li>
+<li>查明动态中边界降阶接触模型整体偏硬的成因，再确定网络在动态中的学习目标。</li>
 <li>按压深与修正方向均衡加权重训，使同一套权重在增硬与变软两个方向上误差均低于 5%。</li>
-<li>在骨架内修正多片接触下的负柔度。</li>
+<li>在边界降阶接触模型内修正多片接触下的负柔度。</li>
 <li>为粗模型加入弯曲自由度，再评估接触项是否需要调整。</li>
 </ol></section>
 </article><footer class="pagefoot"><span>Neural-IPC 周汇报</span><a href="#content">返回顶部 ↑</a></footer></main></div>
