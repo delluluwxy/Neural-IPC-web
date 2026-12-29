@@ -216,6 +216,30 @@
       "tol_fine_com_pct": 0.002,
       "mesh_fine_com_pct": 1.531,
       "required_tokens": ["0.041%", "0.016%", "0.002%", "1.531%"]
+    },
+    "r2_celik_2008_gci": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_4302_gt_convergence_1229/celik_2008_gci_report.json",
+      "dt_gci_fine_pct": 0.0134,
+      "tol_gci_fine_pct": 0.0001,
+      "mesh_gci_fine_pct": 0.6956,
+      "required_tokens": ["0.0134", "0.0001", "0.6956"]
+    },
+    "e1b_scheme_a_per_cell_dynamic": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_4301_4311_dynamic_arms_percell_1229/eval_4301_4311_summary.json",
+      "pure_phys_com_pct": 3.29,
+      "const_cstar_com_pct": 1.22,
+      "legacy_whole_pair_com_pct": 3.65,
+      "scheme_a_per_cell_com_pct": 1.08,
+      "required_tokens": ["1.08%", "1.22%", "2.98%", "3.05"]
+    },
+    "r4_same_gpu_abba_pareto": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_4304_same_gpu_abba_1229/r4_abba_pareto.json",
+      "gt_ms_med": 91.3,
+      "na16_phys_ms_med": 11.82,
+      "na16_phys_ms_mean": 12.87,
+      "na16_speedup_med": 7.72,
+      "na16_speedup_mean": 9.48,
+      "required_tokens": ["91.30 / 120.06", "11.82 / 12.87", "7.72", "9.48", "118.40"]
     }
   }
 }

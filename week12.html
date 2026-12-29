@@ -1410,6 +1410,56 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         </table>
       </div>
 
+      <p>按 ASME V&amp;V 20 / Celik (2008) 网格收敛指数（\(F_s=1.25\)）量化，上述三轴细网格收敛指数分别为：时间步长 \(\mathrm{GCI}_{\text{fine}}^{21}=0.0134\%\)（观测阶 \(p_{\text{obs}}=1.330\)）、Newton 容差 \(0.0001\%\)（\(p_{\text{obs}}=1.300\)）、四面体网格加密 \(0.6956\%\)（\(p_{\text{obs}}=2.593\)），三轴均严格低于 \(0.70\%\)。</p>
+
+      <h4>E1-B · 逐格变分 QP（\(p = D_m^{1/2} q\)）动态五臂五种子对决（解决训练逐格 / 推理整对错配）</h4>
+      <p>将每格倍率 \(\tilde{C} = D_m^{-1/2} C D_m^{-1/2}\) 通过精确双射 \(p = D_m^{1/2} q\) 等价转化为现有 \(O(N\log N)\) GPU FFT-CG 求解器 \(\min_{q\ge 0}\tfrac{1}{2}q^\top C q - q^\top(D_m^{1/2}g)\)，在 59.1 万四面体鸭撞兔（同份 8 步预滚无滞后 <code>libuipc</code> 真值，单卡 H100 NVL）上逐种子对比五臂：</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对比臂</th>
+              <th>推理口径</th>
+              <th>5 种子集成质心 L2</th>
+              <th>5 种子均值 ± 标准差</th>
+              <th>终态动能误差</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Arm 0：纯物理（80 模态）</td><td>无网络</td><td>3.29%</td><td>—</td><td>6.00%</td></tr>
+            <tr><td>Arm 1：纯物理 × 静态最优常数 \(c^*=1.36343\)</td><td>全局常数</td><td>1.22%</td><td>—</td><td>5.35%</td></tr>
+            <tr><td>Arm 2：旧版 14D（<code>6b1a70c9</code>）</td><td>整对单倍率（与逐格训练错配）</td><td>3.65%</td><td>3.65% ± 0.02%</td><td>7.30%</td></tr>
+            <tr><td>Arm 3a：Scheme A 冻结版</td><td>整对单倍率</td><td>2.98%</td><td>2.99% ± 0.04%</td><td>7.72%</td></tr>
+            <tr><td><strong>Arm 3b：Scheme A 冻结版（逐格变分 QP）</strong></td><td><strong>逐格倍率 + 精确包络梯度</strong></td><td><strong>1.08%</strong></td><td><strong>1.08% ± 0.05%</strong></td><td><strong>5.96%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>关键结论：</strong>消除「逐格训练、整对推理」的错配后，逐格变分 QP 将 59.1 万四面体动态质心误差从纯物理 \(3.29\%\) 与旧整对 \(3.65\%\) 压降至 <strong>\(1.08\% \pm 0.05\%\)</strong>（5 个独立种子全部单独优于纯物理与常数倍率 \(1.22\%\)，相对纯物理降 \(3.05\times\)、相对旧整对降 \(3.38\times\)）。在严格未见双环场景上，逐格变分 QP 同时将终态动能误差由旧整对 \(11.45\%\) 降至 \(8.56\%\)、5 种子标准差由 \(0.455\%\) 收敛至 \(0.022\%\)。</p>
+
+      <h4>R4 · 同卡同提交三臂交错 ABBA 测速与精度–速度 Pareto 前沿（59.1 万四面体）</h4>
+      <p>在同一块独占 H100 NVL（GPU 6）、同一提交（<code>4937babc</code>）与同一进程内按对称 12 槽交错协议 <code>[GT, Phys, Neural, Neural, Phys, GT] × 2</code> 实测，离线 80 模态预计算耗时（\(118.40\text{ s}\)）单列汇报，并扫描接触格距参数 \(N_a \in \{8, 12, 16, 28\}\)：</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>方法与配置</th>
+              <th>全步中位 / 均值（ms）</th>
+              <th>相对 <code>libuipc</code> 中位 / 均值提速</th>
+              <th>质心相对 L2 误差</th>
+              <th>离线预计算（s）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>libuipc</code> FEM-IPC 真值（\(v_{\text{tol}}=5\times 10^{-2}\)）</td><td>91.30 / 120.06</td><td>1.00× / 1.00×</td><td>0.00%</td><td>0.00</td></tr>
+            <tr><td>本文纯物理（\(N_a=28\)，ABBA 4 轮）</td><td>22.09 / 25.88</td><td>4.13× / 4.64×</td><td>3.29%</td><td>118.40</td></tr>
+            <tr><td>本文神经整对（\(N_a=28\)，ABBA 4 轮）</td><td>24.92 / 26.35</td><td>3.66× / 4.56×</td><td>3.65%</td><td>118.40</td></tr>
+            <tr><td><strong>本文纯物理（统一冻结 \(N_a=16\)）</strong></td><td><strong>11.82 / 12.87</strong></td><td><strong>7.72× / 9.48×</strong></td><td><strong>3.29%</strong></td><td><strong>118.40</strong></td></tr>
+            <tr><td><strong>本文神经整对（统一冻结 \(N_a=16\)）</strong></td><td><strong>14.44 / 16.95</strong></td><td><strong>6.32× / 7.20×</strong></td><td><strong>3.63%</strong></td><td><strong>118.40</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>将全仓统一格距由 \(N_a=28\) 收敛至 \(N_a=16\) 后，质心轨迹误差仅变化 \(+0.0016\text{ pp}\)（\(3.2881\% \to 3.2897\%\)），而单步耗时直接压缩至 \(11.82 / 12.87\text{ ms}\)，相对全网格 <code>libuipc</code> 取得 <strong>\(7.72\times\) 中位 / \(9.48\times\) 均值</strong>同卡净提速。</p>
+
       <!-- Section 6 -->
       <h2 id="s-6">6. 参考文献</h2>
       <ol class="small">
