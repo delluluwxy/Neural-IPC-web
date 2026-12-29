@@ -1274,6 +1274,103 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
         </table>
       </div>
 
+      <h3 id="s-5-3">5.3 统计显著性消融（E1）、变分一致性（E2）、网格加密交叉点（E3）与真值三轴收敛性（R2）</h3>
+      <p>为回应审稿对「网络修正相对纯物理先验与常数倍率的净收益」「力–能量变分自洽性」「网格加密时的耗时交叉点与预处理拆分」及「参考解数值收敛性」的定量核验要求，下表汇总同一套统一主线（\(k=80\) 锁定自由度表面模态、统一格距规则、零人工阻尼）下的四组核心实测结果。</p>
+
+      <h4>E1 · 四臂受控贡献对照（725 样本 8 折配对 LOPO + OOD14，配对 Wilcoxon 检验）</h4>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对照臂（统一 \(k=80\) 表面模态）</th>
+              <th>725 LOPO 中位误差</th>
+              <th>725 均值误差</th>
+              <th>725 P90 误差</th>
+              <th>OOD14 中位误差</th>
+              <th>相对神经版 Wilcoxon \(p\) 值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Arm 0：纯物理表面柔度（无网络修正）</td><td>39.92%</td><td>79.45%</td><td>141.86%</td><td>36.39%</td><td>\(2.55\times 10^{-65}\)</td></tr>
+            <tr><td>Arm 1：纯物理 × 全局最优常数（\(c^\star=1.363\)）</td><td>29.74%</td><td>97.91%</td><td>229.12%</td><td>15.46%</td><td>\(3.49\times 10^{-33}\)</td></tr>
+            <tr><td>Arm 2：纯物理 × 4 维线性回归</td><td>31.63%</td><td>90.61%</td><td>196.25%</td><td>23.64%</td><td>\(2.16\times 10^{-42}\)</td></tr>
+            <tr><td><strong>Arm 3：本文 5 种子 14D 神经残差（<code>sob24=0.30</code>）</strong></td><td><strong>17.98%</strong></td><td><strong>33.86%</strong></td><td><strong>76.95%</strong></td><td><strong>8.70%</strong></td><td><strong>基线参照（5 种子标准差 \(\pm 0.274\%\)）</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>补充严格形状零重叠校验（Scheme A 逐格变分二次规划 5 种子候选冻结权重）：5 折零共享刚体形状隔离交叉验证中位误差 <strong>\(18.97\%\)</strong>（\(n=725\)），OOD14 泄漏审查通过（<code>leakage_free=True</code>，均值误差 \(12.57\%\)），精确包络定理梯度有限差分相对 L2 误差为 \(1.01\times 10^{-10}\)（压深项）与 \(3.25\times 10^{-8}\)（特征项）。</p>
+
+      <h4>E2 · 24-DoF 力–能量变分一致性与 1,000 步零阻尼无摩擦弹跳能量漂移</h4>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>评测项（零阻尼、无摩擦）</th>
+              <th>纯物理（\(k=80\)）</th>
+              <th><strong>本文统一主线 + 神经变分梯度</strong></th>
+              <th>非变分对照（\(m\cdot F_{\text{phys}}\) 略去 \(-U\nabla m\)）</th>
+              <th>Drake Hydroelastic SAP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>24-DoF 中心差分力–能量相对误差（\(5\%\,H\) 压深）</td><td>0.36%</td><td><strong>1.42%</strong>（比非变分低 <strong>13.33×</strong>）</td><td>18.94%</td><td>—</td></tr>
+            <tr><td>24-DoF 中心差分力–能量相对误差（\(10\%\,H\) 压深）</td><td>0.68%</td><td><strong>3.00%</strong>（比非变分低 <strong>6.79×</strong>）</td><td>20.37%</td><td>—</td></tr>
+            <tr><td>1,000 步连续弹跳终态总能量漂移</td><td>10.46%</td><td><strong>0.15%</strong></td><td>—</td><td>99.02%</td></tr>
+            <tr><td>300 步无摩擦弹跳最大虚假能量增益（287 接触步）</td><td>—</td><td><strong>0.00%（<code>passive=True</code>，中位 \(15.77\text{ ms}\)）</strong></td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>E3 · 嵌套四面体网格加密耗时交叉点（同卡 NVIDIA H100 NVL、同提交，均报中位/均值与接触步耗时及离线模态预处理）</h4>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>细分级别 \(n_{\text{div}}\)</th>
+              <th>总四面体数</th>
+              <th><code>libuipc</code> IPC（中位 / 均值 / 接触步 ms）</th>
+              <th><code>libuipc</code> ABD（中位 / 均值 ms）</th>
+              <th><strong>本文 14D（中位 / 均值 / 接触步 ms）</strong></th>
+              <th><strong>相对 IPC 提速（中位 / 均值）</strong></th>
+              <th>离线模态预处理（s）</th>
+              <th>质心 L2 误差</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>6</td><td>2,592</td><td>5.03 / 5.85 / 7.30</td><td>2.93 / 3.06</td><td>0.69 / 7.98 / 22.72</td><td>7.25× / 0.73×</td><td>14.66</td><td>10.81%</td></tr>
+            <tr><td>12</td><td>20,736</td><td>9.53 / 10.50 / 12.20</td><td>3.36 / 3.50</td><td>0.86 / 5.11 / 21.08</td><td>11.02× / 2.05×</td><td>19.91</td><td>5.24%</td></tr>
+            <tr><td>20</td><td>96,000</td><td>21.38 / 23.63 / 23.50</td><td>3.66 / 3.86</td><td>1.62 / 5.20 / 20.67</td><td>13.20× / 4.54×</td><td>39.30</td><td>7.22%</td></tr>
+            <tr><td><strong>28</strong></td><td><strong>263,424</strong></td><td><strong>50.76 / 54.91 / 57.10</strong></td><td>3.93 / 4.10</td><td><strong>6.32 / 8.39 / 20.23</strong></td><td><strong>8.04× / 6.55×</strong></td><td>79.30</td><td><strong>5.63%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>核心缩放结论：当四面体规模扩大 \(101.6\times\)（\(2{,}592 \to 263{,}424\)）时，全网格 <code>libuipc</code> 接触步中位耗时上升 <strong>\(7.83\times\)</strong>（\(7.30 \to 57.10\text{ ms}\)），而本文接触步中位耗时保持几乎恒定（\(22.72 \to 20.23\text{ ms}\)），与体网格分辨率解耦；全步均值耗时交叉点位于 <strong>\(4{,}849\) 四面体</strong>，接触步在 \(263{,}424\) 四面体处亦达到 \(2.82\times\) 净提速（全步均值 \(6.55\times\)，<code>min_det_A = 0.9958</code>）。</p>
+
+      <h4>R2 · <code>libuipc</code> CUDA BDF2（8 步预滚无滞后）参考解三轴收敛性表</h4>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>收敛轴</th>
+              <th>粗设置</th>
+              <th>细参考设置</th>
+              <th>质心相对 L2 差异</th>
+              <th>最大质心差（mm）</th>
+              <th>终态动能相对差</th>
+              <th>峰值弹性能相对差</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>时间步长 \(\Delta t\)</td><td>\(\Delta t=0.015\text{ s}\)</td><td>\(\Delta t=0.0075\text{ s}\)</td><td>0.041%</td><td>0.530</td><td>0.191%</td><td>0.302%</td></tr>
+            <tr><td>时间步长 \(\Delta t\)</td><td>\(\Delta t=0.0075\text{ s}\)</td><td>\(\Delta t=0.00375\text{ s}\)</td><td>0.016%</td><td>0.207</td><td>0.090%</td><td>0.083%</td></tr>
+            <tr><td>Newton 容差</td><td>\(v_{\text{tol}}=5\times 10^{-2}\)</td><td>\(v_{\text{tol}}=5\times 10^{-3}\)</td><td>0.046%</td><td>0.623</td><td>0.051%</td><td>0.172%</td></tr>
+            <tr><td>Newton 容差</td><td>\(v_{\text{tol}}=5\times 10^{-3}\)</td><td>\(v_{\text{tol}}=5\times 10^{-4}\)</td><td>0.002%</td><td>0.021</td><td>0.001%</td><td>0.014%</td></tr>
+            <tr><td>网格加密</td><td>\(n_{\text{div}}=6\)（2,592 四面体）</td><td>\(n_{\text{div}}=12\)（20,736 四面体）</td><td>10.358%</td><td>16.848</td><td>3.477%</td><td>3.669%</td></tr>
+            <tr><td>网格加密</td><td>\(n_{\text{div}}=12\)（20,736 四面体）</td><td>\(n_{\text{div}}=20\)（96,000 四面体）</td><td>1.531%</td><td>1.786</td><td>0.841%</td><td>0.289%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <!-- Section 6 -->
       <h2 id="s-6">6. 参考文献</h2>
       <ol class="small">
