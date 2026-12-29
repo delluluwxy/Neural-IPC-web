@@ -64,14 +64,15 @@
       "rank_non_gt": "#2/15"
     },
     "lbs_4bone_self_collision": {
-      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/intermediate/v1228/limb/o/skinned_limb_benchmark.md",
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/skinned_limb_benchmark/skinned_limb_benchmark.json",
       "commit": "471e4c5d",
       "self_intersection_frames": 0,
       "min_det_F": 0.1271,
       "traj_l2_pct": 9.10,
       "three_bone_tip_l2_pct": 64.84,
       "three_bone_surf_l2_pct": 60.55,
-      "three_bone_indent_err_pct": 34.37
+      "three_bone_indent_err_pct": 34.37,
+      "required_tokens": ["0.1271", "64.84", "60.55", "34.37"]
     },
     "scene2_highfric_1000x": {
       "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/demos/official/hard_diff_demos_4280/scene2_highfric_1000x_38baselines_quant.json",
