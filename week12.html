@@ -1207,7 +1207,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
       </div>
 
       <h3 id="s-5-2">5.2 统一主线跑至静止（Run-to-Rest）端到端核验套件（<code>check_demo_rest.py ALL PASS</code>）</h3>
-      <p>为消除固定步数截断与独立小程序口径偏差，以下 6 组 2026-12-29 新增演示（含 5 组 <code>check_demo_rest.py ALL PASS</code> 正向验证与 1 组如实标注边界的 Limitations 失败案例）全部由统一主线接触内核（<code>_pairs_contact_boundary_qp_batch</code> + 80 阶表面模态 + 同一组 5-seed 14D 权重，零人工阻尼、零独立接触公式）驱动，画面叠字与单一数据源 <code>results.json</code> 逐项对齐：</p>
+      <p>为消除固定步数截断与独立小程序口径偏差，以下 7 组 2026-12-29 新增演示（含 6 组 <code>check_demo_rest.py ALL PASS</code> 正向验证与 1 组如实标注边界的 Limitations 失败案例）全部由统一主线接触内核（<code>_pairs_contact_boundary_qp_batch</code> + 80 阶表面模态 + 同一组 5-seed 14D 权重，零人工阻尼、零独立接触公式）驱动，画面叠字与单一数据源 <code>results.json</code> 逐项对齐：</p>
 
       <div class="grid">
         <div class="demo">
@@ -1234,6 +1234,11 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
           <h4>C4 · 多体堆叠（\(N=4\) 未见软圆环，24,192 四面体，14D 权重 + 零人工阻尼）vs <code>libuipc</code> GT 跑至静止（<code>ALL PASS 5/5</code>）</h4>
           <video controls muted loop playsinline preload="metadata" src="assets/videos/c4_multibody_4tori_rest_1229.mp4"></video>
           <p>看点：同一份无初穿多体金字塔堆叠场景（\(N=4\) 软圆环，共 24,192 四面体，\(E=3\times 10^5\text{ Pa}\)、\(\mu=0.6\)、\(\Delta t=0.015\text{ s}\)），本文默认加载正式 14D 权重且关闭一切人工阻尼（<code>linear_damping=0.0</code>），全程跑至静止（总时长 \(39.06\text{ s}\)，尾段帧差 \(0.01\)，叠字 \(11/11\) 精确匹配）。按多体统计口径汇报：终态堆高 <strong>\(8.11\text{ m}\)</strong> 贴合真值 <strong>\(7.44\text{ m}\)</strong>（相对偏差 \(+9.0\%\)），全程零翻转（\(\min\det(A)=0.9796\)），静止时间 \(22.16\text{ s}\)（真值 \(37.38\text{ s}\)）；如实说明在 24k 低四面体规模下本文单步中位 \(29.59\text{ ms}\) / 均值 \(35.07\text{ ms}\) 慢于真值（中位 \(12.45\text{ ms}\) / 均值 \(16.37\text{ ms}\)），高分辨率网格加速交叉点见 E3 基准。</p>
+        </div>
+        <div class="demo">
+          <h4>C4 · 主线带摩擦斜撞（\(v_x=3.5, v_y=-2.0\text{ m/s}, \mu=0.6\)）vs <code>libuipc</code> GT 跑至静止（<code>ALL PASS 5/5</code>）</h4>
+          <video controls muted loop playsinline preload="metadata" src="assets/videos/c4_oblique_friction_impact_rest_1229.mp4"></video>
+          <p>看点：主线两物体求解器开启 IPC \(C^1\) 光滑摩擦（\(\mu=0.6\)，零人工阻尼），与同参数 <code>libuipc</code> FEM-IPC 真值双圆环斜撞滑移并跑至静止（总时长 \(21.61\text{ s}\)，尾段帧差 \(0.00\)，叠字 \(12/12\) 精确匹配）。实测结果：本文统一内核（中位 <strong>\(7.94\text{ ms}\)</strong> / 均值 <strong>\(15.40\text{ ms}\)</strong>，静止于 \(20.09\text{ s}\)）在中位（<strong>\(1.37\times\)</strong>）与均值（<strong>\(1.17\times\)</strong>）上均快于真值（中位 \(10.85\text{ ms}\) / 均值 \(17.96\text{ ms}\)，静止于 \(12.12\text{ s}\)），全程质心 L2 误差 <strong>\(11.01\%\)</strong> 且终态贴合无穿透，同时如实汇报切向速度全程 L2 误差 \(49.44\%\)。</p>
         </div>
         <div class="demo">
           <h4>Limitations · 典型失败案例：12.5:1 柔细长梁落覆软圆环（如实展示 12-DoF 仿射全局弯曲边界）</h4>
