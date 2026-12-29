@@ -133,21 +133,21 @@ def _render_mesh_panel(
         for idx in order:
             cv2.fillConvexPoly(tile, polys[idx], tuple(int(c) for c in colors[idx]), lineType=cv2.LINE_AA)
 
-    # Semi-transparent GT green ghost silhouette overlay (SIGGRAPH R6 §6.2-3)
+    # Clean outer GT silhouette contour overlay via binary mask + cv2.findContours (SIGGRAPH R6 §6.2-3)
     if ghost_meshes:
-        ghost_layer = tile.copy()
+        mask = np.zeros((h, w), dtype=np.uint8)
         for Vg, Fg in ghost_meshes:
             rel = Vg - target[None, :]
             px = rel @ right
             py = rel @ up
             sx = (cx + px * scale).astype(np.int32)
             sy = (cy - py * scale).astype(np.int32)
-            # Draw sparse silhouette/wireframe subset for crisp readable ghost
-            step_f = max(1, len(Fg) // 1800)
-            F_s = Fg[::step_f]
-            pts = np.stack([sx[F_s], sy[F_s]], axis=-1)
-            cv2.polylines(ghost_layer, pts, isClosed=True, color=(74, 222, 128), thickness=1, lineType=cv2.LINE_AA)
-        cv2.addWeighted(ghost_layer, 0.38, tile, 0.62, 0.0, dst=tile)
+            pts = np.stack([sx[Fg], sy[Fg]], axis=-1)
+            cv2.fillPoly(mask, list(pts), 255)
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        ghost_layer = tile.copy()
+        cv2.drawContours(ghost_layer, contours, -1, (34, 197, 94), thickness=3, lineType=cv2.LINE_AA)
+        cv2.addWeighted(ghost_layer, 0.72, tile, 0.28, 0.0, dst=tile)
 
     canvas[y0:y0 + h, x0:x0 + w] = tile
 
@@ -214,7 +214,7 @@ def _draw_results_card(
 
     cv2.putText(
         card,
-        f"Duration: {t_total_s:.2f} s (120 steps, 0.25x contact slow-mo) | Object bbox scale: {obj_scale:.3f} m | GT ghost overlay + Viridis 0-10% error map",
+        f"Duration: {t_total_s:.2f} s (120 steps, 0.33x contact slow-mo) | Object bbox scale: {obj_scale:.3f} m | Green GT silhouette + Viridis 0-10% error map",
         (60, H - 64),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.68,
@@ -381,17 +381,29 @@ def main() -> int:
 
                 _render_mesh_panel(canvas, x0, y0, pw, ph, mesh_list, eye, target, span, ghost_meshes=ghost)
 
-                # 2.5x contact-zone close-up inset
-                iz_w, iz_h = 250, 180
+                # 2.5x contact-zone close-up inset with clean header bar (no text/mesh overlap)
+                iz_w, iz_h = 264, 198
+                iz_hdr_h = 24
                 iz_x0, iz_y0 = x0 + pw - iz_w - 8, y0 + ph - iz_h - 8
                 contact_tgt = 0.5 * (gt_a_t.min(axis=0) + gt_b_t.max(axis=0))
                 contact_tgt[0], contact_tgt[2] = target[0], target[2]
                 contact_eye = contact_tgt + np.array([2.1, 0.12, 2.2]) * (span * 0.40)
                 _render_mesh_panel(
-                    canvas, iz_x0, iz_y0, iz_w, iz_h, mesh_list, contact_eye, contact_tgt, span * 0.40, ghost_meshes=ghost, bg_bgr=(238, 242, 248)
+                    canvas,
+                    iz_x0,
+                    iz_y0 + iz_hdr_h,
+                    iz_w,
+                    iz_h - iz_hdr_h,
+                    mesh_list,
+                    contact_eye,
+                    contact_tgt,
+                    span * 0.40,
+                    ghost_meshes=ghost,
+                    bg_bgr=(238, 242, 248),
                 )
+                cv2.rectangle(canvas, (iz_x0, iz_y0), (iz_x0 + iz_w, iz_y0 + iz_hdr_h), (30, 41, 59), -1)
                 cv2.rectangle(canvas, (iz_x0, iz_y0), (iz_x0 + iz_w, iz_y0 + iz_h), (71, 85, 105), 2)
-                cv2.putText(canvas, "2.5x Contact + GT Ghost", (iz_x0 + 6, iz_y0 + 18), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (15, 23, 42), 1, cv2.LINE_AA)
+                cv2.putText(canvas, "2.5x Contact + GT Contour", (iz_x0 + 8, iz_y0 + 17), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (248, 250, 252), 1, cv2.LINE_AA)
 
                 bgr_acc = (rgb_accent[2], rgb_accent[1], rgb_accent[0])
                 cv2.rectangle(canvas, (x0, y0), (x0 + pw, y0 + ph), bgr_acc, 3)
