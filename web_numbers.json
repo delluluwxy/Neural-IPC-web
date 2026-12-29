@@ -1,8 +1,8 @@
 {
-  "schema_version": 1,
-  "updated_at": "2026-12-28 20:09 PST",
+  "schema_version": 2,
+  "updated_at": "2026-12-29 00:32 PST",
   "report_week_label": "Week 12–13",
-  "notes": "Single-source-of-truth registry mapping Week 12-13 web numbers to exact on-disk JSON files and field paths. Derived speedups must compute from numerator/denominator in the same protocol.",
+  "notes": "Single-source-of-truth registry mapping Week 12-13 web numbers (including all 17 SIGGRAPH #4309 audited items) to exact on-disk JSON files and field paths. Derived speedups must compute from numerator/denominator in the same protocol.",
   "entries": {
     "mesh.or029.n_tets": {
       "value": 590813,
@@ -25,12 +25,45 @@
       "ke_diss_err_pp": 0.118,
       "peak_vram_mb": 228.04,
       "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/p0_4267_realtime_robotics/profile_4267_final_main_1e73b67e_suiteB_gpu6.json",
-      "commit": "1e73b67e"
+      "commit": "1e73b67e",
+      "audit_4309_item11_fix": "Previously week12.html displayed stale 2.029 from 12-25 18.68 ms run; unified to 2.0218% (2.022%) matching 10.16 ms run."
     },
     "friction45.libuipc_ms_median": {
       "value": 160.27,
       "speedup_vs_ours": 15.78,
-      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/p0f_friction_benchmarks_1221/friction_suite_b_external_baselines_1222.json"
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/p0f_friction_benchmarks_1221/friction_suite_b_external_baselines_1222.json",
+      "audit_4309_caveat": "Cross-date/cross-commit speedup (12-22 vs 12-28); queued for same-day same-commit same-GPU ABBA re-timing in #4304."
+    },
+    "friction_suite_a.critical_angle_err_deg": {
+      "value": 0.00046,
+      "display": "0.0005",
+      "theta_exact_deg": 16.69924,
+      "theta_sim_deg": 16.69971,
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/p0f_friction_benchmarks_1221/friction_suite_a_stickslip_1221.json",
+      "field_path": "critical_angle_mu03.abs_err_deg",
+      "audit_4309_item": 13
+    },
+    "static_and_11axis_canonical": {
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/p0_4210_arch_ablation_1222/p0_4210_ablation_summary_1222.json",
+      "field_path": "baseline_ref_906e0806",
+      "checkpoint": "/nas/xiaoyingwang/Neural-IPC/outputs/final/p0i_hyperparam_pareto_1221/R7d_percell_truesob_cleanB12_h96_3seed.pt",
+      "All_med_pct": 17.131,
+      "OOD14_med_pct": 9.358,
+      "axis11_med_pct": 5.358,
+      "Q1_soft_soft_pct": 3.398,
+      "Q2_soft_rigid_pct": 3.742,
+      "Q3_rigid_soft_pct": 8.877,
+      "audit_4309_items": [12, 14, 15, 17]
+    },
+    "bdf2_aligned_and_preroll": {
+      "analytic_aligned_source": "/nas/xiaoyingwang/Neural-IPC/outputs/final/p0_4224_bdf2_and_torque_fix_1222/p0_4224a_bdf2_aligned_and_torque_fix_1222.json",
+      "analytic_1x_affine_l2_pct": 0.7787,
+      "analytic_angle45_com_l2_pct": 0.284,
+      "true_8step_preroll_source": "/nas/xiaoyingwang/Neural-IPC/outputs/intermediate/verify_1228/E_bdf2_preroll/ve1_preroll_verdict.json",
+      "true_8step_preroll_ours_com_l2_pct": 0.3863,
+      "true_8step_preroll_rank": "#1/5",
+      "audit_4309_item": 16,
+      "note": "Per #4302, all future tables unify on the single 8-step pre-rolled GT (no dual raw/aligned columns)."
     },
     "narrowbox.summary": {
       "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/scaling_4249_narrow_box/summary_4249_assets.json",
@@ -42,7 +75,9 @@
       "speedup_median": [19.978, 4.534, 2.096, 3.533, 5.649, 5.167],
       "speedup_mean": [5.964, 4.566, 3.13, 4.137, 4.088, 2.703],
       "alpha_ours_median": 1.0783,
-      "alpha_libuipc_median": 1.3563
+      "alpha_libuipc_median": 1.3563,
+      "alpha_ours_mean": 1.4588,
+      "alpha_libuipc_mean": 1.3244
     },
     "gripper_160step": {
       "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/robot_gripper_benchmark/robot_gripper_benchmark.json",
