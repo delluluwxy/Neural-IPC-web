@@ -1253,6 +1253,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
             <tr><td><code>genesis_fem</code></td><td>柔体</td><td>Genesis 1.4.2 FEM（SAP + linear_corotated + fp64, GPU）</td><td>1,755（at_rest）</td><td>49.12</td><td>56.96</td><td>3.44×</td><td>14.85%</td></tr>
             <tr><td><code>newton_vbd</code></td><td>柔体</td><td>Newton 1.10.0.dev0 SolverVBD（OGC/Planar-DAT, GPU）</td><td>1,430（at_rest）</td><td>6.67</td><td>6.94</td><td>0.47×</td><td>18.76%</td></tr>
             <tr><td><code>drake_deformable</code></td><td>柔体</td><td>pydrake 1.51.1 DeformableModel（SAP + kNeoHookean, CPU 8T）</td><td>2,204（at_rest）</td><td>422.25</td><td>449.11</td><td>29.61×</td><td>68.65%</td></tr>
+            <tr><td><code>mujoco_flex</code></td><td>柔体</td><td>MuJoCo 3.14.0 flexcomp（dim=3, discrete, CPU 4T）</td><td>2,500（not_at_rest）</td><td>536.79</td><td>554.53</td><td>37.64×</td><td>13.52%</td></tr>
             <tr><td><code>pure_abd</code></td><td>刚体代理</td><td>pyuipc 0.9.0 ABD（Rigid-Proxy Ref, GPU）</td><td>527（at_rest）</td><td>8.18</td><td>9.68</td><td>0.57×</td><td>29.51%</td></tr>
           </tbody>
         </table>
