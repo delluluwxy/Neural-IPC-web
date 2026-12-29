@@ -183,9 +183,12 @@
       "required_tokens": ["e5_bunny_ear_flop_rest_1229.mp4", "28.2", "118.87"]
     },
     "c4_articulated_gripper": {
-      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/demos/official/c4_articulated_gripper_torus_1229/results.json",
-      "com_rel_l2_pct": 1.92,
-      "required_tokens": ["c4_articulated_gripper_torus_1229.mp4", "1.92"]
+      "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/demos/official/c4_articulated_gripper_gravity_1229/results.json",
+      "ours_ms_median": 17.7434,
+      "gt_ms_median": 50.694,
+      "speedup": 2.86,
+      "com_rel_l2_pct": 2.62,
+      "required_tokens": ["c4_articulated_gripper_torus_1229.mp4", "2.62", "17.74", "50.69", "2.86"]
     },
     "c4_lbs_dynamic_limb": {
       "source_file": "/nas/xiaoyingwang/Neural-IPC/outputs/final/wp_lbs_dynamic_limb_1229/results.json",
