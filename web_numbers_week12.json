@@ -1,7 +1,7 @@
 {
  "source": "neuralipc_clean branch hdu/results, commit 44e713e9, results/ablations/r70_final_aligned_hdu.json",
  "method_commit": "ae1c41f2",
- "sha256": "a0934199dfcfc21e96f68bd7997c39070080187676dd14a5c8d69ac9e4b453f4",
+ "sha256": "1da1cab7e576a569c6dd3e238d5dc2a7230c7795129347430ccda78ff7725153",
  "entries": {
   "n90958f6b": {
    "value": 0.9506768845379862,
@@ -2399,6 +2399,296 @@
     "duck_6_8",
     "all_ms",
     1
+   ]
+  },
+  "nacc7305a": {
+   "value": 0.15132263094988974,
+   "display": "0.15%",
+   "path": [
+    "separation",
+    "vy_0.25mps",
+    "vib",
+    "dv_pct"
+   ]
+  },
+  "n52b47c5d": {
+   "value": 3.0695838831409503,
+   "display": "3.07%",
+   "path": [
+    "separation",
+    "vy_0.25mps",
+    "12_1",
+    "dv_pct"
+   ]
+  },
+  "nf6c91540": {
+   "value": 1.0101303528787309,
+   "display": "1.01%",
+   "path": [
+    "separation",
+    "vy_0.25mps",
+    "12_8",
+    "dv_pct"
+   ]
+  },
+  "nb8b0d3c9": {
+   "value": 0.13288172810549548,
+   "display": "0.13%",
+   "path": [
+    "separation",
+    "vy_0.50mps",
+    "vib",
+    "dv_pct"
+   ]
+  },
+  "n8268f584": {
+   "value": 2.133418000553587,
+   "display": "2.13%",
+   "path": [
+    "separation",
+    "vy_0.50mps",
+    "12_1",
+    "dv_pct"
+   ]
+  },
+  "n6bb60b39": {
+   "value": 0.7046376044772135,
+   "display": "0.70%",
+   "path": [
+    "separation",
+    "vy_0.50mps",
+    "12_8",
+    "dv_pct"
+   ]
+  },
+  "n6390e37c": {
+   "value": 0.04118079747892021,
+   "display": "0.04%",
+   "path": [
+    "separation",
+    "vy_1.00mps",
+    "vib",
+    "dv_pct"
+   ]
+  },
+  "nd58a421d": {
+   "value": 1.1397419569641223,
+   "display": "1.14%",
+   "path": [
+    "separation",
+    "vy_1.00mps",
+    "12_1",
+    "dv_pct"
+   ]
+  },
+  "nac311d8e": {
+   "value": 0.3948843063541056,
+   "display": "0.39%",
+   "path": [
+    "separation",
+    "vy_1.00mps",
+    "12_8",
+    "dv_pct"
+   ]
+  },
+  "nd5ca3837": {
+   "value": 0.2177406490328926,
+   "display": "0.22%",
+   "path": [
+    "separation",
+    "vy_2.00mps",
+    "vib",
+    "dv_pct"
+   ]
+  },
+  "n428a0fb1": {
+   "value": 0.5318723182193652,
+   "display": "0.53%",
+   "path": [
+    "separation",
+    "vy_2.00mps",
+    "12_1",
+    "dv_pct"
+   ]
+  },
+  "n7e187371": {
+   "value": 0.5627598896973779,
+   "display": "0.56%",
+   "path": [
+    "separation",
+    "vy_2.00mps",
+    "12_8",
+    "dv_pct"
+   ]
+  },
+  "nc90e43f3": {
+   "value": 0.2098976746199983,
+   "display": "0.21%",
+   "path": [
+    "separation",
+    "sphere_headon_E5e4",
+    "vib",
+    "dv_pct"
+   ]
+  },
+  "n187e8fa6": {
+   "value": 1.0036595229200564,
+   "display": "1.00%",
+   "path": [
+    "separation",
+    "sphere_headon_E5e4",
+    "12_1",
+    "dv_pct"
+   ]
+  },
+  "n42a3efac": {
+   "value": 0.32828027201063226,
+   "display": "0.33%",
+   "path": [
+    "separation",
+    "sphere_headon_E5e4",
+    "12_8",
+    "dv_pct"
+   ]
+  },
+  "n608293b9": {
+   "value": 0.38247796538401685,
+   "display": "0.38%",
+   "path": [
+    "separation",
+    "oblique_frictionless_mu00",
+    "vib",
+    "dv_pct"
+   ]
+  },
+  "nf2f6350a": {
+   "value": 0.8222034630850065,
+   "display": "0.82%",
+   "path": [
+    "separation",
+    "oblique_frictionless_mu00",
+    "12_1",
+    "dv_pct"
+   ]
+  },
+  "ncc94155c": {
+   "value": 0.6156037033125173,
+   "display": "0.62%",
+   "path": [
+    "separation",
+    "oblique_frictionless_mu00",
+    "12_8",
+    "dv_pct"
+   ]
+  },
+  "nf329e721": {
+   "value": 2.914946649936505,
+   "display": "2.91%",
+   "path": [
+    "separation",
+    "duck",
+    "vib",
+    "dv_pct"
+   ]
+  },
+  "nb1d6a51e": {
+   "value": 0.3043758230416616,
+   "display": "0.30%",
+   "path": [
+    "separation",
+    "duck",
+    "12_1",
+    "dv_pct"
+   ]
+  },
+  "n729dcd36": {
+   "value": 0.4126325685634386,
+   "display": "0.41%",
+   "path": [
+    "separation",
+    "duck",
+    "12_8",
+    "dv_pct"
+   ]
+  },
+  "n872a0b56": {
+   "value": 4.465978877473983,
+   "display": "4.47%",
+   "path": [
+    "separation",
+    "torus",
+    "vib",
+    "dv_pct"
+   ]
+  },
+  "n20813372": {
+   "value": 1.3194655366572405,
+   "display": "1.32%",
+   "path": [
+    "separation",
+    "torus",
+    "12_1",
+    "dv_pct"
+   ]
+  },
+  "nf65b9e3b": {
+   "value": 1.0981208841927874,
+   "display": "1.10%",
+   "path": [
+    "separation",
+    "torus",
+    "12_8",
+    "dv_pct"
+   ]
+  },
+  "n5034d508": {
+   "value": 2.914946649936505,
+   "display": "2.9%",
+   "path": [
+    "separation",
+    "duck",
+    "vib",
+    "dv_pct"
+   ]
+  },
+  "nc800aaff": {
+   "value": 0.5106803179326066,
+   "display": "0.5%",
+   "path": [
+    "separation",
+    "duck",
+    "6_8",
+    "dv_pct"
+   ]
+  },
+  "n83601c50": {
+   "value": 18.137770956892425,
+   "display": "18.1",
+   "path": [
+    "separation",
+    "duck",
+    "vib",
+    "end_mm"
+   ]
+  },
+  "ne7ffc9f4": {
+   "value": 12.558733004741395,
+   "display": "12.6",
+   "path": [
+    "separation",
+    "duck",
+    "12_1",
+    "end_mm"
+   ]
+  },
+  "nfb6fc96e": {
+   "value": 0.23577874241325664,
+   "display": "0.2%",
+   "path": [
+    "separation",
+    "duck",
+    "8_8",
+    "dv_pct"
    ]
   },
   "n472ea37c": {
