@@ -166,7 +166,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
     <details id="contents" open>
       <summary>本页目录</summary>
       <nav aria-label="章节目录">
-<a class="toc-level-2" href="#s-0">1. 摘要</a><a class="toc-level-2" href="#s-demo">2. 大网格与蒙皮场景</a><a class="toc-level-2" href="#s-1">3. 方法</a><a class="toc-level-2" href="#s-set">4. 实验设置</a><a class="toc-level-2" href="#s-2">5. 定量基准</a><a class="toc-level-2" href="#s-4">6. 与其他接触模型的比较</a><a class="toc-level-2" href="#s-6">7. 神经修正</a><a class="toc-level-2" href="#s-8">8. 局限</a><a class="toc-level-2" href="#s-8b">9. 后续工作</a><a class="toc-level-2" href="#s-8c">10. 已放弃的方案</a><a class="toc-level-2" href="#s-9">参考文献</a>
+<a class="toc-level-2" href="#s-0">1. 摘要</a><a class="toc-level-2" href="#s-1">2. 方法</a><a class="toc-level-2" href="#s-set">3. 实验设置</a><a class="toc-level-2" href="#s-2">4. 定量基准</a><a class="toc-level-2" href="#s-4">5. 与其他接触模型的比较</a><a class="toc-level-2" href="#s-6">6. 神经修正</a><a class="toc-level-2" href="#s-8">7. 局限</a><a class="toc-level-2" href="#s-8b">8. 后续工作</a><a class="toc-level-2" href="#s-8c">9. 已放弃的方案</a><a class="toc-level-2" href="#s-9">参考文献</a>
       </nav>
     </details>
   </aside>
@@ -175,7 +175,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
     <div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div>
     <article>
 <header class="top"><h1>Neural-IPC 周汇报 · Week 12–13</h1>
-<p class="summary">静态凝聚的软体接触模型：大网格与蒙皮场景、方法推导、定量基准与神经修正。</p></header>
+<p class="summary">静态凝聚的软体接触模型：方法推导、定量基准与神经修正。</p></header>
 <section><h2 id="s-0">1. 摘要</h2>
 <p class="lead"><b>本阶段完成了一个静态凝聚的软体接触模型：每个物体用 12 个仿射自由度和至多 32 个振动模态描述，接触区的局部弹性变形通过变分不等式消去，只保留接触能量。</b>在八个无摩擦碰撞基准的七个中，所测 12 种 IPC 设置（三种网格、两种障碍激活距离、两种步长）没有一种同时达到更低的误差和更短的用时。</p>
 <ul>
@@ -183,33 +183,15 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <li><b>材料：</b>杨氏模量跨 20 倍、泊松比 0.30 至 0.45，共用一套参数，上述结论不变。</li>
 <li><b>神经修正：</b>已知一种材料下的能量、预测另一种材料时，能量误差中位数由 <span data-num="n569c3b49">8.4%</span> 降至 <span data-num="n9903a121">5.9%</span>（59 对形状）。对训练中未出现的形状，尚未优于无网络的基线。</li>
 <li><b>非凸场景的碰后速度：</b>鸭兔分离速度误差为撞击速度的 <span data-num="n5034d508">2.9%</span>，高于所有同步长 IPC（不超过 <span data-num="nc800aaff">0.5%</span>），是当前最需要解决的精度问题。</li>
-<li><b>例外：</b>圆环对圆环，本方法更慢，误差多数情况下也更大（第 8 节）。</li>
-</ul></section><section><h2 id="s-demo">2. 大网格与蒙皮场景</h2>
-<p>本节只列最终版本算出的结果。摩擦、多体堆叠和关节夹取的功能已实现，但最终版本的定量结果和演示尚未完成，本页不报告。</p>
-<h3 id="s-d-1">2.1 大网格非凸碰撞：59.1 万四面体</h3>
-<p>鸭（24.3 万）与兔（34.8 万）以 1.5 m/s 相撞，接触面非凸。在线计算只涉及表面接触单元和少量广义坐标，不求解体网格。</p>
-<figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_w12_duck_bunny.jpg" src="assets/videos/w12_duck_bunny.mp4"></video><figcaption>鸭兔碰撞，0 至 3.405 s 全程，慢放约 2.2 倍。场景无重力、无地面、无材料阻尼，两物体分离后持续平移和振动，不会趋于静止。左：参考解。右：本方法。颜色为局部形变，即顶点位移减去其最佳仿射拟合后的大小。形变按原尺度绘制，未放大。</figcaption></figure>
-<p>逐顶点核对：两种方法使用同一组表面顶点（鸭 28,000 个，兔 40,372 个）。记顶点 \(i\) 的位移为 \(u_i\)，面积权重为 \(w_i\)，局部形变取 \(u^{\rm loc}=u-\arg\min_{u^{\rm aff}}\sum_i w_i\lVert u_i-u^{\rm aff}_i\rVert^2\)。下表统计碰撞之后 \(t\in[0.90,3.405]\) s 内的全部共同时刻，空间上按面积加权，取均方根。</p>
-<div class="tablewrap"><table><thead><tr><th>物体</th><th>局部形变：参考解（mm）</th><th>局部形变：本方法（mm）</th><th>两者之差（mm）</th><th>相关系数均值</th><th>相关系数最小值</th></tr></thead><tbody><tr><td>鸭</td><td><span data-num="ne2b1d7f3">128.0</span></td><td><span data-num="nd42b770f">116.5</span></td><td><span data-num="n0f578038">35.2</span></td><td><span data-num="ncf86f47f">0.962</span></td><td><span data-num="n9b5e8e4b">0.940</span></td></tr><tr><td>兔</td><td><span data-num="n5ff4424c">42.4</span></td><td><span data-num="n9cabc24d">44.7</span></td><td><span data-num="n134da171">10.0</span></td><td><span data-num="n24d380a1">0.975</span></td><td><span data-num="nf5f359bc">0.913</span></td></tr></tbody></table></div>
-<p>振动核对：将两种解的局部形变投影到参考解的第一主成分，比较主频；再比较顶点加速度的均方根 \(a_{\rm rms}\)，即 \((u^{n+1}-2u^n+u^{n-1})/\Delta t^2\) 在全部顶点和时刻上的均方根，它直接度量表面抖动的强弱。</p>
-<div class="tablewrap"><table><thead><tr><th>物体</th><th>主频：参考解（Hz）</th><th>主频：本方法（Hz）</th><th>a_rms：参考解（m/s²）</th><th>a_rms：本方法（m/s²）</th><th>末时刻顶点误差（mm）</th><th>末时刻位移（mm）</th></tr></thead><tbody><tr><td>鸭</td><td><span data-num="nbd0a0a4e">0.545</span></td><td><span data-num="na0c6f1bf">0.529</span></td><td><span data-num="n4ab228aa">2.14</span></td><td><span data-num="n0bd1f80f">2.03</span></td><td><span data-num="n19e7bd78">162</span></td><td><span data-num="nff7c9335">3679</span></td></tr><tr><td>兔</td><td><span data-num="n12b74cf5">0.431</span></td><td><span data-num="nb8b4747e">0.423</span></td><td><span data-num="n66367fff">1.01</span></td><td><span data-num="nf89df5d3">0.84</span></td><td><span data-num="n663d1c8e">98</span></td><td><span data-num="n235a459f">1887</span></td></tr></tbody></table></div>
-<p>鸭嘴和兔耳的弯曲由振动模态给出，12 个仿射自由度不能表示。本方法的 \(a_{\rm rms}\) 低于参考解，兔的差距较大，说明高频分量偏弱。接触初期（\(t<0.6\) s）兔耳的形变比参考解早，兔的相关系数在 0.6 s 时为 <span data-num="n654f6341">0.81</span>，之后升高。参考网格自身的离散误差：将四面体一分八后，前三阶固有频率鸭下降不超过 1.4%，兔下降不超过 2.3%。</p>
-<figure><img src="assets/images/w12_duck_traj.png" alt="鸭兔碰撞的质心轨迹与偏差" loading="lazy"><figcaption>左：两物体质心的竖直位移。右：质心与参考解的偏差，合并两个物体与三个方向。</figcaption></figure>
-<div class="tablewrap"><table><thead><tr><th>方法（同步长）</th><th>质心误差</th><th>ms / 步</th></tr></thead><tbody><tr><td><b>本方法</b></td><td><b><span data-num="n41d82765">0.79%</span></b></td><td><b><span data-num="n9152d9e5">14.5</span></b></td></tr><tr><td>IPC，原网格，默认 \(\hat d\)</td><td><span data-num="ndc54ebf5">1.00%</span></td><td><span data-num="ne59edaf1">221.6</span></td></tr><tr><td>IPC，原网格，\(\hat d/8\)</td><td><span data-num="nd7d996b1">0.13%</span></td><td><span data-num="n45a7894b">208.8</span></td></tr><tr><td>IPC，2 倍边长网格，默认 \(\hat d\)</td><td><span data-num="na7a2d196">1.18%</span></td><td><span data-num="ne26edb1a">69.6</span></td></tr><tr><td>IPC，2 倍边长网格，\(\hat d/8\)</td><td><span data-num="n7950f52a">0.19%</span></td><td><span data-num="n60c0efd9">69.4</span></td></tr><tr><td>IPC，3 倍边长网格，默认 \(\hat d\)</td><td><span data-num="n4b669d37">1.41%</span></td><td><span data-num="n7cd4a1a8">45.4</span></td></tr><tr><td>IPC，3 倍边长网格，\(\hat d/8\)</td><td><span data-num="nf9d38630">0.47%</span></td><td><span data-num="naa5616a9">47.6</span></td></tr></tbody></table></div>
-<p>\(\hat d/8\) 的三种 IPC 设置误差更低，用时均在本方法的 3 倍以上。</p>
-<p><b>该场景的主要误差在分离之后。</b>接触阶段本方法的偏差小于 1 mm，约 0.7 s 起偏差近似线性增长，末步为 <span data-num="n83601c50">18.1</span> mm，大于同网格 IPC 的 <span data-num="ne7ffc9f4">12.6</span> mm。两物体分离时的相对速度误差为撞击速度的 <span data-num="n5034d508">2.9%</span>，同步长 IPC 各设置为 <span data-num="nfb6fc96e">0.2%</span> 至 <span data-num="nc800aaff">0.5%</span>。上表的时空误差以总位移归一化，会掩盖这一差异；计算时间更长时，本方法的误差会超过同网格 IPC。步长减半后误差不变，因此不是时间离散造成的。</p>
-<h3 id="s-d-5">2.2 蒙皮手指按压</h3>
-<p>蒙皮表面 \(x(X)=\sum_j w_j(X)\,(R_jX+t_j)\)，\(w_j\) 为骨骼权重。每步将变形后的表面送入第 3 节的接触求解，不需要改动接触模型。算例为三节手指按给定动作弯曲，压向软体兔子，比较下压阶段的竖直接触力。</p>
-<figure><img src="assets/images/w12_finger.png" alt="蒙皮手指按压的误差与用时" loading="lazy"><figcaption>竖直力误差与每步用时。细、中、粗网格的目标边长依次为 1、2、3 倍；“距离 1/8”指激活距离为默认值的 1/8。</figcaption></figure>
-<div class="tablewrap"><table><thead><tr><th>方法</th><th>竖直力误差</th><th>ms / 步</th></tr></thead><tbody><tr><td>本方法</td><td><span data-num="nc923d2ed">4.9%</span></td><td><span data-num="n020abda6">35</span></td></tr><tr><td>最快的 IPC（粗网格，默认 \(\hat d\)）</td><td><span data-num="nc636ea87">27.1%</span></td><td><span data-num="n28ceb735">49</span></td></tr><tr><td>误差最小的 IPC（原网格，\(\hat d/8\)）</td><td><span data-num="nd5edcdf7">12.9%</span></td><td><span data-num="n1c20f03f">210</span></td></tr></tbody></table></div>
-<p class="small muted">参考解重复计算之间的差异为 5% 至 8%，与本方法的误差相当，因此只能说明本方法更接近参考解。手指位姿预先给定，本方法的用时不含手指求解，IPC 的用时包含。</p></section><section><h2 id="s-1">3. 方法</h2><figure><img src="assets/images/w12_pipeline.png" alt="单步计算流程" loading="lazy"><figcaption>单步计算流程。压力、能量和广义力由同一个二次规划给出，因此力是能量的精确梯度。</figcaption></figure>
-<h3 id="s-1-1">3.1 降阶坐标与静态凝聚</h3>
+<li><b>例外：</b>圆环对圆环，本方法更慢，误差多数情况下也更大（第 7 节）。</li>
+</ul></section><section><h2 id="s-1">2. 方法</h2><figure><img src="assets/images/w12_pipeline.png" alt="单步计算流程" loading="lazy"><figcaption>单步计算流程。压力、能量和广义力由同一个二次规划给出，因此力是能量的精确梯度。</figcaption></figure>
+<h3 id="s-1-1">2.1 降阶坐标与静态凝聚</h3>
 <p>物体 \(b\) 的位形取 \(x = A_b X + t_b + u\)，其中 \(q_b=(A_b,t_b)\in\mathbb{R}^{12}\)，\(u\) 为与仿射运动正交的局部弹性位移（\(G u=0\)）。接触时间远长于局部弹性波的传播时间时，\(u\) 可视为准静态，并按给定的 \(q\) 消去 [2]：</p>
 \[ U_c(q)=\min_{u}\;\tfrac12\,u^{\top}K u\quad \text{s.t.}\quad Gu=0,\;\; w(q)-B^{\top}u\le 0 \]
 <p>\(K\) 为有限元刚度，\(w\) 为仿射位形下两表面沿接触法向的重叠量，\(B\) 为单位压力对应的载荷。其对偶问题只含接触压力 \(p\)：</p>
 \[ U_c(q)=\max_{p\ge 0}\;A\Big[\,p^{\top}w(q)-\tfrac12\,p^{\top}C(q)\,p\,\Big],\qquad 0\le p\;\perp\;Cp-w\ge 0 \]
 <p>\(A=h^2\) 为接触网格的单元面积，\(C\) 为表面柔度。最优点处 \(Cp=w\)（活动集上），故 \(U_c=\tfrac12 A\,p^{\top}w\)。本模型无需障碍函数，互补条件给出单侧接触。</p>
-<h3 id="s-1-2">3.2 柔度的分解</h3>
+<h3 id="s-1-2">2.2 柔度的分解</h3>
 \[ C=\sum_b\Big(C^{\mathrm{hs}}_b+\Phi_b\,\Sigma_b\,\Phi_b^{\top}\Big) \]
 <p><b>半空间部分</b>采用 Boussinesq–Love 核 [3]，按单元平均的 Galerkin 形式离散：</p>
 \[ \big(C^{\mathrm{hs}}_b\big)_{ij}=\frac{c_i c_j}{\pi E'_b A}\int_{\square_i}\!\int_{\square_j}\frac{\mathrm{d}y\,\mathrm{d}x}{\lVert x-y\rVert},\qquad E'_b=\frac{E_b}{1-\nu_b^2} \]
@@ -217,99 +199,99 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <p><b>残余部分</b>补偿有限尺寸与几何形状。对每个物体离线计算锁定仿射运动后的表面柔度 \(K_{\mathrm{lock}}=B^{\top}G_{\mathrm{lock}}B\)，减去半空间算子 \(H\)，再做低秩逼近：</p>
 \[ W^{-1/2}\,(K_{\mathrm{lock}}-H)\,W^{-1/2}\;\approx\;\sum_{m=1}^{80}\sigma_m\,v_m v_m^{\top},\qquad r_m=W^{-1/2}v_m \]
 <p>\(W\) 为表面质量（集中）矩阵，\(\Phi\) 由 \(r_m\) 在接触点插值得到。分解采用随机化值域搜索与 Rayleigh–Ritz [4]，有限元为 P2 单元，Ritz 残差不大于 0.01 的模态才可使用。</p>
-<figure><img src="assets/images/w12_m_compliance.png" alt="残余柔度模态及其对接触力的作用" loading="lazy"><figcaption>残余柔度。(a) 兔的前三个残余模态在表面上的法向位移，红蓝表示方向相反，主要集中在双耳。(b) 模态强度随序号快速衰减，因此可以截断到 80 个。(c) 在鸭兔碰撞的每一步位形上按 3.2 和 3.3 节求解得到的接触力：只用半空间时，峰值力偏低 <span data-num="nc8038701">12.2%</span>；加入 80 个残余模态后，与求解器逐步输出的接触力的偏差中位数为 <span data-num="n18b7f724">1.1%</span>。</figcaption></figure>
-<h3 id="s-1-3">3.3 接触网格与求解</h3>
+<figure><img src="assets/images/w12_m_compliance.png" alt="残余柔度模态及其对接触力的作用" loading="lazy"><figcaption>残余柔度。(a) 兔的前三个残余模态在表面上的法向位移，红蓝表示方向相反，主要集中在双耳。(b) 模态强度随序号快速衰减，因此可以截断到 80 个。(c) 在鸭兔碰撞的每一步位形上按 2.2 和 2.3 节求解得到的接触力：只用半空间时，峰值力偏低 <span data-num="nc8038701">12.2%</span>；加入 80 个残余模态后，与求解器逐步输出的接触力的偏差中位数为 <span data-num="n18b7f724">1.1%</span>。</figcaption></figure>
+<h3 id="s-1-3">2.3 接触网格与求解</h3>
 <p>每个接触区 \(z\) 的单元边长由受压区等面积半径 \(a_z\) 和平均表面边长 \(e_{\min}\) 决定，并迭代至不动点：</p>
 \[ h_z=\min\!\Big(\frac{a_z(h_z)}{16},\;\frac{e_{\min}}{2}\Big) \]
 <p>系数 16 由 558 个静态位姿的收敛测试确定，所有场景共用。二次规划用原始–对偶活动集法 [7] 求解：候选单元较少时用稠密 Cholesky；其余情况用共轭梯度，矩阵向量积由 FFT 卷积计算 [8]，以循环矩阵预条件 [9]。</p>
 <figure><img src="assets/images/w12_m_contact.png" alt="从重叠到压力" loading="lazy"><figcaption>从重叠到压力，取自鸭兔碰撞中接触力达到峰值 <span data-num="na634cf2d">19.9</span> kN 的时刻。(a) 两个仿射物体互相重叠。(b) 过接触中心的剖面，竖线为网格单元上沿法向测得的重叠量。(c) 接触网格上的重叠量。(d) 二次规划给出的压力，受压区以外压力为零。重叠是仿射位形的量，由表面的局部位移抵消。</figcaption></figure>
-<h3 id="s-1-4">3.4 广义力</h3>
+<h3 id="s-1-4">2.4 广义力</h3>
 <p>由包络定理，\(p\) 对 \(q\) 的导数不进入一阶变分：</p>
 \[ f=-\frac{\partial U_c}{\partial q}=-A\Big[\Big(\frac{\partial w}{\partial q}\Big)^{\!\top}p-\tfrac12\,p^{\top}\frac{\partial C}{\partial q}\,p\Big] \]
 <p>\(\partial C/\partial q\) 包含接触坐标架的转动、面积比 \(c_i\) 和模态插值点的变化，均用解析伴随计算。</p>
-<h3 id="s-1-5">3.5 振动模态与残余柔度</h3>
+<h3 id="s-1-5">2.5 振动模态与残余柔度</h3>
 <p>准静态假设略去了碰撞后残留在物体内的振动能。为此保留锁定仿射运动后的固有模态 \(K\psi_k=\omega_k^2M\psi_k\)，\(G\psi_k=0\)，\(\psi_k^{\top}M\psi_l=\delta_{kl}\)，其坐标 \(a_k\) 满足 \(\ddot a_k+\omega_k^2a_k=F_k\)。BDF2 离散后：</p>
 \[ a_k^{n+1}=\frac{\kappa}{\omega_k^2+\kappa}\,\hat a_k+\frac{1}{\omega_k^2+\kappa}\,F_k,\qquad \kappa=\frac{9}{4\Delta t^2} \]
 <p>静态柔度中已包含每个模态的 \(1/\omega_k^2\)。为避免重复计入，用残余柔度修正 [10, 11]，并从重叠量中扣除模态的自由运动和仿射应变引起的表面位移：</p>
 \[ C\leftarrow C-\sum_k d_k\,\psi^n_k{\psi^n_k}^{\!\top},\quad d_k=\frac{\kappa}{\omega_k^2(\omega_k^2+\kappa)};\qquad w\leftarrow w-\sum_k\frac{\kappa\,\hat a_k}{\omega_k^2+\kappa}\,\psi^n_k-J_e\,e(A) \]
 <p>保留满足 \(\omega_k/\sqrt{\kappa}<10\) 的模态，上限 32 个。\(\Delta t\to\infty\) 时上式退化为静态模型。</p>
 <figure><img src="assets/images/w12_m_vibration.png" alt="兔的振动模态与接触时长" loading="lazy"><figcaption>为什么需要振动模态。(a) 兔在锁定仿射运动后的前四个固有模态，颜色表示位移大小，灰色为静止形状，位移经放大；低频模态以双耳弯曲为主。(b) 前四个模态的周期为 <span data-num="nee19f20f">1.38</span> 至 <span data-num="n0ef65e37">2.49</span> s，长于整段接触的 <span data-num="n9f747c2c">1.03</span> s，对这些模态准静态假设不成立，须保留其惯性。模态在约 8.2 万个四面体的网格上计算。</figcaption></figure>
-<h3 id="s-1-6">3.6 时间积分</h3>
+<h3 id="s-1-6">2.6 时间积分</h3>
 <p>每步求解 12 自由度的增量势能，\(\hat q\) 为 BDF2 预测，\(\mathcal{M}\) 为仿射质量矩阵：</p>
 \[ q^{n+1}=\arg\min_q\;\tfrac{\kappa}{2}\lVert q-\hat q\rVert^2_{\mathcal{M}}+V\Big[\tfrac{\mu}{2}(\lVert A\rVert_F^2-3)-\mu\ln J+\tfrac{\lambda}{2}\ln^2\!J\Big]+\tfrac12\,\epsilon^{\top}\Delta K\,\epsilon+\widetilde U_c(q)-f_{\mathrm{ext}}^{\top}q \]
 <p>\(J=\det A\)，\(\Delta K\) 为振动模态与仿射应变 \(\epsilon\) 的刚度耦合。\(\widetilde U_c\) 是 \(U_c\) 在外推位姿 \(q^*=q^n+\Delta t(\tfrac32 v^n-\tfrac12 v^{n-1})\) 处的单侧二次近似，因此每步只求解一次接触问题，属于线性隐式 BDF2 [12]。线搜索保证 \(J>0\)。</p>
-<h3 id="s-1-7">3.7 摩擦与关节</h3>
+<h3 id="s-1-7">2.7 摩擦与关节</h3>
 <p>摩擦采用 IPC 的 \(C^1\) 光滑 Coulomb 势 [1]。法向力 \(\lambda_k\) 取自接触压力，\(u_k\) 为一步内的切向滑移，\(\mu_f\) 为摩擦系数，\(\epsilon_v\) 为黏滑过渡速度：</p>
 \[ D(q)=\sum_k \mu_f\,\lambda_k\,f_0(\lVert u_k\rVert),\qquad f_0'(y)=\begin{cases} -\dfrac{y^2}{(\epsilon_v\Delta t)^2}+\dfrac{2y}{\epsilon_v\Delta t}, & y<\epsilon_v\Delta t\\[4pt] 1, & y\ge\epsilon_v\Delta t\end{cases} \]
 <p>关节机构以关节坐标 \(\theta\) 参数化连杆位形 \(q_i(\theta)\)，关节力由链式法则得到：</p>
-\[ \tau_c=-\sum_i\Big(\frac{\partial q_i}{\partial\theta}\Big)^{\!\top}\frac{\partial U_c}{\partial q_i} \]</section><section><h2 id="s-set">4. 实验设置</h2>
+\[ \tau_c=-\sum_i\Big(\frac{\partial q_i}{\partial\theta}\Big)^{\!\top}\frac{\partial U_c}{\partial q_i} \]</section><section><h2 id="s-set">3. 实验设置</h2>
 <p>所有物体 \(\nu=0.30\)，\(\rho=100\ \mathrm{kg/m^3}\)，球半径 0.5 m。斜向落地场景含重力，其余无重力；均无摩擦。</p><div class="tablewrap"><table><thead><tr><th>场景</th><th>四面体数</th><th>E (Pa)</th><th>初速度 (m/s)</th><th>Δt (ms)</th><th>步数</th></tr></thead><tbody><tr><td>球，0.25 m/s</td><td>2 × 10,368</td><td>2×10<sup>4</sup></td><td>0.25</td><td>5</td><td>120</td></tr><tr><td>球，0.5 m/s</td><td>2 × 10,368</td><td>2×10<sup>4</sup></td><td>0.5</td><td>5</td><td>120</td></tr><tr><td>球，1 m/s</td><td>2 × 10,368</td><td>2×10<sup>4</sup></td><td>1</td><td>5</td><td>110</td></tr><tr><td>球，2 m/s</td><td>2 × 10,368</td><td>2×10<sup>4</sup></td><td>2</td><td>5</td><td>100</td></tr><tr><td>两球正碰</td><td>2 × 10,368</td><td>5×10<sup>4</sup></td><td>1</td><td>5</td><td>80</td></tr><tr><td>球斜向落地</td><td>10,368</td><td>1×10<sup>5</sup></td><td>(1.5, −1.8)</td><td>5</td><td>105</td></tr><tr><td>鸭兔碰撞</td><td>242,980 + 347,833</td><td>1×10<sup>5</sup></td><td>1.5</td><td>15</td><td>90</td></tr><tr><td>圆环对圆环</td><td>2 × 6,048</td><td>5×10<sup>5</sup></td><td>1</td><td>10</td><td>45</td></tr></tbody></table></div>
 <p><b>误差。</b>两物体质心位移的时空相对 \(L_2\) 误差，\(x_c\) 相对各自初始位置：</p>
 \[ e=\Big(\sum_{n,b}\lVert x^{n}_{c,b}-x^{n,\mathrm{ref}}_{c,b}\rVert^2\Big)^{1/2}\Big/\Big(\sum_{n,b}\lVert x^{n,\mathrm{ref}}_{c,b}\rVert^2\Big)^{1/2} \]
 <p><b>参考解。</b>libuipc 的全网格 FEM-IPC [1]，BDF2，步长为 \(\Delta t/4\) 或 \(\Delta t/8\)，球类场景另加密网格，障碍激活距离取默认值的 1/8。<br>
 <b>对手。</b>同一 libuipc，步长 \(\Delta t\) 和 \(\Delta t/2\)，三档网格（与本方法相同、约 2/3、约 1/2 分辨率），激活距离 \(\hat d\) 取默认值和 1/8。<br>
-<b>计时。</b>同一张 A100 上各方法交替运行，弃去预热轮，取全程平均每步用时（含首步）的多轮中位数。</p></section><section><h2 id="s-2">5. 定量基准</h2>
-<h3 id="s-2-0">5.1 误差与用时</h3>
+<b>计时。</b>同一张 A100 上各方法交替运行，弃去预热轮，取全程平均每步用时（含首步）的多轮中位数。</p></section><section><h2 id="s-2">4. 定量基准</h2>
+<h3 id="s-2-0">4.1 误差与用时</h3>
 <figure><img src="assets/images/w12_eight_scenes.png" alt="八个场景的误差与用时" loading="lazy"><figcaption>各场景的误差与每步用时，对数坐标。绿色区域内误差和用时均低于本方法，仅圆环场景中出现 IPC 设置。</figcaption></figure>
 <div class="tablewrap"><table><thead><tr><th>场景</th><th>本方法：误差 / ms</th><th>同步长下误差最小的 IPC</th><th>同步长下最快的 IPC</th></tr></thead><tbody><tr><td>球，0.25 m/s</td><td class=good><span data-num="n90958f6b">0.95%</span> / <span data-num="ne1fd948a">11.8</span></td><td><span data-num="n8ad22c59">1.39%</span> / <span data-num="n02706c0b">14.4</span></td><td><span data-num="nfdce3ba9">15.67%</span> / <span data-num="nd5fd60d3">7.9</span></td></tr><tr><td>球，0.5 m/s</td><td class=good><span data-num="nd4a25e33">0.55%</span> / <span data-num="n2de511c2">10.8</span></td><td><span data-num="n8d3b74f3">1.33%</span> / <span data-num="na950dcf3">10.4</span></td><td><span data-num="n37d865de">7.99%</span> / <span data-num="nf974b68d">8.0</span></td></tr><tr><td>球，1 m/s</td><td class=good><span data-num="n87d53be7">0.20%</span> / <span data-num="n6f438d1d">10.7</span></td><td><span data-num="n502bd5ae">0.99%</span> / <span data-num="n2967eca1">19.8</span></td><td><span data-num="na7fbe1cd">1.94%</span> / <span data-num="ncbad4bd4">8.4</span></td></tr><tr><td>球，2 m/s</td><td class=good><span data-num="n3bfbac96">0.25%</span> / <span data-num="n888e08fc">9.7</span></td><td><span data-num="n8b3e45bc">0.96%</span> / <span data-num="n812652ad">24.3</span></td><td><span data-num="n1e4bb544">3.28%</span> / <span data-num="n855657c0">10.5</span></td></tr><tr><td>两球正碰</td><td class=good><span data-num="n0a284ffd">0.86%</span> / <span data-num="nccce678f">9.1</span></td><td><span data-num="nc150d4a9">3.01%</span> / <span data-num="n2fcabd31">23.5</span></td><td><span data-num="n66acd453">5.48%</span> / <span data-num="n72256054">9.7</span></td></tr><tr><td>球斜向落地</td><td class=good><span data-num="n49881822">0.25%</span> / <span data-num="nf4fd4d45">4.4</span></td><td><span data-num="ndc79b936">0.44%</span> / <span data-num="n58f4ae1c">11.7</span></td><td><span data-num="nf8c50c37">1.50%</span> / <span data-num="nc85497be">7.1</span></td></tr><tr><td>鸭兔碰撞</td><td class=good><span data-num="n41d82765">0.79%</span> / <span data-num="n9152d9e5">14.5</span></td><td><span data-num="nd7d996b1">0.13%</span> / <span data-num="n45a7894b">208.8</span></td><td><span data-num="n4b669d37">1.41%</span> / <span data-num="n7cd4a1a8">45.4</span></td></tr><tr><td>圆环对圆环</td><td class=good><span data-num="ne3a1d8ad">1.19%</span> / <span data-num="n9b7f6fbc">56.6</span></td><td><span data-num="nf29b01fd">1.38%</span> / <span data-num="n90639ba6">11.8</span></td><td><span data-num="n28406e02">5.25%</span> / <span data-num="n55bab954">9.1</span></td></tr></tbody></table></div>
 <p>鸭兔场景中有多种 IPC 设置误差更低，但用时均在本方法的 3 倍以上。</p>
 <p><b>分离速度。</b>时空误差以总位移归一化，对碰后速度不敏感，因此另列末段 10 步的速度误差，以撞击速度归一化：</p>
 <div class="tablewrap"><table><thead><tr><th>场景</th><th>本方法</th><th>同网格 IPC，默认 \(\hat d\)</th><th>同网格 IPC，\(\hat d/8\)</th></tr></thead><tbody><tr><td>球，0.25 m/s</td><td><span data-num="nacc7305a">0.15%</span></td><td><span data-num="n52b47c5d">3.07%</span></td><td><span data-num="nf6c91540">1.01%</span></td></tr><tr><td>球，0.5 m/s</td><td><span data-num="nb8b0d3c9">0.13%</span></td><td><span data-num="n8268f584">2.13%</span></td><td><span data-num="n6bb60b39">0.70%</span></td></tr><tr><td>球，1 m/s</td><td><span data-num="n6390e37c">0.04%</span></td><td><span data-num="nd58a421d">1.14%</span></td><td><span data-num="nac311d8e">0.39%</span></td></tr><tr><td>球，2 m/s</td><td><span data-num="nd5ca3837">0.22%</span></td><td><span data-num="n428a0fb1">0.53%</span></td><td><span data-num="n7e187371">0.56%</span></td></tr><tr><td>两球正碰</td><td><span data-num="nc90e43f3">0.21%</span></td><td><span data-num="n187e8fa6">1.00%</span></td><td><span data-num="n42a3efac">0.33%</span></td></tr><tr><td>球斜向落地</td><td><span data-num="n608293b9">0.38%</span></td><td><span data-num="nf2f6350a">0.82%</span></td><td><span data-num="ncc94155c">0.62%</span></td></tr><tr><td>鸭兔碰撞</td><td><span data-num="nf329e721">2.91%</span></td><td><span data-num="nb1d6a51e">0.30%</span></td><td><span data-num="n729dcd36">0.41%</span></td></tr><tr><td>圆环对圆环</td><td><span data-num="n872a0b56">4.47%</span></td><td><span data-num="n20813372">1.32%</span></td><td><span data-num="nf65b9e3b">1.10%</span></td></tr></tbody></table></div>
 <p>六个球类场景中，本方法的分离速度误差低于同步长的全部 IPC 设置。鸭兔和圆环两个非凸场景中，同网格 IPC 更准。</p>
-<h3 id="s-2-1">5.2 更细网格的 IPC</h3>
+<h3 id="s-2-1">4.2 更细网格的 IPC</h3>
 <p>六个球类场景另测试了分辨率提高 1/3 的 IPC（每球 24,576 个四面体）。表中为误差 / ms，单独一批计时。</p>
 <div class="tablewrap"><table><thead><tr><th>场景</th><th>本方法</th><th>IPC，默认 \(\hat d\)</th><th>IPC，\(\hat d/8\)</th></tr></thead><tbody><tr><td>球，0.25 m/s</td><td><span data-num="nd597d1f6">0.95%</span> / <span data-num="n77be0787">12.1</span></td><td><span data-num="n0075ac83">5.62%</span> / <span data-num="n7faa0c22">21.4</span></td><td><span data-num="nd3edb9c2">2.19%</span> / <span data-num="nc7371aaa">24.5</span></td></tr><tr><td>球，0.5 m/s</td><td><span data-num="n22106dcd">0.55%</span> / <span data-num="n7e033d6d">10.6</span></td><td><span data-num="n32982724">2.60%</span> / <span data-num="n337b5dec">22.8</span></td><td><span data-num="n9ce2da54">0.98%</span> / <span data-num="n527c1659">28.3</span></td></tr><tr><td>球，1 m/s</td><td><span data-num="n9fc98b78">0.20%</span> / <span data-num="n0ae043f8">10.9</span></td><td><span data-num="n781c8e32">1.64%</span> / <span data-num="nab5cb70b">27.4</span></td><td><span data-num="ne24ba8c5">0.71%</span> / <span data-num="ne60e3159">31.0</span></td></tr><tr><td>球，2 m/s</td><td><span data-num="n9a9c4bb1">0.25%</span> / <span data-num="n5aee5b6e">9.5</span></td><td><span data-num="na78dd260">1.09%</span> / <span data-num="n4bbeed63">29.4</span></td><td><span data-num="n6cb8694f">0.56%</span> / <span data-num="n11893eb6">34.9</span></td></tr><tr><td>两球正碰</td><td><span data-num="n2f679ba6">0.86%</span> / <span data-num="n41ee1342">9.8</span></td><td><span data-num="n29ff35f8">4.07%</span> / <span data-num="n9682990d">28.3</span></td><td><span data-num="nb912b1a5">1.29%</span> / <span data-num="nc237e147">34.1</span></td></tr><tr><td>球斜向落地</td><td><span data-num="nd075f4f5">0.25%</span> / <span data-num="na79b480f">4.0</span></td><td><span data-num="n4f532498">0.34%</span> / <span data-num="n3cf985b8">16.3</span></td><td><span data-num="n69cd0327">0.28%</span> / <span data-num="n2f884d00">16.4</span></td></tr></tbody></table></div>
-<h3 id="s-2-2">5.3 参考解敏感性</h3>
+<h3 id="s-2-2">4.3 参考解敏感性</h3>
 <p>为检验结论是否依赖参考解，更换参考解的网格和激活距离后重新评分。下表为各参考解下误差的范围，IPC 取同网格、默认激活距离。</p>
 <div class="tablewrap"><table><thead><tr><th>场景</th><th>本方法</th><th>同网格 IPC</th></tr></thead><tbody><tr><td>球，0.25 m/s</td><td><span data-num="n11c16be5">0.71%</span> 至 <span data-num="na7ff6375">1.46%</span></td><td><span data-num="nc6840638">4.37%</span> 至 <span data-num="n43710ecc">5.04%</span></td></tr><tr><td>球，0.5 m/s</td><td><span data-num="n5ee2aa7b">0.42%</span> 至 <span data-num="ne8242110">0.88%</span></td><td><span data-num="n113da2a5">3.71%</span> 至 <span data-num="n5719e697">4.08%</span></td></tr><tr><td>球，1 m/s</td><td><span data-num="na89b2e9d">0.11%</span> 至 <span data-num="n486894db">0.43%</span></td><td><span data-num="ndfecc0c3">1.82%</span> 至 <span data-num="n1429e654">2.11%</span></td></tr><tr><td>球，2 m/s</td><td><span data-num="n04c47717">0.12%</span> 至 <span data-num="n0efa3896">0.30%</span></td><td><span data-num="n8ff9746b">1.30%</span> 至 <span data-num="ne30d9e15">1.51%</span></td></tr><tr><td>两球正碰</td><td><span data-num="n6a11ef5f">0.19%</span> 至 <span data-num="n7f58fb54">0.86%</span></td><td><span data-num="n321bff8f">5.25%</span> 至 <span data-num="ne52be4e5">5.81%</span></td></tr><tr><td>球斜向落地</td><td><span data-num="n24226b89">0.17%</span> 至 <span data-num="nec4fd67c">0.25%</span></td><td><span data-num="n5e730543">0.52%</span> 至 <span data-num="n7e9849b5">0.63%</span></td></tr><tr><td>鸭兔碰撞</td><td><span data-num="n9fdae0c9">0.79%</span> 至 <span data-num="n9255b6c0">0.91%</span></td><td><span data-num="n6c45043e">1.00%</span> 至 <span data-num="n1bc5202c">1.14%</span></td></tr><tr><td>圆环对圆环</td><td><span data-num="nd788f3a6">0.87%</span> 至 <span data-num="n181a2ab0">1.74%</span></td><td><span data-num="nf4995163">4.93%</span> 至 <span data-num="n1db1e3b9">6.56%</span></td></tr></tbody></table></div>
 <p>七个场景的结论在全部参考解下成立。0.25 m/s 场景中，本方法与误差最小的 IPC（同网格，\(\hat d/8\)）的次序随参考解改变，视为不可区分。</p>
-<h3 id="s-2-3">5.4 振动模态的消融</h3>
+<h3 id="s-2-3">4.4 振动模态的消融</h3>
 <div class="tablewrap"><table><thead><tr><th>场景</th><th>仅准静态接触</th><th>加入振动模态</th></tr></thead><tbody><tr><td>球，0.25 m/s</td><td><span data-num="nde13ecdb">0.29%</span></td><td class=good><span data-num="nf5de89b9">0.95%</span></td></tr><tr><td>球，0.5 m/s</td><td><span data-num="na0caf3da">0.89%</span></td><td class=good><span data-num="nbdb3a95a">0.55%</span></td></tr><tr><td>球，1 m/s</td><td><span data-num="n2a32ae37">1.76%</span></td><td class=good><span data-num="n6778a997">0.20%</span></td></tr><tr><td>球，2 m/s</td><td><span data-num="n044254dc">2.39%</span></td><td class=good><span data-num="n8351949b">0.25%</span></td></tr><tr><td>两球正碰</td><td><span data-num="ndbac58f2">4.75%</span></td><td class=good><span data-num="n46958e9f">0.84%</span></td></tr><tr><td>球斜向落地</td><td><span data-num="nedd8f627">0.76%</span></td><td class=good><span data-num="nd8aabb83">0.25%</span></td></tr><tr><td>鸭兔碰撞</td><td><span data-num="ne0a722b6">4.29%</span></td><td class=good><span data-num="n20a74b31">0.79%</span></td></tr><tr><td>圆环对圆环</td><td><span data-num="nd2562179">2.41%</span></td><td class=good><span data-num="ndcbc1323">1.19%</span></td></tr></tbody></table></div>
 <p>八个场景中七个误差下降，鸭兔和正碰降低约 5 倍，说明碰撞后残留的振动能是准静态模型的主要误差来源。0.25 m/s 时误差上升，原因尚未确定。</p>
-<h3 id="s-2-4">5.5 材料</h3>
+<h3 id="s-2-4">4.5 材料</h3>
 <p>两球对撞，初速度 2 m/s。表中为误差 / ms，对手为同步长的 6 种 IPC 设置。</p>
 <div class="tablewrap"><table><thead><tr><th>材料</th><th>本方法</th><th>误差最小的 IPC</th><th>最快的 IPC</th></tr></thead><tbody><tr><td>E = 5×10<sup>4</sup> Pa，ν = 0.30</td><td class=good><span data-num="n916f4b43">1.00%</span> / <span data-num="n1d50bd4d">7.4</span></td><td><span data-num="n47eca842">0.91%</span> / <span data-num="n8dbfc004">21.6</span></td><td><span data-num="n2a67114b">2.17%</span> / <span data-num="n1dc438b3">11.3</span></td></tr><tr><td>E = 10<sup>5</sup> Pa，ν = 0.30</td><td class=good><span data-num="n1ae9dc7f">1.31%</span> / <span data-num="n92d9a62b">7.0</span></td><td><span data-num="n71c7dbdf">2.14%</span> / <span data-num="n5b0d9bc0">15.1</span></td><td><span data-num="n42c5ebf5">4.10%</span> / <span data-num="nac9ee3be">11.1</span></td></tr><tr><td>E = 10<sup>6</sup> Pa，ν = 0.30</td><td class=good><span data-num="n4cfb98c4">0.54%</span> / <span data-num="n90d954be">5.7</span></td><td><span data-num="n94478d40">0.71%</span> / <span data-num="n6d3a724f">15.6</span></td><td><span data-num="n19a0970d">17.32%</span> / <span data-num="n62d6b487">8.7</span></td></tr><tr><td>E = 5×10<sup>4</sup> Pa，ν = 0.45</td><td class=good><span data-num="n3eb067da">1.02%</span> / <span data-num="ndb8b2d66">7.6</span></td><td><span data-num="n8b1cc7d5">1.58%</span> / <span data-num="ndb2ec8e5">23.3</span></td><td><span data-num="n530db41c">3.44%</span> / <span data-num="n7d002929">12.1</span></td></tr></tbody></table></div>
 <p class="concl">四种材料下，均没有 IPC 设置同时更快且更准。</p>
-<p>另外单独验证了 Gent 硬化、Kelvin–Voigt 黏弹性以及横观各向同性和一般各向异性的接触柔度，尚未接入碰撞基准。</p></section><section><h2 id="s-4">6. 与其他接触模型的比较</h2>
-<h3 id="s-4-0">6.1 刚体与降阶模型</h3>
+<p>另外单独验证了 Gent 硬化、Kelvin–Voigt 黏弹性以及横观各向同性和一般各向异性的接触柔度，尚未接入碰撞基准。</p></section><section><h2 id="s-4">5. 与其他接触模型的比较</h2>
+<h3 id="s-4-0">5.1 刚体与降阶模型</h3>
 <div class="tablewrap"><table><thead><tr><th>方法</th><th>模型</th><th>球，1 m/s</th><th>两球正碰</th><th>鸭兔</th></tr></thead><tbody><tr><td>libuipc 刚体</td><td>刚体，接触势垒</td><td><span data-num="n4fb70562">48.9%</span></td><td><span data-num="n0ef5bbc6">149.6%</span></td><td><span data-num="nf8ec6956">37.5%</span></td></tr><tr><td>ABD [5]</td><td>12 自由度仿射体，接触势垒</td><td><span data-num="n74bea9ea">36.8%</span></td><td><span data-num="n752e5153">91.5%</span></td><td><span data-num="ne17ab829">25.4%</span></td></tr><tr><td>MuJoCo</td><td>刚体，软约束</td><td><span data-num="n62f9c614">27.5%</span></td><td><span data-num="n5e46d823">81.9%</span></td><td><span data-num="nba0fbef6">22.6%</span></td></tr><tr><td>Drake 水弹性 [6]，刚度经标定</td><td>刚体，压力场</td><td><span data-num="nd4360544">12.6%</span></td><td><span data-num="n0ea5a2d3">36.6%</span></td><td><span data-num="n412cf263">2.5%</span></td></tr><tr><td>Winkler 地基</td><td>12 自由度，局部独立弹簧</td><td><span data-num="n1a5b9e85">14.5%</span></td><td><span data-num="nb22567d6">36.2%</span></td><td><span data-num="nb7187a47">2.5%</span></td></tr><tr><td>Hertz</td><td>12 自由度，解析球接触</td><td><span data-num="n404bdd3c">7.1%</span></td><td><span data-num="n8f187e25">21.1%</span></td><td>不适用</td></tr><tr><td><b>本方法</b></td><td>12 自由度 + 残余柔度 + 振动模态</td><td><b><span data-num="n2035dbca">0.20%</span></b></td><td><b><span data-num="n6c31c9e2">0.86%</span></b></td><td><b><span data-num="n34a3228b">0.79%</span></b></td></tr></tbody></table></div>
 <p>ABD 与本方法的整体自由度相同，差别在接触区的局部柔度和振动模态，误差相差一到两个数量级。</p>
-<h3 id="s-4-1">6.2 为什么需要局部柔度</h3>
+<h3 id="s-4-1">5.2 为什么需要局部柔度</h3>
 <p>1 m/s 的球，刚体、ABD 和本方法每步分别为 <span data-num="n472ea37c">4.1</span>、<span data-num="ne8a2dbf3">5.4</span> 和 <span data-num="n0728f819">11.9</span> ms。刚体瞬时反弹，没有接触持续时间，因此即使恢复系数取 1，解析误差仍为 <span data-num="n1e6fcfab">81%</span>。分离速度与接近速度之比：参考解 <span data-num="nfa01f2c1">0.99</span>，本方法 <span data-num="n0d5348cf">0.99</span>，刚体 <span data-num="nce2079c5">0.64</span>，ABD <span data-num="ncbc004ac">0.79</span>。</p>
-<h3 id="s-4-2">6.3 其他全网格可变形体求解器</h3>
+<h3 id="s-4-2">5.3 其他全网格可变形体求解器</h3>
 <p>每个求解器扫描多组子步和迭代设置，报告误差最小的一组。Newton 与 MuJoCo 采用调整后的接触参数。未比较用时。</p>
-<div class="tablewrap"><table><thead><tr><th>方法</th><th>球，1 m/s</th><th>两球正碰</th></tr></thead><tbody><tr><td>Genesis FEM</td><td><span data-num="nd4ac0055">0.46%</span></td><td><span data-num="n77f80851">1.68%</span></td></tr><tr><td>MuJoCo 软体</td><td><span data-num="n1d317fef">1.45%</span></td><td><span data-num="nb99ef698">13.40%</span></td></tr><tr><td>Newton VBD</td><td><span data-num="n78b4398a">2.17%</span></td><td><span data-num="n0a1fa9d2">2.63%</span></td></tr><tr><td>Drake 可变形体</td><td><span data-num="nd39c51c2">4.94%</span></td><td><span data-num="ncb5f5e53">13.81%</span></td></tr><tr><td><b>本方法</b></td><td><b><span data-num="n2035dbca">0.20%</span></b></td><td><b><span data-num="n6c31c9e2">0.86%</span></b></td></tr></tbody></table></div></section><section><h2 id="s-6">7. 神经修正</h2>
-<h3 id="s-6-0">7.1 跨材料迁移</h3>
+<div class="tablewrap"><table><thead><tr><th>方法</th><th>球，1 m/s</th><th>两球正碰</th></tr></thead><tbody><tr><td>Genesis FEM</td><td><span data-num="nd4ac0055">0.46%</span></td><td><span data-num="n77f80851">1.68%</span></td></tr><tr><td>MuJoCo 软体</td><td><span data-num="n1d317fef">1.45%</span></td><td><span data-num="nb99ef698">13.40%</span></td></tr><tr><td>Newton VBD</td><td><span data-num="n78b4398a">2.17%</span></td><td><span data-num="n0a1fa9d2">2.63%</span></td></tr><tr><td>Drake 可变形体</td><td><span data-num="nd39c51c2">4.94%</span></td><td><span data-num="ncb5f5e53">13.81%</span></td></tr><tr><td><b>本方法</b></td><td><b><span data-num="n2035dbca">0.20%</span></b></td><td><b><span data-num="n6c31c9e2">0.86%</span></b></td></tr></tbody></table></div></section><section><h2 id="s-6">6. 神经修正</h2>
+<h3 id="s-6-0">6.1 跨材料迁移</h3>
 <p>记 \(m(\delta)=U_{\mathrm{ref}}/U_c\) 为压深 \(\delta\) 处参考能量与模型能量之比。已知源材料 \(M_s\) 下的 \(m\)，目标材料 \(M_t\) 下的预测为</p>
 \[ \ln m(\delta;M_t)=\ln m(\delta;M_s)+c\,\big[f_\theta(x_t)-f_\theta(x_s)\big] \]
 <p>\(f_\theta\) 为多层感知机，\(x\) 为两个物体的无量纲接触特征，\(c\in[0.25,1]\) 由内层验证选取。取 \(c=0\) 即直接迁移。按形状对分五折，测试形状对的目标材料不参与训练。</p>
 <figure><img src="assets/images/w12_network.png" alt="跨材料迁移的能量误差" loading="lazy"><figcaption>能量误差中位数。灰色为 c = 0，即直接迁移。</figcaption></figure>
 <div class="tablewrap"><table><thead><tr><th>形状</th><th>对数</th><th>直接迁移，中位数</th><th>网络，中位数</th><th>直接迁移，P90</th><th>网络，P90</th></tr></thead><tbody><tr><td>全部</td><td>59</td><td><span data-num="n569c3b49">8.4%</span></td><td><span data-num="n9903a121">5.9%</span></td><td><span data-num="n44f10075">34.0%</span></td><td><span data-num="n25ed015c">24.8%</span></td></tr><tr><td>细长（max γ ≥ 0.7）</td><td>48</td><td><span data-num="nd3f32fd9">11.0%</span></td><td><span data-num="n719df867">6.8%</span></td><td><span data-num="n688d5517">37.7%</span></td><td><span data-num="n126b43d0">26.9%</span></td></tr><tr><td>粗壮（max γ < 0.7）</td><td>11</td><td><span data-num="n9377540c">3.6%</span></td><td><span data-num="n5308eaa4">4.6%</span></td><td><span data-num="n6b2c8614">10.3%</span></td><td><span data-num="nba76625c">10.7%</span></td></tr></tbody></table></div>
-<p>改进来自细长形状。粗壮形状的直接迁移已较准，网络使其误差略升。以上为静态评测，第 5 节的碰撞结果均不含网络。</p>
-<h3 id="s-6-1">7.2 柔度修正网络：未见过的形状</h3>
+<p>改进来自细长形状。粗壮形状的直接迁移已较准，网络使其误差略升。以上为静态评测，第 4 节的碰撞结果均不含网络。</p>
+<h3 id="s-6-1">6.2 柔度修正网络：未见过的形状</h3>
 <p>能量倍率不能同时修正压力分布和力。为此改为修正二次规划中的柔度，使能量、压力和力一致变化：</p>
 \[ C_\theta=\sum_b e^{h_b}\,C^{\mathrm{hs}}_b+\Phi\,\mathrm{diag}\big(\sigma_m e^{g_m}\big)\,\Phi^{\top} \]
 <p>\(h_b\) 为每个物体的半空间修正，\(g_m\) 为每个模态的修正。测试形状均不在训练集中。下表为 <span data-num="ndce0ecd4">335</span> 组细长样本的误差中位数：</p>
 <div class="tablewrap"><table><thead><tr><th>方法</th><th>能量误差</th><th>力误差</th></tr></thead><tbody><tr><td>单一能量倍率迁移（无网络）</td><td><span data-num="nca53d146">9.6%</span></td><td>未评测</td></tr><tr><td><b>标定柔度直接迁移（无网络）</b></td><td><b><span data-num="ncb865ebb">8.4%</span></b></td><td><span data-num="nb49e289a">25.9%</span></td></tr><tr><td>柔度修正网络，第 1 版</td><td><span data-num="n6c396715">9.3%</span></td><td><span data-num="nb954c2c5">25.0%</span></td></tr><tr><td>柔度修正网络，第 2 版</td><td><span data-num="nb4b0de2d">11.3%</span></td><td><span data-num="nef6760c2">26.6%</span></td></tr><tr><td>柔度修正网络，第 3 版</td><td><span data-num="n6d9829e9">8.7%</span></td><td><span data-num="na1fad2a7">26.2%</span></td></tr></tbody></table></div>
 <p>三版网络均未显著优于无网络的柔度迁移。诊断表明，所需修正量与现有输入特征的相关性很弱，且训练样本集中于少数形状族。</p>
-<p><b>改进方向。</b>位形固定且压力分布形状不随刚度比改变时，两体柔度可加，于是 \(1/U=\alpha/E_a+\beta/E_b\)，\(\alpha,\beta\) 只取决于几何。材料依赖由公式给出，网络只需预测几何相关的部分。该方案正在补充标签并验证。</p></section><section><h2 id="s-8">8. 局限</h2>
+<p><b>改进方向。</b>位形固定且压力分布形状不随刚度比改变时，两体柔度可加，于是 \(1/U=\alpha/E_a+\beta/E_b\)，\(\alpha,\beta\) 只取决于几何。材料依赖由公式给出，网络只需预测几何相关的部分。该方案正在补充标签并验证。</p></section><section><h2 id="s-8">7. 局限</h2>
 <ul>
-<li><b>非凸物体的分离速度。</b>见第 2.1 和 5.1 节，误差高于同网格 IPC。</li>
+<li><b>非凸物体的分离速度。</b>见第 4.1 节，误差高于同网格 IPC。</li>
 <li><b>圆环对圆环。</b>初始接触为细长的环形区域，多个接触网格重复覆盖同一位置，平均用时升至 <span data-num="n9b7f6fbc">56.6</span> ms，同网格 IPC 为 <span data-num="n90639ba6">11.8</span> ms。步长减半的 IPC 误差为 <span data-num="n1c11851e">0.22%</span>，低于本方法的 <span data-num="ne3a1d8ad">1.19%</span>。</li>
 <li><b>准静态按压。</b>两板压圆环（不含振动模态的配置）时，离散接触力存在虚假的水平分量，圆环出现侧移和抖动。竖直力误差为 <span data-num="n03f55b0e">4.3%</span>，同网格、\(\hat d/8\) 的 IPC 为 <span data-num="n2d7676f4">0.9%</span>。</li>
 <li><b>多体堆叠。</b>32 个球，本方法每步 <span data-num="n07e79ab2">357</span> ms，误差 <span data-num="n4e8881b2">4.0%</span>；同网格 IPC 为 <span data-num="n985410c2">165</span> ms，<span data-num="n164b4682">3.6%</span>。目前没有速度优势。</li>
 <li><b>细长结构。</b>仿射自由度不含弯曲，振动模态只描述小幅弯曲。悬臂梁误差 <span data-num="na8abb63a">21.1%</span>，同网格 IPC 为 <span data-num="na1242a76">11.8%</span>；长径比 7 的杆为 <span data-num="nd24d84ee">10.5%</span> 和 <span data-num="ncfc00449">3.5%</span>。两条参考轨迹最后一次加密仍分别变化 7.1% 和 3.3%，尚未收敛，以上数值只表示相对当前参考的偏差。</li>
 <li><b>大幅局部变形。</b>例如耳朵的大角度弯曲，超出当前自由度的表达范围。</li>
-<li><b>自碰撞。</b>目前使用单独的简化接触公式，尚未接入第 3 节的求解。</li>
+<li><b>自碰撞。</b>目前使用单独的简化接触公式，尚未接入第 2 节的求解。</li>
 </ul>
-</section><section><h2 id="s-8b">9. 后续工作</h2>
+</section><section><h2 id="s-8b">8. 后续工作</h2>
 <ol>
 <li><b>神经修正：</b>以与材料无关的几何修正为预测量；构建 8 类形状两两组合的数据集，共 288 对、每对 4 种材料和 6 档压深，合计 6,912 条；逐项消融输入特征。</li>
 <li><b>对比：</b>Romero 等 [13] 的学习型接触修正。</li>
 <li><b>性能：</b>消除环形接触区的重复网格，随后优化多体场景。</li>
 <li><b>场景：</b>摩擦、关节机构与多体堆叠的定量对比。</li>
 <li><b>自由度：</b>引入可独立弯曲的子结构，处理细长体和大幅局部变形。</li>
-</ol></section><section><h2 id="s-8c">10. 已放弃的方案</h2>
+</ol></section><section><h2 id="s-8c">9. 已放弃的方案</h2>
 <ul>
 <li>整体能量倍率网络与逐单元倍率网络：动态收益不稳定，改为修正柔度。</li>
 <li>预测局部转动的网络分支：未进入最终版本。</li>
