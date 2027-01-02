@@ -1,0 +1,239 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural-IPC 周汇报 · Week 12–13</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #202b3a; --muted: #637184; --line: #e2e7ed; --accent: #2563b8; --paper: #fff; --bg: #f7f8fa;
+  --soft: #f0f3f7; --good: #1f6b3a; --warn: #8a5a0b; --key: #354a63;
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+          "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px;
+       line-height: 1.9; overflow-x: clip; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid #4b91ec; outline-offset: 4px; }
+#progress { position: fixed; left: 0; top: 0; height: 3px; background: var(--accent); width: 0; z-index: 30; }
+.skip { position: fixed; top: -100px; left: 10px; background: #fff; padding: 10px; z-index: 40; }
+.skip:focus { top: 10px; }
+
+/* 顶栏 */
+.topbar { height: 74px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between;
+          gap: 16px; padding: 0 5%; background: #ffffffed; backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; }
+.brand { display: flex; gap: 12px; align-items: center; font-weight: 750; color: var(--ink); letter-spacing: .01em; white-space: nowrap; }
+.brand:hover { text-decoration: none; }
+.brand-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--ink); color: #fff; display: grid; place-items: center;
+              font-size: 17px; line-height: 1; }
+.brand-separator { font-weight: 400; color: #bac3ce; }
+.brand-note { font-size: 13px; font-weight: 500; color: var(--muted); }
+.topbar nav { display: flex; gap: 22px; font-size: 13px; white-space: nowrap; }
+.topbar nav a { color: var(--muted); }
+.topbar nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
+/* 左目录 + 正文卡片 */
+.layout { display: grid; grid-template-columns: 245px minmax(0, 920px); gap: 50px; max-width: 1320px; margin: 0 auto; padding: 45px 32px 0; }
+aside { position: sticky; top: 110px; align-self: start; max-height: calc(100vh - 140px); overflow: auto; padding-right: 16px;
+        font-size: 13px; scrollbar-width: thin; }
+#contents > summary { font-weight: 700; font-size: 12px; letter-spacing: .1em; color: var(--muted); margin-bottom: 18px; cursor: pointer; }
+#contents nav { display: flex; flex-direction: column; }
+#contents a { color: #5d6b7c; line-height: 1.65; padding: 6px 10px; border-left: 2px solid var(--line); }
+#contents a.toc-level-3 { font-size: 12px; padding-left: 22px; }
+#contents a.active { border-color: var(--accent); color: var(--accent); background: #eaf1fb; font-weight: 600; }
+#contents a:hover { color: var(--accent); background: #eef2f7; text-decoration: none; }
+main { position: relative; min-width: 0; background: var(--paper); padding: 44px 54px 24px; border: 1px solid var(--line); border-radius: 12px;
+       box-shadow: 0 4px 30px #22354b03; }
+.eyebrow { font-size: 10px; letter-spacing: .17em; color: var(--muted); font-weight: 650; }
+.eyebrow span { color: #91a7c2; padding: 0 9px; }
+article { overflow-wrap: break-word; }
+footer.pagefoot { border-top: 1px solid var(--line); margin-top: 52px; padding-top: 22px; font-size: 11px; color: var(--muted);
+                  display: flex; justify-content: space-between; gap: 16px; }
+
+/* 标题与正文 */
+h1 { font-size: 31px; line-height: 1.45; letter-spacing: -.035em; margin: 17px 0 0; }
+header.top { margin-bottom: 34px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+article .summary { color: var(--muted); margin: 12px 0 0; }
+h2 { font-size: 24px; line-height: 1.55; letter-spacing: -.02em; margin: 52px 0 18px; padding-top: 10px; }
+h3 { font-size: 19px; line-height: 1.6; margin: 30px 0 14px; }
+h4 { font-size: 17px; line-height: 1.6; margin: 24px 0 8px; font-weight: 650; color: var(--accent); }
+p { margin: 15px 0; }
+li { margin: 6px 0; }
+ul, ol { padding-left: 1.5em; }
+strong, b { font-weight: 650; }
+code { font-size: .87em; background: var(--soft); padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+article .lead { padding: 12px 20px; margin: 22px 0; background: #f3f7fc; border: 1px solid #e1eaf6; border-radius: 8px; }
+p.concl { color: var(--good); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+blockquote { font-size: 13px; line-height: 1.85; margin: 12px 0 28px; padding: 6px 18px; border-left: 3px solid #b5cbe5;
+             background: #f7f9fc; color: #5a6879; border-radius: 0 5px 5px 0; }
+
+/* 配图与视频 */
+article img, article video { display: block; width: 100%; height: auto; max-width: 100%; margin: 22px auto 12px; }
+article img { border: 1px solid #edf0f4; border-radius: 6px; cursor: zoom-in; }
+article video { background: #101722; border-radius: 8px; }
+article figure { margin: 24px 0 30px !important; min-width: 0; }
+article figure img, article figure video { margin: 0 auto 12px; }
+article figcaption { font-size: 13px; line-height: 1.85; margin: 12px 0 0; padding: 12px 18px; border-left: 3px solid #b5cbe5;
+                     background: #f7f9fc; color: #5a6879; border-radius: 0 5px 5px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px 16px; margin: 20px 0 26px; }
+.grid.pair { grid-template-columns: repeat(auto-fill, minmax(min(100%, 373px), 1fr)); align-items: start; }
+.demo { min-width: 0; }
+.demo h4 { margin: 0 0 8px; font-size: 15px; color: var(--ink); }
+.demo p { font-size: 13px; color: var(--muted); margin: 8px 0 0; line-height: 1.75; }
+.demo video { margin: 0; }
+
+/* 公式 */
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+
+/* 表格 */
+.tablewrap { max-width: 100%; overflow: auto; margin: 22px 0; border: 1px solid var(--line); border-radius: 7px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { background: #f1f5fa; text-align: left; font-weight: 650; color: #354a63; }
+.sec-takeaway { color: #b42318; font-weight: 600; margin: 14px 0 6px; }
+td, th { padding: 10px 12px; border-bottom: 1px solid var(--line); min-width: 78px; vertical-align: top; text-align: left; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:nth-child(even) { background: #fafbfd; }
+td { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+td.good { color: var(--good); font-weight: 600; }
+td.warn { color: var(--warn); }
+
+/* 折叠推导 */
+article details { margin: 20px 0; border: 1px solid var(--line); padding: 14px 18px; border-radius: 8px; }
+article details > summary { font-size: 14px; color: var(--accent); margin: 0; font-weight: 600; cursor: pointer; }
+article details[open] > summary { margin-bottom: 14px; }
+article details > :last-child { margin-bottom: 0; }
+
+/* 点图放大 */
+dialog { border: 0; border-radius: 10px; max-width: 95vw; max-height: 94vh; padding: 40px 18px 8px; overflow: auto; background: #fff; }
+dialog::backdrop { background: #111c30c9; backdrop-filter: blur(3px); }
+dialog img { display: block; max-width: 88vw; max-height: 78vh; object-fit: contain; margin: auto; }
+dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10px; }
+#close-viewer { position: absolute; right: 12px; top: 8px; background: #edf1f7; border: 0; padding: 6px 12px; border-radius: 5px;
+                cursor: pointer; color: var(--ink); }
+
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding: 28px 20px 0; }
+  main { padding: 32px 28px; } h1 { font-size: 27px; }
+}
+@media (max-width: 720px) {
+  body { font-size: 15px; }
+  .topbar { height: 62px; padding: 0 18px; }
+  .brand { font-size: 15px; gap: 8px; } .brand-note, .brand-separator { display: none; }
+  .topbar nav { gap: 14px; font-size: 12px; overflow-x: auto; }
+  .layout { display: block; padding: 18px 12px 0; }
+  aside { position: static; max-height: none; padding: 0; margin-bottom: 16px; }
+  #contents { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 12px 14px; }
+  #contents > summary { margin: 0; } #contents[open] > summary { margin-bottom: 10px; }
+  #contents nav { max-height: 45vh; overflow: auto; }
+  main { padding: 28px 20px; border-radius: 8px; }
+  h1 { font-size: 25px; } header.top { margin-bottom: 26px; } h2 { font-size: 21px; margin-top: 38px; } h3 { font-size: 18px; }
+  td, th { padding: 8px 10px; } .eyebrow { font-size: 9px; letter-spacing: .1em; }
+  article figcaption { padding: 10px 12px; } article .lead { padding: 8px 14px; } article details { padding: 12px; }
+  footer.pagefoot { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  .topbar, aside, #progress, .eyebrow, dialog { display: none; }
+  .layout { display: block; margin: 0; padding: 0; } main { border: 0; padding: 0; box-shadow: none; }
+  body { background: #fff; font-size: 11pt; } h2, h3 { break-after: avoid; } img, video, table { break-inside: avoid; }
+  a { color: inherit; } .tablewrap { overflow: visible; }
+}
+</style>
+<script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<a class="skip" href="#content">跳转到正文</a><div id="progress" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">N</span> Neural-IPC <span class="brand-separator">/</span> <span class="brand-note">研究记录</span></a>
+  <nav aria-label="各周页面">
+    <a href="index.html">所有周</a>
+    <a href="week12.html" aria-current="page">Week 12–13</a>
+    <a href="week9_11.html">Week 9–11</a>
+    <a href="week7_8.html">Week 7–8</a>
+    <a href="week5.html">Week 5–6</a>
+    <a href="week3_4.html">Week 3–4</a>
+    <a href="week2.html">Week 2</a>
+    <a href="week1.html">Week 1</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside>
+    <details id="contents" open>
+      <summary>本页目录</summary>
+      <nav aria-label="章节目录">
+@@TOC@@
+      </nav>
+    </details>
+  </aside>
+
+  <main id="content">
+    <div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div>
+    <article>
+<header class="top"><h1>Neural-IPC 周汇报 · Week 12–13</h1>
+<p class="summary">两个软物体相撞：每个物体十几到几十个变量，和完整软体仿真比速度、比误差。</p></header>
+@@ARTICLE@@
+      <footer class="pagefoot">
+        <span>Neural-IPC 周汇报 · Week 12–13</span>
+        <a href="#content">返回顶部 ↑</a>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<dialog id="image-viewer" aria-label="放大查看图片">
+  <button type="button" id="close-viewer" aria-label="关闭大图">关闭 ×</button>
+  <img alt="">
+  <p>点击图片外区域或按 Esc 关闭</p>
+</dialog>
+
+<script>
+(() => {
+  const contents = document.querySelector('#contents');
+  const desktop = matchMedia('(min-width: 721px)');
+  if (contents) {
+    const syncMenu = () => { contents.open = desktop.matches; };
+    syncMenu();
+    desktop.addEventListener('change', syncMenu);
+    contents.addEventListener('click', e => { if (e.target.closest('a') && !desktop.matches) contents.open = false; });
+  }
+  const links = [...document.querySelectorAll('#contents a[href^="#"]')];
+  const targets = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  const progress = document.querySelector('#progress');
+  let scheduled = false;
+  function update() {
+    scheduled = false;
+    const h = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (h > 0 ? 100 * scrollY / h : 0) + '%';
+    let cur = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= 150) cur = i; });
+    links.forEach((a, i) => {
+      a.classList.toggle('active', i === cur);
+      if (i === cur) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
+  const viewer = document.querySelector('#image-viewer');
+  let opener;
+  function openImage(img) {
+    opener = img;
+    viewer.querySelector('img').src = img.currentSrc || img.src;
+    viewer.querySelector('img').alt = img.alt;
+    viewer.showModal();
+  }
+  document.querySelectorAll('article img').forEach(img => {
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.addEventListener('click', () => openImage(img));
+    img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openImage(img); } });
+  });
+  document.querySelector('#close-viewer').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('close', () => opener && opener.focus({ preventScroll: true }));
+})();
+</script>
