@@ -8,6 +8,10 @@
   "extra": {
    "file": "results/ablations/r70_190_joint_hdu.md",
    "sha256": "361620bd9223e04c324c9dfa1d5b7eba8951c4640fb8965578285852166f4b41"
+  },
+  "extra2": {
+   "file": "results/ablations/r70_final_aligned_hdu.md",
+   "sha256": "ef1703efd83fb8d3bf9afce3999cc124d37404acf0cc91a47d7c0cf4ec322e69"
   }
  },
  "records": {
@@ -2011,6 +2015,169 @@
      }
     }
    }
+  }
+ },
+ "main_table_md": {
+  "duck": {
+   "no_vibration": 4.286,
+   "with_vibration": 0.789,
+   "ours_range": [
+    0.789,
+    0.906
+   ],
+   "ipc_range": [
+    0.996,
+    1.141
+   ]
+  },
+  "oblique_frictionless_mu00": {
+   "no_vibration": 0.764,
+   "with_vibration": 0.249,
+   "ours_range": [
+    0.167,
+    0.25
+   ],
+   "ipc_range": [
+    0.522,
+    0.633
+   ],
+   "reference_spread": 0.113
+  },
+  "sphere_headon_E5e4": {
+   "no_vibration": 4.755,
+   "with_vibration": 0.844,
+   "ours_range": [
+    0.191,
+    0.863
+   ],
+   "ipc_range": [
+    5.246,
+    5.808
+   ],
+   "reference_spread": 0.7258
+  },
+  "torus": {
+   "no_vibration": 2.413,
+   "with_vibration": 1.191,
+   "ours_range": [
+    0.87,
+    1.735
+   ],
+   "ipc_range": [
+    4.927,
+    6.561
+   ]
+  },
+  "vy_0.25mps": {
+   "no_vibration": 0.292,
+   "with_vibration": 0.951,
+   "ours_range": [
+    0.706,
+    1.461
+   ],
+   "ipc_range": [
+    4.366,
+    5.036
+   ],
+   "reference_spread": 0.7571
+  },
+  "vy_0.50mps": {
+   "no_vibration": 0.889,
+   "with_vibration": 0.551,
+   "ours_range": [
+    0.422,
+    0.879
+   ],
+   "ipc_range": [
+    3.711,
+    4.081
+   ],
+   "reference_spread": 0.4647
+  },
+  "vy_1.00mps": {
+   "no_vibration": 1.757,
+   "with_vibration": 0.2,
+   "ours_range": [
+    0.114,
+    0.428
+   ],
+   "ipc_range": [
+    1.824,
+    2.113
+   ],
+   "reference_spread": 0.3203
+  },
+  "vy_2.00mps": {
+   "no_vibration": 2.392,
+   "with_vibration": 0.247,
+   "ours_range": [
+    0.125,
+    0.3
+   ],
+   "ipc_range": [
+    1.304,
+    1.515
+   ],
+   "reference_spread": 0.2345
+  }
+ },
+ "scenes": {
+  "source": "scripts/demos/eval_4339_c02_c04_overlay.py MAIN_TABLE_SCENES, commit ae1c41f2; tet counts from r70_124/132 aligned records",
+  "vy_0.25mps": {
+   "tets": "2 \u00d7 10,368",
+   "E": 20000.0,
+   "v": "0.25",
+   "dt": 0.005,
+   "steps": 120
+  },
+  "vy_0.50mps": {
+   "tets": "2 \u00d7 10,368",
+   "E": 20000.0,
+   "v": "0.5",
+   "dt": 0.005,
+   "steps": 120
+  },
+  "vy_1.00mps": {
+   "tets": "2 \u00d7 10,368",
+   "E": 20000.0,
+   "v": "1",
+   "dt": 0.005,
+   "steps": 110
+  },
+  "vy_2.00mps": {
+   "tets": "2 \u00d7 10,368",
+   "E": 20000.0,
+   "v": "2",
+   "dt": 0.005,
+   "steps": 100
+  },
+  "sphere_headon_E5e4": {
+   "tets": "2 \u00d7 10,368",
+   "E": 50000.0,
+   "v": "1",
+   "dt": 0.005,
+   "steps": 80
+  },
+  "oblique_frictionless_mu00": {
+   "tets": "10,368",
+   "E": 100000.0,
+   "v": "(1.5, \u22121.8)",
+   "dt": 0.005,
+   "steps": 105
+  },
+  "duck": {
+   "tets": "242,980 + 347,833",
+   "E": 100000.0,
+   "v": "1.5",
+   "dt": 0.015,
+   "steps": 90
+  },
+  "torus": {
+   "tets": "2 \u00d7 6,048",
+   "E": 500000.0,
+   "v": "1",
+   "dt": 0.01,
+   "steps": 45
   }
  }
 }

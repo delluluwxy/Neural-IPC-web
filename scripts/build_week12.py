@@ -30,10 +30,10 @@ def N(path, digits=2, unit=""):
     return f'<span data-num="{key}">{text}</span>'
 
 
-SCENES = [("vy_0.25mps", "球，0.25 米每秒", "r70_124_aligned_hdu"), ("vy_0.50mps", "球，0.5 米每秒", "r70_124_aligned_hdu"),
-          ("vy_1.00mps", "球，1 米每秒", "r70_132_aligned_hdu"), ("vy_2.00mps", "球，2 米每秒", "r70_132_aligned_hdu"),
-          ("sphere_headon_E5e4", "两球正碰", "r70_124_aligned_hdu"), ("oblique_frictionless_mu00", "球斜着落地", "r70_149_aligned_hdu"),
-          ("duck", "鸭子撞兔子", "r70_124_aligned_hdu"), ("torus", "圆环撞圆环", "r70_124_aligned_hdu")]
+SCENES = [("vy_0.25mps", "球，0.25 m/s", "r70_124_aligned_hdu"), ("vy_0.50mps", "球，0.5 m/s", "r70_124_aligned_hdu"),
+          ("vy_1.00mps", "球，1 m/s", "r70_132_aligned_hdu"), ("vy_2.00mps", "球，2 m/s", "r70_132_aligned_hdu"),
+          ("sphere_headon_E5e4", "两球正碰", "r70_124_aligned_hdu"), ("oblique_frictionless_mu00", "球斜向落地", "r70_149_aligned_hdu"),
+          ("duck", "鸭兔碰撞", "r70_124_aligned_hdu"), ("torus", "圆环对圆环", "r70_124_aligned_hdu")]
 IPC_KEYS = ["12_1", "12_8", "8_1", "8_8", "6_1", "6_8"]
 
 
@@ -70,8 +70,8 @@ def figures():
                          "axes.spines.right": False, "axes.edgecolor": "#8793a3"})
     # 1. pipeline
     fig, ax = plt.subplots(figsize=(9.2, 2.5)); ax.set_xlim(0, 9.2); ax.set_ylim(0, 2.5); ax.axis("off")
-    boxes = [("每个物体\n12 个数", "平移、转动、\n拉伸、剪切"), ("找出重叠\n的小格子", "每格量一个\n重叠深度"), ("解接触压力", "让重叠刚好\n被压平"),
-             ("接触能量\n和力", "同一次求解\n一起得到"), ("整体运动\n+ 撞后振动", "走到下一步")]
+    boxes = [("仿射位形\n(A, t)", "每体 12\n自由度"), ("接触区检测\n与重叠量 w", "自适应\n接触网格"), ("接触 QP\n求压力 p", "活动集\n+ FFT"),
+             ("能量与\n广义力", "解析\n伴随梯度"), ("BDF2 步", "12 自由度\n+ 振动模态")]
     for i, (a, b) in enumerate(boxes):
         x = 0.1 + i * 1.82
         ax.add_patch(FancyBboxPatch((x, 1.0), 1.5, 1.05, boxstyle="round,pad=0.03,rounding_size=0.09", fc="#e7f1ea" if i in (2, 3) else "#f0f4fa", ec=OUR if i in (2, 3) else "#9db3cf", lw=1.3))
@@ -89,13 +89,13 @@ def figures():
         lo = min(min(p[1] for p in pts), e) / 1.7; hi = max(max(p[1] for p in pts), e) * 1.5
         x0, x1 = min(min(p[2] for p in pts), t) / 1.35, max(max(p[2] for p in pts), t) * 1.3
         a.fill_between([x0, t], lo, e, color=OUR, alpha=.10, lw=0, zorder=1)
-        a.scatter([t], [e], s=190, marker="*", color=OUR, label="我们", zorder=5)
+        a.scatter([t], [e], s=190, marker="*", color=OUR, label="本方法", zorder=5)
         a.set_xscale("log"); a.set_yscale("log"); a.set_xlim(x0, x1); a.set_ylim(lo, hi)
         from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter, NullLocator
         a.xaxis.set_major_locator(FixedLocator([v for v in (5, 10, 20, 50, 100, 200, 400) if x0 < v < x1])); a.yaxis.set_major_locator(FixedLocator([v for v in (.03, .1, .3, 1, 3, 10, 30) if lo < v < hi]))
         for ax_ in (a.xaxis, a.yaxis):
             ax_.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}")); ax_.set_minor_locator(NullLocator()); ax_.set_minor_formatter(NullFormatter())
-        a.set_title(label, fontsize=12.5, loc="left"); a.set_xlabel("每步毫秒"); a.set_ylabel("误差 %"); a.grid(alpha=.25)
+        a.set_title(label, fontsize=12.5, loc="left"); a.set_xlabel("每步用时 (ms)"); a.set_ylabel("误差 (%)"); a.grid(alpha=.25)
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=3, frameon=False, fontsize=12.5, bbox_to_anchor=(.5, 1.0)); fig.tight_layout(rect=(0, 0, 1, .975), h_pad=1.6)
     fig.savefig(IMG / "w12_eight_scenes.png", dpi=170); plt.close(fig)
@@ -106,12 +106,12 @@ def figures():
         a.scatter([x], [y], s=210 if ours else 60, marker="*" if ours else "o", color=OUR if ours else IPC_C, zorder=3)
         off = {"2_1": (9, 5), "3_8": (-9, -16), "2_8": (9, -4)}.get(k, (9, 5))
         a.annotate(lab, (x, y), xytext=off, ha="right" if k == "3_8" else "left", textcoords="offset points", fontsize=11.5, color=OUR if ours else "#354a63")
-    a.set_xlim(0, 262); a.set_ylim(0, 31); a.set_xlabel("每步毫秒"); a.set_ylabel("竖直力误差 %"); a.grid(alpha=.25)
+    a.set_xlim(0, 262); a.set_ylim(0, 31); a.set_xlabel("每步用时 (ms)"); a.set_ylabel("竖直力误差 (%)"); a.grid(alpha=.25)
     fig.tight_layout(); fig.savefig(IMG / "w12_finger.png", dpi=190); plt.close(fig)
     # 4. network transfer
     fig, a = plt.subplots(figsize=(9.2, 3.5)); G = ["catalog", "r70_91_B_hdu", "groups"]
     names = [("all", "全部"), ("slender", "细长形状"), ("thick", "粗壮形状")]
-    for j, (m, lab, c) in enumerate((("pchip", "直接查表", GREY), ("nested", "加上网络", OUR))):
+    for j, (m, lab, c) in enumerate((("pchip", "直接迁移 (c = 0)", GREY), ("nested", "网络修正", OUR))):
         v = [get((*G, g, m, "median_pct")) for g, _ in names]
         b = a.bar([i + (j - .5) * .36 for i in range(3)], v, .34, color=c, label=lab)
         a.bar_label(b, [f"{x:.1f}" for x in v], padding=3, fontsize=11.5)
@@ -119,7 +119,7 @@ def figures():
     fig.tight_layout(); fig.savefig(IMG / "w12_network.png", dpi=190); plt.close(fig)
 
 
-FINGER = [("vibration", "我们"), ("1_1", "IPC 细网格，默认"), ("1_8", "IPC 细网格，距离 1/8"), ("2_1", "IPC 中网格，默认"), ("2_8", "IPC 中网格，距离 1/8"),
+FINGER = [("vibration", "本方法"), ("1_1", "IPC 细网格，默认"), ("1_8", "IPC 细网格，距离 1/8"), ("2_1", "IPC 中网格，默认"), ("2_8", "IPC 中网格，距离 1/8"),
           ("3_1", "IPC 粗网格，默认"), ("3_8", "IPC 粗网格，距离 1/8")]
 
 
@@ -127,6 +127,10 @@ def FT(k):
     """Path of the median round by mean step time (rounds 1-3; round 0 is warm-up)."""
     rounds = get((R, "R139", "rows", k, "rounds")); i = sorted(range(1, len(rounds)), key=lambda q: rounds[q]["mean_ms"])[(len(rounds) - 1) // 2]
     return (R, "R139", "rows", k, "rounds", i, "mean_ms")
+
+
+def vid(f, cap):
+    return f'<figure><video controls preload="none" playsinline poster="assets/images/poster_{f}.jpg" src="assets/videos/{f}.mp4"></video><figcaption>{cap}</figcaption></figure>'
 
 
 def body():
@@ -137,9 +141,13 @@ def body():
         rows.append([label, f"{err(o)} / {ms(o)}", f"{err(best[0])} / {ms(best[0])}", f"{err(fast[0])} / {ms(fast[0])}"])
     assert wins == 7, wins
     dk = "r70_124_aligned_hdu"
+    sc = [[l, get(("scenes", s, "tets")), f'{get(("scenes", s, "E")):.0e}'.replace("e+0", "×10<sup>") + "</sup>", get(("scenes", s, "v")), f'{get(("scenes", s, "dt"))*1e3:g}', str(get(("scenes", s, "steps")))] for s, l, _ in SCENES]
+    MT = lambda s, *k: N(("main_table_md", s, *k), 2, "%")
+    abl = [[l, MT(s, "no_vibration"), MT(s, "with_vibration")] for s, l, _ in SCENES]
+    rng = [[l, f'{MT(s, "ours_range", 0)} 至 {MT(s, "ours_range", 1)}', f'{MT(s, "ipc_range", 0)} 至 {MT(s, "ipc_range", 1)}'] for s, l, _ in SCENES]
     mats = []
-    for key, lab in (("regime1_baseline_E5e4_nu030", "软（E = 5×10⁴ 帕，ν = 0.30）"), ("regime1b_mid_E1e5_nu030", "中（E = 10⁵ 帕，ν = 0.30）"),
-                     ("regime2_stiff_E1e6_nu030_dt0025", "硬（E = 10⁶ 帕，ν = 0.30）"), ("regime3_incomp_E5e4_nu045", "难压缩（E = 5×10⁴ 帕，ν = 0.45）")):
+    for key, lab in (("regime1_baseline_E5e4_nu030", "E = 5×10<sup>4</sup> Pa，ν = 0.30"), ("regime1b_mid_E1e5_nu030", "E = 10<sup>5</sup> Pa，ν = 0.30"),
+                     ("regime2_stiff_E1e6_nu030_dt0025", "E = 10<sup>6</sup> Pa，ν = 0.30"), ("regime3_incomp_E5e4_nu045", "E = 5×10<sup>4</sup> Pa，ν = 0.45")):
         P = (R, "r70_135_aligned_hdu"); o = (*P, key + "_12_0.0_1"); others = [(*P, k) for k in get(P) if k.startswith(key + "_") and "_0.0_" not in k]
         b = min(others, key=lambda p: get((*p, "median"))); f = min(others, key=lambda p: get((*p, "all_ms", 1)))
         assert not any(get((*p, "median")) <= get((*o, "median")) and get((*p, "all_ms", 1)) <= get((*o, "all_ms", 1)) for p in others)
@@ -151,153 +159,186 @@ def body():
         o = [get(med(s + "_vib", q)) for q in ("error_pct", "all_ms")]
         assert not any(get(med(f"{s}_{k}", "error_pct")) <= o[0] and get(med(f"{s}_{k}", "all_ms")) <= o[1] for k in ("16_1", "16_8")), s
     sb = lambda lib, s: N((R, "softbody_best", lib, s, "error_pct"), 2, "%")
-    soft = [[n, sb(l, "a"), sb(l, "h")] for n, l in (("Genesis", "genesis"), ("MuJoCo 软体", "mujoco"), ("Newton", "newton"), ("Drake 可变形体", "drake"))]
-    soft.append(["<b>我们</b>"] + [f'<b>{N((R, "176", s, "P2", "main"), 2, "%")}</b>' for s in ("vy_1.00mps", "sphere_headon_E5e4")])
+    soft = [[n, sb(l, "a"), sb(l, "h")] for n, l in (("Genesis FEM", "genesis"), ("MuJoCo 软体", "mujoco"), ("Newton VBD", "newton"), ("Drake 可变形体", "drake"))]
+    soft.append(["<b>本方法</b>"] + [f'<b>{N((R, "176", s, "P2", "main"), 2, "%")}</b>' for s in ("vy_1.00mps", "sphere_headon_E5e4")])
     RB = lambda m: N((R, "176_rebound", "ratios", "vy_1.00mps", m, 1), 2)
     AB = lambda k: (R, "r70_56_abd_aligned_hdu", "vy_1.00mps_" + k)
     JN = lambda v, c: N((R, "r70_190_joint", v, "slender", c), 1, "%")
-    joint = [["不用网络，只搬一个倍率", JN("A", "scale_energy"), "没有记录"], ["<b>不用网络，照搬调好的柔度</b>", f'<b>{JN("C", "direct_energy")}</b>', JN("C", "direct_force")]]
-    joint += [[f"网络第{n}版", JN(v, "net_energy"), JN(v, "net_force")] for n, v in (("一", "A"), ("二", "C"), ("三", "D"))]
+    joint = [["单一能量倍率迁移（无网络）", JN("A", "scale_energy"), "未评测"], ["<b>标定柔度直接迁移（无网络）</b>", f'<b>{JN("C", "direct_energy")}</b>', JN("C", "direct_force")]]
+    joint += [[f"柔度修正网络，第 {n} 版", JN(v, "net_energy"), JN(v, "net_force")] for n, v in ((1, "A"), (2, "C"), (3, "D"))]
     PL = lambda k, q: N((R, "R161", "rows", k, "rounds", 1, q), 1 if q == "error_pct" else 0, "%" if q == "error_pct" else "")
     SL = lambda k: N((R, "r70_103_final_aligned_hdu", k, "median"), 1, "%")
     B = lambda s, m: N((R, "176", s, m, "main"), 2 if m == "P2" else 1, "%")
     three = ["vy_1.00mps", "sphere_headon_E5e4", "duck"]
-    base = [["整体刚体", "完全不变形"] + [B(s, "rigid") for s in three], ["仿射体（ABD）", "只能整体压扁或拉长"] + [B(s, "abd") for s in three],
-            ["MuJoCo 刚体", "完全不变形"] + [B(s, "MuJoCo") for s in three], ["Drake 水弹性（标定后）", "刚体外加一层预设的压力场"] + [B(s, "DrakeCal") for s in three],
-            ["Winkler 弹簧床", "接触面是一排互不相连的弹簧"] + [B(s, "Winkler") for s in three], ["Hertz 公式", "两个球专用的解析公式"] + [B(s, "Hertz") for s in three[:2]] + ["不适用"],
-            ["<b>我们</b>", "12 个数，加接触凹坑和振动"] + [f"<b>{B(s, 'P2')}</b>" for s in three]]
+    base = [["libuipc 刚体", "刚体，接触势垒"] + [B(s, "rigid") for s in three], ["ABD [5]", "12 自由度仿射体，接触势垒"] + [B(s, "abd") for s in three],
+            ["MuJoCo", "刚体，软约束"] + [B(s, "MuJoCo") for s in three], ["Drake 水弹性 [6]，刚度经标定", "刚体，压力场"] + [B(s, "DrakeCal") for s in three],
+            ["Winkler 地基", "12 自由度，局部独立弹簧"] + [B(s, "Winkler") for s in three], ["Hertz", "12 自由度，解析球接触"] + [B(s, "Hertz") for s in three[:2]] + ["不适用"],
+            ["<b>本方法</b>", "12 自由度 + 残余柔度 + 振动模态"] + [f"<b>{B(s, 'P2')}</b>" for s in three]]
     F = lambda k: N((R, "R159", "rows", f"139_{k}", "refined_pct", 1), 1, "%")
-    fin = [["我们", F("vibration"), N(FT("vibration"), 0)], ["最快的 IPC（粗网格）", F("3_1"), N(FT("3_1"), 0)], ["最准的 IPC（细网格，距离 1/8）", F("1_8"), N(FT("1_8"), 0)]]
+    fin = [["本方法", F("vibration"), N(FT("vibration"), 0)], ["最快的 IPC（粗网格，默认 \\(\\hat d\\)）", F("3_1"), N(FT("3_1"), 0)], ["误差最小的 IPC（原网格，\\(\\hat d/8\\)）", F("1_8"), N(FT("1_8"), 0)]]
     G = ("catalog", "r70_91_B_hdu", "groups")
-    net = [[t, str(get((*G, g, "n_pairs")))] + [N((*G, g, m, q), 1, "%") for q in ("median_pct", "p90_pct") for m in ("pchip", "nested")] for g, t in (("all", "全部"), ("slender", "细长形状"), ("thick", "粗壮形状"))]
+    net = [[t, str(get((*G, g, "n_pairs")))] + [N((*G, g, m, q), 1, "%") for q in ("median_pct", "p90_pct") for m in ("pchip", "nested")] for g, t in (("all", "全部"), ("slender", "细长（max γ ≥ 0.7）"), ("thick", "粗壮（max γ < 0.7）"))]
     T = (R, "R96"); duck = lambda k: (R, dk, f"duck_{k}")
     fig = lambda f, alt, cap: f'<figure><img src="assets/images/{f}" alt="{alt}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
+    grid = lambda *v: '<div class="vgrid">' + "".join(v) + "</div>"
     return [
-("s-0", "1. 本周结论", f"""
-<p class="lead"><b>两个软物体相撞，每个物体只用十几到几十个变量，就能算得又快又准。</b>八个碰撞场景里有七个，试过的 IPC 设置没有一种能同时比我们快、又比我们准。例外是圆环撞圆环，那一场我们更慢，误差也多半更大。</p>
-<p>IPC（Incremental Potential Contact，增量势接触）是常用的软体仿真方法，特点是保证物体不互相穿透 [1]。它准，但每一步都要解整张网格，所以慢。本周拿它当主要对手，也拿它最细的网格、最小的步长当标准答案。</p>
+("s-0", "1. 摘要", f"""
+<p class="lead"><b>本阶段完成了一个静态凝聚的软体接触模型：每个物体用 12 个仿射自由度和至多 32 个振动模态描述，接触区的局部弹性变形通过变分不等式消去，只保留接触能量。</b>在八个无摩擦碰撞基准的七个中，所测 12 种 IPC 设置（三种网格、两种障碍激活距离、两种步长）没有一种同时达到更低的误差和更短的用时。</p>
 <ul>
-<li><b>碰撞：</b>鸭子撞兔子，误差 {err(duck('vib'))}，每步 {ms(duck('vib'))} 毫秒；最快的 IPC 是 {err(duck('6_1'))}，{ms(duck('6_1'))} 毫秒。</li>
-<li><b>材料：</b>换成软、中、硬、难压缩四种材料，结论不变。</li>
-<li><b>网络：</b>同一对形状只量过一种材料，网络能帮着推到别的材料，能量误差中位数从 {N((*G, 'all', 'pchip', 'median_pct'), 1, '%')} 降到 {N((*G, 'all', 'nested', 'median_pct'), 1, '%')}。没见过的新形状还不行。</li>
-</ul>
-<p><b>为什么快：</b>IPC 每一步要解几百到几十万个小块，我们只解十几到几十个数，再加接触面上的压力。<b>有什么用：</b>变量少，但用的还是完整软体的弹性能量。机器人抓取、动画里有很多软物体时，都需要这种便宜又有物理依据的接触力。</p>"""),
-("s-1", "2. 方法", fig("w12_pipeline.png", "方法流程：十二个数、找重叠格子、解压力、得到能量和力、更新运动和振动", "一步仿真的流程。绿色两步是方法的核心：接触压力、能量和力来自同一次求解，所以彼此对得上。") + r"""
-<h3 id="s-1-1">2.1 接触处的凹坑：先解掉，只留下能量</h3>
-<p>两个物体碰到的地方会凹下去一小块。这个小坑变形很快，可以当成每一刻都已经平衡，于是能提前解掉，只留下一份接触能量。这个做法叫<b>静态凝聚</b>，来自结构力学里消去内部变量的方法 [2]。</p>
-<p>把接触区切成小方格。每格先量出：如果两个物体都不变形，它们会重叠多深，记作 \(w\)。再求每格该有多大压力 \(p\)，才能刚好把重叠压平：</p>
-\[ U_c \;=\; \max_{p\,\ge\,0}\; A\,\Big( w^{\top}p \;-\; \tfrac12\, p^{\top} C\, p \Big) \]
-<p>\(A\) 是一格的面积，\(C\) 是<b>柔度</b>矩阵，意思是“在这一格按一下，那一格会凹多少”。\(p\ge 0\) 表示只能互相推，不能互相拉。算出来的最大值 \(U_c\) 就是接触能量，对物体位置求导就是接触力。</p>
-<p>柔度由两部分相加，两个物体各算各的，再加起来：</p>
-\[ C \;=\; \sum_{b}\Big( C^{\text{Love}}_b \;+\; \Phi_b\, \Sigma_b\, \Phi_b^{\top} \Big) \]
+<li><b>精度与速度：</b>59.1 万四面体的鸭兔碰撞，质心误差 {err(duck('vib'))}，每步 {ms(duck('vib'))} ms；同步长下最快的 IPC 为 {err(duck('6_1'))}，{ms(duck('6_1'))} ms。</li>
+<li><b>材料：</b>杨氏模量跨 20 倍、泊松比 0.30 至 0.45，共用一套参数，上述结论不变。</li>
+<li><b>神经修正：</b>已知一种材料下的能量、预测另一种材料时，能量误差中位数由 {N((*G, 'all', 'pchip', 'median_pct'), 1, '%')} 降至 {N((*G, 'all', 'nested', 'median_pct'), 1, '%')}（59 对形状）。对训练中未出现的形状，尚未优于无网络的基线。</li>
+<li><b>例外：</b>圆环对圆环，本方法更慢，误差多数情况下也更大（第 9 节）。</li>
+</ul>"""),
+("s-demo", "2. 演示", grid(
+    vid("w12_bunnies48", "48 只软体兔子落入窄盒，共 94.9 万四面体，摩擦系数 0.3。"),
+    vid("demo_cat1_duck_bunny_330step_long_horizon", "59.1 万四面体的鸭兔碰撞，330 步，含压缩、分离和回弹。"),
+    vid("w12_gripper", "重力作用下，两指夹起软圆环并提升。"),
+    vid("demo_cat6_unseen_gear_torus_multizone", "六齿齿轮压软圆环，多个接触区同时受力。红色为接触区。"),
+    vid("demo_cat3_spin_impact_gt_vs_ours", "带自旋的斜向碰撞。"),
+    vid("demo_cat2_stiffness_1000x", "刚度比 1000 : 1 的软硬碰撞，右侧为水弹性模型。"),
+    vid("demo_cat7_highspeed_thin_plate_anti_tunneling", "20 m/s 的球撞 4 cm 薄板。左：无内核势垒，球穿过；右：加入内核势垒与连续碰撞检测。"),
+    vid("demo_cat3_friction_incline_coin_stack", "摩擦验证：斜面黏滑、旋转硬币、方块静堆。")) +
+"""<p class="small muted">除薄板和摩擦验证两段外，各段左侧均为全网格 IPC 参考解。演示录制于本阶段较早的版本，用来展示适用范围；误差和用时以第 5 至 8 节为准。</p>"""),
+("s-1", "3. 方法", fig("w12_pipeline.png", "单步计算流程", "单步计算流程。压力、能量和广义力由同一个二次规划给出，因此力是能量的精确梯度。") + r"""
+<h3 id="s-1-1">3.1 降阶坐标与静态凝聚</h3>
+<p>物体 \(b\) 的位形取 \(x = A_b X + t_b + u\)，其中 \(q_b=(A_b,t_b)\in\mathbb{R}^{12}\)，\(u\) 为与仿射运动正交的局部弹性位移（\(G u=0\)）。接触时间远长于局部弹性波的传播时间时，\(u\) 可视为准静态，并按给定的 \(q\) 消去 [2]：</p>
+\[ U_c(q)=\min_{u}\;\tfrac12\,u^{\top}K u\quad \text{s.t.}\quad Gu=0,\;\; w(q)-B^{\top}u\le 0 \]
+<p>\(K\) 为有限元刚度，\(w\) 为仿射位形下两表面沿接触法向的重叠量，\(B\) 为单位压力对应的载荷。其对偶问题只含接触压力 \(p\)：</p>
+\[ U_c(q)=\max_{p\ge 0}\;A\Big[\,p^{\top}w(q)-\tfrac12\,p^{\top}C(q)\,p\,\Big],\qquad 0\le p\;\perp\;Cp-w\ge 0 \]
+<p>\(A=h^2\) 为接触网格的单元面积，\(C\) 为表面柔度。最优点处 \(Cp=w\)（活动集上），故 \(U_c=\tfrac12 A\,p^{\top}w\)。本模型无需障碍函数，互补条件给出单侧接触。</p>
+<h3 id="s-1-2">3.2 柔度的分解</h3>
+\[ C=\sum_b\Big(C^{\mathrm{hs}}_b+\Phi_b\,\Sigma_b\,\Phi_b^{\top}\Big) \]
+<p><b>半空间部分</b>采用 Boussinesq–Love 核 [3]，按单元平均的 Galerkin 形式离散：</p>
+\[ \big(C^{\mathrm{hs}}_b\big)_{ij}=\frac{c_i c_j}{\pi E'_b A}\int_{\square_i}\!\int_{\square_j}\frac{\mathrm{d}y\,\mathrm{d}x}{\lVert x-y\rVert},\qquad E'_b=\frac{E_b}{1-\nu_b^2} \]
+<p>\(c_i\) 为单元内真实表面积与投影面积之比。该核在 \(\mathbb{R}^3\) 中正定，不同接触区之间用同一公式，因此多接触区的相互作用也包含在内。</p>
+<p><b>残余部分</b>补偿有限尺寸与几何形状。对每个物体离线计算锁定仿射运动后的表面柔度 \(K_{\mathrm{lock}}=B^{\top}G_{\mathrm{lock}}B\)，减去半空间算子 \(H\)，再做低秩逼近：</p>
+\[ W^{-1/2}\,(K_{\mathrm{lock}}-H)\,W^{-1/2}\;\approx\;\sum_{m=1}^{80}\sigma_m\,v_m v_m^{\top},\qquad r_m=W^{-1/2}v_m \]
+<p>\(W\) 为表面质量（集中）矩阵，\(\Phi\) 由 \(r_m\) 在接触点插值得到。分解采用随机化值域搜索与 Rayleigh–Ritz [4]，有限元为 P2 单元，Ritz 残差不大于 0.01 的模态才可使用。</p>
+<h3 id="s-1-3">3.3 接触网格与求解</h3>
+<p>每个接触区 \(z\) 的单元边长由受压区等面积半径 \(a_z\) 和平均表面边长 \(e_{\min}\) 决定，并迭代至不动点：</p>
+\[ h_z=\min\!\Big(\frac{a_z(h_z)}{16},\;\frac{e_{\min}}{2}\Big) \]
+<p>系数 16 由 558 个静态位姿的收敛测试确定，所有场景共用。二次规划用原始–对偶活动集法 [7] 求解：候选单元较少时用稠密 Cholesky；其余情况用共轭梯度，矩阵向量积由 FFT 卷积计算 [8]，以循环矩阵预条件 [9]。</p>
+<h3 id="s-1-4">3.4 广义力</h3>
+<p>由包络定理，\(p\) 对 \(q\) 的导数不进入一阶变分：</p>
+\[ f=-\frac{\partial U_c}{\partial q}=-A\Big[\Big(\frac{\partial w}{\partial q}\Big)^{\!\top}p-\tfrac12\,p^{\top}\frac{\partial C}{\partial q}\,p\Big] \]
+<p>\(\partial C/\partial q\) 包含接触坐标架的转动、面积比 \(c_i\) 和模态插值点的变化，均用解析伴随计算。</p>
+<h3 id="s-1-5">3.5 振动模态与残余柔度</h3>
+<p>准静态假设略去了碰撞后残留在物体内的振动能。为此保留锁定仿射运动后的固有模态 \(K\psi_k=\omega_k^2M\psi_k\)，\(G\psi_k=0\)，\(\psi_k^{\top}M\psi_l=\delta_{kl}\)，其坐标 \(a_k\) 满足 \(\ddot a_k+\omega_k^2a_k=F_k\)。BDF2 离散后：</p>
+\[ a_k^{n+1}=\frac{\kappa}{\omega_k^2+\kappa}\,\hat a_k+\frac{1}{\omega_k^2+\kappa}\,F_k,\qquad \kappa=\frac{9}{4\Delta t^2} \]
+<p>静态柔度中已包含每个模态的 \(1/\omega_k^2\)。为避免重复计入，用残余柔度修正 [10, 11]，并从重叠量中扣除模态的自由运动和仿射应变引起的表面位移：</p>
+\[ C\leftarrow C-\sum_k d_k\,\psi^n_k{\psi^n_k}^{\!\top},\quad d_k=\frac{\kappa}{\omega_k^2(\omega_k^2+\kappa)};\qquad w\leftarrow w-\sum_k\frac{\kappa\,\hat a_k}{\omega_k^2+\kappa}\,\psi^n_k-J_e\,e(A) \]
+<p>保留满足 \(\omega_k/\sqrt{\kappa}<10\) 的模态，上限 32 个。\(\Delta t\to\infty\) 时上式退化为静态模型。</p>
+<h3 id="s-1-6">3.6 时间积分</h3>
+<p>每步求解 12 自由度的增量势能，\(\hat q\) 为 BDF2 预测，\(\mathcal{M}\) 为仿射质量矩阵：</p>
+\[ q^{n+1}=\arg\min_q\;\tfrac{\kappa}{2}\lVert q-\hat q\rVert^2_{\mathcal{M}}+V\Big[\tfrac{\mu}{2}(\lVert A\rVert_F^2-3)-\mu\ln J+\tfrac{\lambda}{2}\ln^2\!J\Big]+\tfrac12\,\epsilon^{\top}\Delta K\,\epsilon+\widetilde U_c(q)-f_{\mathrm{ext}}^{\top}q \]
+<p>\(J=\det A\)，\(\Delta K\) 为振动模态与仿射应变 \(\epsilon\) 的刚度耦合。\(\widetilde U_c\) 是 \(U_c\) 在外推位姿 \(q^*=q^n+\Delta t(\tfrac32 v^n-\tfrac12 v^{n-1})\) 处的单侧二次近似，因此每步只求解一次接触问题，属于线性隐式 BDF2 [12]。线搜索保证 \(J>0\)。</p>"""),
+("s-set", "4. 实验设置", r"""
+<p>所有物体 \(\nu=0.30\)，\(\rho=100\ \mathrm{kg/m^3}\)，球半径 0.5 m。斜向落地场景含重力，其余无重力；均无摩擦。</p>""" +
+table(["场景", "四面体数", "E (Pa)", "初速度 (m/s)", "Δt (ms)", "步数"], sc) + r"""
+<p><b>误差。</b>两物体质心位移的时空相对 \(L_2\) 误差，\(x_c\) 相对各自初始位置：</p>
+\[ e=\Big(\sum_{n,b}\lVert x^{n}_{c,b}-x^{n,\mathrm{ref}}_{c,b}\rVert^2\Big)^{1/2}\Big/\Big(\sum_{n,b}\lVert x^{n,\mathrm{ref}}_{c,b}\rVert^2\Big)^{1/2} \]
+<p><b>参考解。</b>libuipc 的全网格 FEM-IPC [1]，BDF2，步长为 \(\Delta t/4\) 或 \(\Delta t/8\)，球类场景另加密网格，障碍激活距离取默认值的 1/8。<br>
+<b>对手。</b>同一 libuipc，步长 \(\Delta t\) 和 \(\Delta t/2\)，三档网格（与本方法相同、约 2/3、约 1/2 分辨率），激活距离 \(\hat d\) 取默认值和 1/8。<br>
+<b>计时。</b>同一张 A100 上各方法交替运行，弃去预热轮，取全程平均每步用时（含首步）的多轮中位数。</p>"""),
+("s-2", "5. 碰撞基准", f"""
+<h3 id="s-2-0">5.1 误差与用时</h3>
+{fig("w12_eight_scenes.png", "八个场景的误差与用时", "各场景的误差与每步用时，对数坐标。绿色区域内误差和用时均低于本方法，仅圆环场景中出现 IPC 设置。")}
+{table(["场景", "本方法：误差 / ms", "同步长下误差最小的 IPC", "同步长下最快的 IPC"], rows, (1,))}
+<p>鸭兔场景中有多种 IPC 设置误差更低，但用时均在本方法的 3 倍以上。</p>
+<h3 id="s-2-1">5.2 更细网格的 IPC</h3>
+<p>六个球类场景另测试了分辨率提高 1/3 的 IPC（每球 24,576 个四面体）。表中为误差 / ms，单独一批计时。</p>
+{table(["场景", "本方法", "IPC，默认 \\(\\hat d\\)", "IPC，\\(\\hat d/8\\)"], finer)}
+<h3 id="s-2-2">5.3 参考解敏感性</h3>
+<p>为检验结论是否依赖参考解，更换参考解的网格和激活距离后重新评分。下表为各参考解下误差的范围，IPC 取同网格、默认激活距离。</p>
+{table(["场景", "本方法", "同网格 IPC"], rng)}
+<p>七个场景的结论在全部参考解下成立。0.25 m/s 场景中，本方法与误差最小的 IPC（同网格，\\(\\hat d/8\\)）的次序随参考解改变，视为不可区分。</p>
+<h3 id="s-2-3">5.4 振动模态的消融</h3>
+{table(["场景", "仅准静态接触", "加入振动模态"], abl, (2,))}
+<p>八个场景中七个误差下降，鸭兔和正碰降低约 5 倍，说明碰撞后残留的振动能是准静态模型的主要误差来源。0.25 m/s 时误差上升，原因尚未确定。</p>
+<h3 id="s-2-4">5.5 材料</h3>
+<p>两球对撞，初速度 2 m/s。表中为误差 / ms，对手为同步长的 6 种 IPC 设置。</p>
+{table(["材料", "本方法", "误差最小的 IPC", "最快的 IPC"], mats, (1,))}
+<p class="concl">四种材料下，均没有 IPC 设置同时更快且更准。</p>"""),
+("s-4", "6. 与其他接触模型的比较", f"""
+<h3 id="s-4-0">6.1 刚体与降阶模型</h3>
+{table(["方法", "模型", "球，1 m/s", "两球正碰", "鸭兔"], base)}
+<p>ABD 与本方法的整体自由度相同，差别在接触区的局部柔度和振动模态，误差相差一到两个数量级。</p>
+<h3 id="s-4-1">6.2 为什么需要局部柔度</h3>
+<p>1 m/s 的球，刚体、ABD 和本方法每步分别为 {ms(AB("rigid"))}、{ms(AB("abd"))} 和 {ms(AB("vib"))} ms。刚体瞬时反弹，没有接触持续时间，因此即使恢复系数取 1，解析误差仍为 {N((R, "176_rebound", "ideal", "vy_1.00mps", "main"), 0, "%")}。分离速度与接近速度之比：参考解 {RB("ref")}，本方法 {RB("P2")}，刚体 {RB("rigid")}，ABD {RB("abd")}。</p>
+<h3 id="s-4-2">6.3 其他全网格可变形体求解器</h3>
+<p>每个求解器扫描多组子步和迭代设置，报告误差最小的一组。Newton 与 MuJoCo 采用调整后的接触参数。未比较用时。</p>
+{table(["方法", "球，1 m/s", "两球正碰"], soft)}"""),
+("s-5", "7. 蒙皮手指按压", f"""
+<p>三节手指按给定动作弯曲并压向软体兔子，手指表面由线性混合蒙皮驱动。兔子一侧和接触求解与第 3 节相同。比较下压阶段的竖直接触力。</p>
+{fig("w12_finger.png", "蒙皮手指按压的误差与用时", "竖直力误差与每步用时。细、中、粗网格的目标边长依次为 1、2、3 倍，“距离 1/8”指激活距离为默认值的 1/8。")}
+{table(["方法", "竖直力误差", "ms / 步"], fin)}
+<p class="small muted">参考解重复计算之间的差异为 5% 至 8%，与本方法的误差相当，因此只能说明本方法更接近参考解。手指位姿为预先给定，本方法的用时不含手指求解，IPC 的用时包含。</p>"""),
+("s-6", "8. 神经修正", r"""
+<h3 id="s-6-0">8.1 跨材料迁移</h3>
+<p>记 \(m(\delta)=U_{\mathrm{ref}}/U_c\) 为压深 \(\delta\) 处参考能量与模型能量之比。已知源材料 \(M_s\) 下的 \(m\)，目标材料 \(M_t\) 下的预测为</p>
+\[ \ln m(\delta;M_t)=\ln m(\delta;M_s)+c\,\big[f_\theta(x_t)-f_\theta(x_s)\big] \]
+<p>\(f_\theta\) 为多层感知机，\(x\) 为两个物体的无量纲接触特征，\(c\in[0.25,1]\) 由内层验证选取。取 \(c=0\) 即直接迁移。按形状对分五折，测试形状对的目标材料不参与训练。</p>""" + f"""
+{fig("w12_network.png", "跨材料迁移的能量误差", "能量误差中位数。灰色为 c = 0，即直接迁移。")}
+{table(["形状", "对数", "直接迁移，中位数", "网络，中位数", "直接迁移，P90", "网络，P90"], net)}
+<p>改进来自细长形状。粗壮形状的直接迁移已较准，网络使其误差略升。以上为静态评测，第 5 节的碰撞结果均不含网络。</p>""" + r"""
+<h3 id="s-6-1">8.2 柔度修正网络：未见过的形状</h3>
+<p>能量倍率不能同时修正压力分布和力。为此改为修正二次规划中的柔度，使能量、压力和力一致变化：</p>
+\[ C_\theta=\sum_b e^{h_b}\,C^{\mathrm{hs}}_b+\Phi\,\mathrm{diag}\big(\sigma_m e^{g_m}\big)\,\Phi^{\top} \]""" + f"""
+<p>\\(h_b\\) 为每个物体的半空间修正，\\(g_m\\) 为每个模态的修正。测试形状均不在训练集中。下表为 {N((R, "r70_190_joint", "A", "slender", "n"), 0)} 组细长样本的误差中位数：</p>
+{table(["方法", "能量误差", "力误差"], joint)}
+<p>三版网络均未显著优于无网络的柔度迁移。诊断表明，所需修正量与现有输入特征的相关性很弱，且训练样本集中于少数形状族。</p>""" + r"""
+<p><b>改进方向。</b>位形固定且压力分布形状不随刚度比改变时，两体柔度可加，于是 \(1/U=\alpha/E_a+\beta/E_b\)，\(\alpha,\beta\) 只取决于几何。材料依赖由公式给出，网络只需预测几何相关的部分。该方案正在补充标签并验证。</p>"""),
+("s-8", "9. 局限", f"""
 <ul>
-<li>\(C^{\text{Love}}_b\)：把物体 \(b\) 的表面当成一大块平地，在一个方格上均匀施压会压下去多少。这是 Love 1929 年给出的公式 [3]。一格受压，周围都会跟着凹，所以相邻的接触会互相影响。</li>
-<li>\(\Phi_b\Sigma_b\Phi_b^{\top}\)：真实物体不是无限大的平地，薄的、细的地方更容易弯。这一项用 80 个事先算好的表面变形形状 \(\Phi_b\) 补上，\(\Sigma_b\) 是每个形状有多软。</li>
+<li><b>圆环对圆环。</b>初始接触为细长的环形区域，多个接触网格重复覆盖同一位置，平均用时升至 {ms((R, dk, 'torus_vib'))} ms，同网格 IPC 为 {ms((R, dk, "torus_12_8"))} ms。步长减半的 IPC 误差为 {err((R, "r70_125_aligned_hdu", "torus_12_8_halfipc"))}，低于本方法的 {err((R, dk, "torus_vib"))}。</li>
+<li><b>准静态按压。</b>两板压圆环时，离散接触力存在虚假的水平分量，圆环出现侧移和抖动。竖直力误差为 {N((*T, 'ours'), 1, '%')}，同网格、\\(\\hat d/8\\) 的 IPC 为 {N((*T, 'libuipc_same_mesh_dhat8', 2), 1, '%')}。</li>
+<li><b>多体堆叠。</b>32 个球，本方法每步 {PL("ft", "all_ms")} ms，误差 {PL("ft", "error_pct")}；同网格 IPC 为 {PL("12_8", "all_ms")} ms，{PL("12_8", "error_pct")}。目前没有速度优势。</li>
+<li><b>细长结构。</b>仿射自由度不含弯曲。悬臂梁误差 {SL("sl1_cantilever_beam_p2")}，同网格 IPC 为 {SL("sl1_cantilever_beam_ipc")}；长径比 7 的杆为 {SL("sl11_ar7_transition_rod_p2")} 和 {SL("sl11_ar7_transition_rod_ipc")}。</li>
+<li><b>大幅局部变形。</b>例如耳朵的独立弯曲，超出当前自由度的表达范围。</li>
 </ul>
-<h3 id="s-1-2">2.2 整体运动：12 个数</h3>
-<p>每个物体的整体状态是一个 3×3 矩阵加一个平移，一共 12 个数，能表示平移、转动、拉伸和剪切。这和仿射体动力学（ABD）[4] 一样。区别在接触处：ABD 没有凹坑，我们有。</p>
-<h3 id="s-1-3">2.3 撞完以后的振动</h3>
-<p>撞击会让物体自己晃起来，带走一部分能量。只用 12 个数的话，这份能量没处放，物体会弹得太快。所以再加若干个振动形状。它们是整张网格的固有振动，并且要求不包含那 12 个数已经能表示的运动，避免同一件事算两遍：</p>
-\[ K\,\psi_k = \omega_k^2\, M\,\psi_k, \qquad G\,\psi_k = 0 \]
-<p>\(K\) 是刚度矩阵，\(M\) 是质量矩阵，\(\omega_k\) 是第 \(k\) 个形状的振动快慢，\(G\psi_k=0\) 就是“不包含那 12 个数”的条件。</p>
-<h3 id="s-1-4">2.4 小方格多大：跟着接触面走</h3>
-<p>接触面刚碰上时很小，压深了会变大，所以方格的边长 \(h\) 不固定，每个接触区自己定：</p>
-\[ h \;=\; \min\Big( \frac{a}{16},\; \frac{e_{\min}}{2} \Big) \]
-<p>\(a\) 是受压区域的半径，\(e_{\min}\) 是两个物体里较小的平均表面边长。先猜一个 \(h\) 求解，量出 \(a\)，再更新 \(h\)，直到几乎不变。所有场景用同一条规则，不按场景调。</p>
-<h3 id="s-1-5">2.5 走一步和提速</h3>
-<p>时间推进用二阶的 BDF2。它用前两步的位置来推下一步，比一阶方法少丢能量。标准答案用的也是 BDF2，这样比的是方法本身，不是时间推进的差别。</p>
-<p>接触这一段搬到了显卡和 C++ 上：找重叠、量深度、解压力、求力都在显卡上做，多个接触区一起算，上一步的结果留给下一步当起点。</p>"""),
-("s-2", "3. 八个碰撞场景", f"""
-<p>每个场景里，同一张显卡上轮流跑我们和 IPC。IPC 试了三种网格、两种“隔多远开始互相推”的距离、两种步长，一共 12 种设置。误差是物体中心位移和标准答案的相对差（L2 范数），时间是整场平均每步的毫秒数。</p>
-{fig("w12_eight_scenes.png", "八个场景的误差和时间散点图", "越靠左下角越好。绿色区域是“比我们又快又准”，里面出现蓝点，就说明有一种 IPC 两样都赢。八张图里只有圆环那张有。横轴纵轴都是对数刻度。")}
-{table(["场景", "我们：误差 / 毫秒", "最准的 IPC", "最快的 IPC"], rows, (1,))}
-<p class="small muted">表里的 IPC 都和我们用同样的步长。0.25 米每秒那一场，换用网格较粗的标准答案时，最准的 IPC 会反过来比我们准一点，所以只说分不出谁更准；它更慢，结论不变。鸭子撞兔子那一场，有几种 IPC 比我们准，但用时都在我们的 3 倍以上。</p>
-<p class="concl">结论：八场里七场，没有一种 IPC 设置同时更快、更准。</p>
-<h3 id="s-2-1">3.1 网格比我们更细的 IPC</h3>
-<p>六个球的场景又加测了更细的 IPC 网格。每格是误差 / 每步毫秒。</p>
-{table(["场景", "我们", "更细的 IPC，默认距离", "更细的 IPC，距离 1/8"], finer)}
-<p class="small muted">这一批单独计时，所以我们的毫秒数和上面的表略有不同。“距离 1/8”指把 IPC 开始互相推的距离缩到默认值的八分之一。</p>
-<h3 id="s-2-2">3.2 标准答案可靠吗</h3>
-<p>标准答案也是算出来的，自己也有误差。所以每个场景都换了网格更细、或推开距离更小的标准答案，重新打分。七场的结论不变。圆环那一场，减半步长的 IPC 在每一份标准答案下都比我们准。两种方法的差距比标准答案自己的差还小时，只说“分不出”。</p>"""),
-("s-3", "4. 换材料", f"""
-<p>E 是杨氏模量，越大材料越硬。ν 是泊松比，表示压下去时往旁边鼓多少，越接近 0.5 越难压缩。四种材料用同一套程序和参数。</p>
-{table(["材料", "我们：误差 / 毫秒", "最准的 IPC", "最快的 IPC"], mats, (1,))}
-<p class="concl">结论：四种材料下，和我们同样步长的 6 种 IPC 设置里，都没有一种同时更快、更准。</p>"""),
-("s-4", "5. 和其他方法比误差", f"""
-<p>下面这些方法都比完整软体仿真便宜，区别在于怎么看待接触处的变形。表里只比误差，越小越好。</p>
-{table(["方法", "怎么看物体", "球，1 米每秒", "两球正碰", "鸭子撞兔子"], base)}
-<p>ABD 和我们最像，也从 12 个数出发，差别就是接触处的凹坑和撞后的振动。误差超过 100%，表示位置偏差比物体自己走过的距离还大。Drake 的水弹性 [5] 事先用标准答案标定过刚度。</p>
-<h3 id="s-4-1">5.1 只算刚体不是更快吗</h3>
-<p>更快，但差很多。1 米每秒的球，整体刚体每步 {ms(AB("rigid"))} 毫秒，ABD 是 {ms(AB("abd"))} 毫秒，我们在同一批里是 {ms(AB("vib"))} 毫秒。软球相撞会贴在一起压一会儿才弹开，刚体一碰就弹开，所以位置一直对不上。就算反弹速度给得完全正确，理想刚体的误差也有 {N((R, "176_rebound", "ideal", "vy_1.00mps", "main"), 0, "%")}。</p>
-<p>这两个对手弹得也不够快。弹开后的速度和撞前的比，标准答案是 {RB("ref")}，我们是 {RB("P2")}，整体刚体是 {RB("rigid")}，ABD 是 {RB("abd")}。</p>
-<h3 id="s-4-2">5.2 其他完整软体仿真</h3>
-<p>这几家也解整张网格。每家试了多种设置，表里取误差最小的那一种。只测了两场，没比速度。Newton 和 MuJoCo 的默认接触设置在这里不能用，用的是改过的。</p>
-{table(["方法", "球，1 米每秒", "两球正碰"], soft)}"""),
-("s-5", "6. 手指压兔子", f"""
-<p>三节手指弯下来，压一只软兔子。手指表面随骨骼转动而变形，这叫<b>蒙皮</b>。接触用的还是第 2 节的同一个求解。比的是往下压那一段的竖直力。</p>
-{fig("w12_finger.png", "手指压兔子的误差和时间", "每个点是一种方法。“距离 1/8”指把 IPC 开始互相推的距离缩到默认值的八分之一。")}
-{table(["方法", "竖直力误差", "每步毫秒"], fin)}
-<p class="small muted">标准答案自己重跑几次，也会互相差 5% 到 8%，所以这里只说“我们更接近标准答案”。手指动作是事先录好的，我们的时间不含算手指，IPC 的时间包含。</p>"""),
-("s-6", "7. 网络：量一种材料，推到别的材料", f"""
-<p>同一对形状换一种材料，接触能量会变。最简单的做法是查表：把量过的那种材料的修正倍数直接搬过来。网络在这个基础上再补一点。这里考的是量过一种材料的形状，换成另一种材料；一种材料都没量过的新形状不在这个测试里。</p>
-{fig("w12_network.png", "换材料时的能量误差，查表和网络对比", "能量误差的中位数，越小越好。")}
-{table(["形状", "对数", "查表，中位数", "加网络，中位数", "查表，最差一成的门槛", "加网络，最差一成的门槛"], net)}
-<p>好处来自细长形状。粗壮的形状本来就准，加了网络反而差一点。这是静态测试，第 3 节碰撞的数字都不带网络。</p>
-<h3 id="s-6-1">7.1 没见过的新形状：网络还没赢</h3>
-<p>上面的网络只给能量乘一个数。新做法让网络直接修正柔度，也就是“同样的力能压下去多少”，这样凹坑、力和能量会一起变。训练了三版，考的全是训练里没有的形状。下面是 {N((R, "r70_190_joint", "A", "slender", "n"), 0)} 组细长形状的误差中位数：</p>
-{table(["做法", "能量误差", "力误差"], joint)}
-<p>要算网络有用，能量误差得明显低于前两行，力也不能变差。三版都没做到。</p>
+{vid("w12_slender", "失败案例：长细比 12.5 的软梁搭在圆环上。参考解中梁随圆环弯曲，本方法的梁保持平直。")}"""),
+("s-8a", "10. 扩展功能", """
+<p>以下功能已实现，尚未按第 4 节的协议与 IPC 定量比较。</p>
 <ul>
-<li><b>最主要的原因：</b>要网络猜的修正量，和给它的输入关系太弱。</li>
-<li><b>训练数据太偏：</b>大部分样本来自同一组形状。</li>
-</ul>
-<p><b>下一版怎么改：</b>两个物体的变形是相加的，所以换硬度可以直接用公式算，不用网络猜。每个物体只留一组和硬度无关的修正，网络只学形状。初步检验比原来的做法好，正在补更多种类的形状。</p>"""),
-("s-8", "8. 哪里不行", f"""
-<ul>
-<li><b>圆环撞圆环：</b>刚碰上时接触是很细的一整圈，程序在同一处重复铺了很多格子，整场平均被这几步拖慢到 {ms((R, dk, 'torus_vib'))} 毫秒，同网格的 IPC 只要 {ms((R, dk, "torus_12_8"))} 毫秒。误差也多半是 IPC 更小：步长减半以后是 {err((R, "r70_125_aligned_hdu", "torus_12_8_halfipc"))}，我们是 {err((R, dk, "torus_vib"))}。</li>
-<li><b>很多球堆在一起：</b>没有速度优势。32 个球，我们每步 {PL("ft", "all_ms")} 毫秒，误差 {PL("ft", "error_pct")}；同网格的 IPC 是 {PL("12_8", "all_ms")} 毫秒，{PL("12_8", "error_pct")}。</li>
-<li><b>细长的梁和杆：</b>误差比不过同样网格的 IPC。悬臂梁 {SL("sl1_cantilever_beam_p2")} 对 {SL("sl1_cantilever_beam_ipc")}，细长杆 {SL("sl11_ar7_transition_rod_p2")} 对 {SL("sl11_ar7_transition_rod_ipc")}。</li>
-<li><b>耳朵单独弯这种变形：</b>12 个数表示不了。</li>
-</ul>
-<figure><video controls preload="metadata" playsinline src="assets/videos/c4_limitations_slender_beam_rest_1229.mp4"></video>
-<figcaption>典型的失败：细长梁搭在圆环上。左边标准答案里，梁顺着圆环弯下去；右边是我们，梁一直是直的，因为 12 个数里没有“弯曲”。这段是较早的版本录的，弯不下去的原因现在还在。</figcaption></figure>"""),
-("s-8a", "9. 还做了哪些功能", """
-<p>下面这些功能都留着，但还没有按前面那样和 IPC 严格比过，所以只说能做什么、缺什么。</p>
-<ul>
-<li><b>摩擦：</b>用 IPC 的光滑摩擦公式 [1]，斜面、斜撞和堆叠都能算。主要结果先不带摩擦，把法向接触讲清楚。</li>
-<li><b>机械手夹取：</b>有重力时，两指能夹起圆环再提起来。</li>
-<li><b>很多物体：</b>兔子落进盒子，能跑到 48 只。速度见第 8 节，还没有优势。</li>
-<li><b>高速撞薄板：</b>在物体内部加一个不许碰到的核心，球不会再穿过薄板，但弹开后的位置还差得远。</li>
-<li><b>画出凹坑：</b>除了往里凹，还算了沿表面方向的变形，能显示出凹坑的样子，准确度还要提高。</li>
-<li><b>别的材料：</b>越拉越硬、慢慢回弹、各方向软硬不同，这三类都写了公式并单独试过，还没接进碰撞。</li>
-<li><b>蒙皮肢体、自己碰自己：</b>能跑，但用的是另一套简化的接触公式。用上第 2 节方法的，目前只有第 6 节的手指压兔子。</li>
-</ul>
-<figure><video controls preload="metadata" playsinline src="assets/videos/c4_articulated_gripper_torus_1229.mp4"></video>
-<figcaption>机械手夹起圆环。左边是标准答案，右边是我们。带摩擦，用的是较早的版本，只说明功能能跑通，画面上的毫秒数不当作速度结果。</figcaption></figure>"""),
-("s-8b", "10. 接下来做什么", """
+<li><b>摩擦：</b>采用 IPC 的 \\(C^1\\) 光滑 Coulomb 势 [1]，与接触岛的 12 自由度 Newton 步联合求解。</li>
+<li><b>关节机构：</b>带重力的两指夹取与提升。</li>
+<li><b>防穿透：</b>物体内接核心上的 \\(C^2\\) 势垒与连续碰撞检测。高速薄板算例不再穿透，但回弹轨迹误差仍大。</li>
+<li><b>表面变形重建：</b>法向与切向表面模态，并随模态转动修正大弯曲。</li>
+<li><b>材料：</b>Gent 硬化、Kelvin–Voigt 黏弹性、横观各向同性与一般各向异性的接触柔度，均单独验证，未接入碰撞基准。</li>
+<li><b>蒙皮肢体与自碰撞：</b>使用单独的简化接触公式，尚未接入第 3 节的求解。</li>
+</ul>"""),
+("s-8b", "11. 后续工作", """
 <ol>
-<li><b>网络：</b>先定预测什么，再选输入，每个输入都要有公式、出处和实验。数据集按 8 类形状两两搭配，288 对，每对 4 种材料、6 档压深，共 6912 条。最后逐项消融。</li>
-<li><b>和 Romero 等人 2021 年的工作 [6] 比：</b>它也用网络修正接触，和我们最像。</li>
-<li><b>提速：</b>先解决圆环刚碰上的那一步，再做很多物体。</li>
-<li><b>大变形：</b>给物体加更多能单独弯的部分。</li>
+<li><b>神经修正：</b>以与材料无关的几何修正为预测量；构建 8 类形状两两组合的数据集，共 288 对、每对 4 种材料和 6 档压深，合计 6,912 条；逐项消融输入特征。</li>
+<li><b>对比：</b>Romero 等 [13] 的学习型接触修正。</li>
+<li><b>性能：</b>消除环形接触区的重复网格，随后优化多体场景。</li>
+<li><b>自由度：</b>引入可独立弯曲的子结构，处理细长体和大幅局部变形。</li>
 </ol>"""),
-("s-8c", "11. 试过，后来不用的", """
+("s-8c", "12. 已放弃的方案", """
 <ul>
-<li><b>网络只给能量乘一个数，或者给每个小方格一个倍率：</b>碰撞里的好处不稳定，改成修正柔度。</li>
-<li><b>网络另外预测局部转动：</b>没有放进最后的版本。</li>
-<li><b>逐点旋转、尽量保持局部形状这两种画凹坑的办法：</b>大弯曲时表面会折起来，或者显得太硬，换成了按变形形状一起转。</li>
-<li><b>一阶的时间推进：</b>会凭空丢掉能量，换成二阶的 BDF2。</li>
-<li><b>一步里反复求解接触好几遍：</b>改成先估计下一步的位置，只解一遍，结果几乎不变。</li>
-<li><b>物体多时用更粗的方格，再加人工阻尼：</b>都去掉了，所有场景用同一条规则。</li>
+<li>整体能量倍率网络与逐单元倍率网络：动态收益不稳定，改为修正柔度。</li>
+<li>预测局部转动的网络分支：未进入最终版本。</li>
+<li>逐点极分解与 ARAP 表面重建：前者在大弯曲下产生面片折叠，后者过刚。</li>
+<li>BDF1：数值阻尼过大，改用 BDF2。</li>
+<li>每步多次 Picard 接触迭代：改为外推位姿上的单次求解。</li>
+<li>多体场景专用的粗接触网格与人工阻尼：已删除，所有场景共用一套规则。</li>
 </ul>"""),
 ("s-9", "参考文献", """
 <ol>
-<li>M. Li et al. Incremental Potential Contact: Intersection- and Inversion-free, Large-Deformation Dynamics. <i>ACM Transactions on Graphics</i> 39(4), 2020.</li>
+<li>M. Li et al. Incremental Potential Contact: Intersection- and Inversion-free, Large-Deformation Dynamics. <i>ACM Trans. Graph.</i> 39(4), 2020.</li>
 <li>R. J. Guyan. Reduction of Stiffness and Mass Matrices. <i>AIAA Journal</i> 3(2), 1965.</li>
-<li>A. E. H. Love. The Stress Produced in a Semi-Infinite Solid by Pressure on Part of the Boundary. <i>Philosophical Transactions of the Royal Society A</i> 228, 1929.</li>
-<li>L. Lan et al. Affine Body Dynamics: Fast, Stable and Intersection-free Simulation of Stiff Materials. <i>ACM Transactions on Graphics</i> 41(4), 2022.</li>
+<li>A. E. H. Love. The Stress Produced in a Semi-Infinite Solid by Pressure on Part of the Boundary. <i>Phil. Trans. R. Soc. Lond. A</i> 228, 1929.</li>
+<li>N. Halko, P.-G. Martinsson, J. A. Tropp. Finding Structure with Randomness. <i>SIAM Review</i> 53(2), 2011.</li>
+<li>L. Lan et al. Affine Body Dynamics: Fast, Stable and Intersection-free Simulation of Stiff Materials. <i>ACM Trans. Graph.</i> 41(4), 2022.</li>
 <li>R. Elandt et al. A Pressure Field Model for Fast, Robust Approximation of Net Contact Force and Moment between Nominally Rigid Objects. <i>IROS</i>, 2019.</li>
-<li>C. Romero et al. Learning Contact Corrections for Handle-Based Subspace Dynamics. <i>ACM Transactions on Graphics</i> 40(4), 2021.</li>
+<li>M. Hintermüller, K. Ito, K. Kunisch. The Primal-Dual Active Set Strategy as a Semismooth Newton Method. <i>SIAM J. Optim.</i> 13(3), 2002.</li>
+<li>S. Liu, Q. Wang, G. Liu. A Versatile Method of Discrete Convolution and FFT (DC-FFT) for Contact Analyses. <i>Wear</i> 243, 2000.</li>
+<li>T. F. Chan. An Optimal Circulant Preconditioner for Toeplitz Systems. <i>SIAM J. Sci. Stat. Comput.</i> 9(4), 1988.</li>
+<li>R. H. MacNeal. A Hybrid Method of Component Mode Synthesis. <i>Computers &amp; Structures</i> 1(4), 1971.</li>
+<li>S. Rubin. Improved Component-Mode Representation for Structural Dynamic Analysis. <i>AIAA Journal</i> 13(8), 1975.</li>
+<li>G. Akrivis, C. Lubich. Fully Implicit, Linearly Implicit and Implicit–Explicit Backward Difference Formulae for Quasi-Linear Parabolic Equations. <i>Numerische Mathematik</i> 131, 2015.</li>
+<li>C. Romero et al. Learning Contact Corrections for Handle-Based Subspace Dynamics. <i>ACM Trans. Graph.</i> 40(4), 2021.</li>
 </ol>""")]
 
 

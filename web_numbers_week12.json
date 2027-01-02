@@ -1,7 +1,7 @@
 {
  "source": "neuralipc_clean branch hdu/results, commit 44e713e9, results/ablations/r70_final_aligned_hdu.json",
  "method_commit": "ae1c41f2",
- "sha256": "b81662720812220e6b52606be820fe6d705af312dd02ac972cd15719da84f7e5",
+ "sha256": "a0934199dfcfc21e96f68bd7997c39070080187676dd14a5c8d69ac9e4b453f4",
  "entries": {
   "n90958f6b": {
    "value": 0.9506768845379862,
@@ -504,6 +504,470 @@
     "r70_124_aligned_hdu",
     "torus_8_1",
     "all_ms",
+    1
+   ]
+  },
+  "nde13ecdb": {
+   "value": 0.292,
+   "display": "0.29%",
+   "path": [
+    "main_table_md",
+    "vy_0.25mps",
+    "no_vibration"
+   ]
+  },
+  "nf5de89b9": {
+   "value": 0.951,
+   "display": "0.95%",
+   "path": [
+    "main_table_md",
+    "vy_0.25mps",
+    "with_vibration"
+   ]
+  },
+  "na0caf3da": {
+   "value": 0.889,
+   "display": "0.89%",
+   "path": [
+    "main_table_md",
+    "vy_0.50mps",
+    "no_vibration"
+   ]
+  },
+  "nbdb3a95a": {
+   "value": 0.551,
+   "display": "0.55%",
+   "path": [
+    "main_table_md",
+    "vy_0.50mps",
+    "with_vibration"
+   ]
+  },
+  "n2a32ae37": {
+   "value": 1.757,
+   "display": "1.76%",
+   "path": [
+    "main_table_md",
+    "vy_1.00mps",
+    "no_vibration"
+   ]
+  },
+  "n6778a997": {
+   "value": 0.2,
+   "display": "0.20%",
+   "path": [
+    "main_table_md",
+    "vy_1.00mps",
+    "with_vibration"
+   ]
+  },
+  "n044254dc": {
+   "value": 2.392,
+   "display": "2.39%",
+   "path": [
+    "main_table_md",
+    "vy_2.00mps",
+    "no_vibration"
+   ]
+  },
+  "n8351949b": {
+   "value": 0.247,
+   "display": "0.25%",
+   "path": [
+    "main_table_md",
+    "vy_2.00mps",
+    "with_vibration"
+   ]
+  },
+  "ndbac58f2": {
+   "value": 4.755,
+   "display": "4.75%",
+   "path": [
+    "main_table_md",
+    "sphere_headon_E5e4",
+    "no_vibration"
+   ]
+  },
+  "n46958e9f": {
+   "value": 0.844,
+   "display": "0.84%",
+   "path": [
+    "main_table_md",
+    "sphere_headon_E5e4",
+    "with_vibration"
+   ]
+  },
+  "nedd8f627": {
+   "value": 0.764,
+   "display": "0.76%",
+   "path": [
+    "main_table_md",
+    "oblique_frictionless_mu00",
+    "no_vibration"
+   ]
+  },
+  "nd8aabb83": {
+   "value": 0.249,
+   "display": "0.25%",
+   "path": [
+    "main_table_md",
+    "oblique_frictionless_mu00",
+    "with_vibration"
+   ]
+  },
+  "ne0a722b6": {
+   "value": 4.286,
+   "display": "4.29%",
+   "path": [
+    "main_table_md",
+    "duck",
+    "no_vibration"
+   ]
+  },
+  "n20a74b31": {
+   "value": 0.789,
+   "display": "0.79%",
+   "path": [
+    "main_table_md",
+    "duck",
+    "with_vibration"
+   ]
+  },
+  "nd2562179": {
+   "value": 2.413,
+   "display": "2.41%",
+   "path": [
+    "main_table_md",
+    "torus",
+    "no_vibration"
+   ]
+  },
+  "ndcbc1323": {
+   "value": 1.191,
+   "display": "1.19%",
+   "path": [
+    "main_table_md",
+    "torus",
+    "with_vibration"
+   ]
+  },
+  "n11c16be5": {
+   "value": 0.706,
+   "display": "0.71%",
+   "path": [
+    "main_table_md",
+    "vy_0.25mps",
+    "ours_range",
+    0
+   ]
+  },
+  "na7ff6375": {
+   "value": 1.461,
+   "display": "1.46%",
+   "path": [
+    "main_table_md",
+    "vy_0.25mps",
+    "ours_range",
+    1
+   ]
+  },
+  "nc6840638": {
+   "value": 4.366,
+   "display": "4.37%",
+   "path": [
+    "main_table_md",
+    "vy_0.25mps",
+    "ipc_range",
+    0
+   ]
+  },
+  "n43710ecc": {
+   "value": 5.036,
+   "display": "5.04%",
+   "path": [
+    "main_table_md",
+    "vy_0.25mps",
+    "ipc_range",
+    1
+   ]
+  },
+  "n5ee2aa7b": {
+   "value": 0.422,
+   "display": "0.42%",
+   "path": [
+    "main_table_md",
+    "vy_0.50mps",
+    "ours_range",
+    0
+   ]
+  },
+  "ne8242110": {
+   "value": 0.879,
+   "display": "0.88%",
+   "path": [
+    "main_table_md",
+    "vy_0.50mps",
+    "ours_range",
+    1
+   ]
+  },
+  "n113da2a5": {
+   "value": 3.711,
+   "display": "3.71%",
+   "path": [
+    "main_table_md",
+    "vy_0.50mps",
+    "ipc_range",
+    0
+   ]
+  },
+  "n5719e697": {
+   "value": 4.081,
+   "display": "4.08%",
+   "path": [
+    "main_table_md",
+    "vy_0.50mps",
+    "ipc_range",
+    1
+   ]
+  },
+  "na89b2e9d": {
+   "value": 0.114,
+   "display": "0.11%",
+   "path": [
+    "main_table_md",
+    "vy_1.00mps",
+    "ours_range",
+    0
+   ]
+  },
+  "n486894db": {
+   "value": 0.428,
+   "display": "0.43%",
+   "path": [
+    "main_table_md",
+    "vy_1.00mps",
+    "ours_range",
+    1
+   ]
+  },
+  "ndfecc0c3": {
+   "value": 1.824,
+   "display": "1.82%",
+   "path": [
+    "main_table_md",
+    "vy_1.00mps",
+    "ipc_range",
+    0
+   ]
+  },
+  "n1429e654": {
+   "value": 2.113,
+   "display": "2.11%",
+   "path": [
+    "main_table_md",
+    "vy_1.00mps",
+    "ipc_range",
+    1
+   ]
+  },
+  "n04c47717": {
+   "value": 0.125,
+   "display": "0.12%",
+   "path": [
+    "main_table_md",
+    "vy_2.00mps",
+    "ours_range",
+    0
+   ]
+  },
+  "n0efa3896": {
+   "value": 0.3,
+   "display": "0.30%",
+   "path": [
+    "main_table_md",
+    "vy_2.00mps",
+    "ours_range",
+    1
+   ]
+  },
+  "n8ff9746b": {
+   "value": 1.304,
+   "display": "1.30%",
+   "path": [
+    "main_table_md",
+    "vy_2.00mps",
+    "ipc_range",
+    0
+   ]
+  },
+  "ne30d9e15": {
+   "value": 1.515,
+   "display": "1.51%",
+   "path": [
+    "main_table_md",
+    "vy_2.00mps",
+    "ipc_range",
+    1
+   ]
+  },
+  "n6a11ef5f": {
+   "value": 0.191,
+   "display": "0.19%",
+   "path": [
+    "main_table_md",
+    "sphere_headon_E5e4",
+    "ours_range",
+    0
+   ]
+  },
+  "n7f58fb54": {
+   "value": 0.863,
+   "display": "0.86%",
+   "path": [
+    "main_table_md",
+    "sphere_headon_E5e4",
+    "ours_range",
+    1
+   ]
+  },
+  "n321bff8f": {
+   "value": 5.246,
+   "display": "5.25%",
+   "path": [
+    "main_table_md",
+    "sphere_headon_E5e4",
+    "ipc_range",
+    0
+   ]
+  },
+  "ne52be4e5": {
+   "value": 5.808,
+   "display": "5.81%",
+   "path": [
+    "main_table_md",
+    "sphere_headon_E5e4",
+    "ipc_range",
+    1
+   ]
+  },
+  "n24226b89": {
+   "value": 0.167,
+   "display": "0.17%",
+   "path": [
+    "main_table_md",
+    "oblique_frictionless_mu00",
+    "ours_range",
+    0
+   ]
+  },
+  "nec4fd67c": {
+   "value": 0.25,
+   "display": "0.25%",
+   "path": [
+    "main_table_md",
+    "oblique_frictionless_mu00",
+    "ours_range",
+    1
+   ]
+  },
+  "n5e730543": {
+   "value": 0.522,
+   "display": "0.52%",
+   "path": [
+    "main_table_md",
+    "oblique_frictionless_mu00",
+    "ipc_range",
+    0
+   ]
+  },
+  "n7e9849b5": {
+   "value": 0.633,
+   "display": "0.63%",
+   "path": [
+    "main_table_md",
+    "oblique_frictionless_mu00",
+    "ipc_range",
+    1
+   ]
+  },
+  "n9fdae0c9": {
+   "value": 0.789,
+   "display": "0.79%",
+   "path": [
+    "main_table_md",
+    "duck",
+    "ours_range",
+    0
+   ]
+  },
+  "n9255b6c0": {
+   "value": 0.906,
+   "display": "0.91%",
+   "path": [
+    "main_table_md",
+    "duck",
+    "ours_range",
+    1
+   ]
+  },
+  "n6c45043e": {
+   "value": 0.996,
+   "display": "1.00%",
+   "path": [
+    "main_table_md",
+    "duck",
+    "ipc_range",
+    0
+   ]
+  },
+  "n1bc5202c": {
+   "value": 1.141,
+   "display": "1.14%",
+   "path": [
+    "main_table_md",
+    "duck",
+    "ipc_range",
+    1
+   ]
+  },
+  "nd788f3a6": {
+   "value": 0.87,
+   "display": "0.87%",
+   "path": [
+    "main_table_md",
+    "torus",
+    "ours_range",
+    0
+   ]
+  },
+  "n181a2ab0": {
+   "value": 1.735,
+   "display": "1.74%",
+   "path": [
+    "main_table_md",
+    "torus",
+    "ours_range",
+    1
+   ]
+  },
+  "nf4995163": {
+   "value": 4.927,
+   "display": "4.93%",
+   "path": [
+    "main_table_md",
+    "torus",
+    "ipc_range",
+    0
+   ]
+  },
+  "n1db1e3b9": {
+   "value": 6.561,
+   "display": "6.56%",
+   "path": [
+    "main_table_md",
+    "torus",
+    "ipc_range",
     1
    ]
   },
@@ -1964,6 +2428,25 @@
     "r70_125_aligned_hdu",
     "torus_12_8_halfipc",
     "median"
+   ]
+  },
+  "n03f55b0e": {
+   "value": 4.284548630715397,
+   "display": "4.3%",
+   "path": [
+    "records",
+    "R96",
+    "ours"
+   ]
+  },
+  "n2d7676f4": {
+   "value": 0.9295710568725897,
+   "display": "0.9%",
+   "path": [
+    "records",
+    "R96",
+    "libuipc_same_mesh_dhat8",
+    2
    ]
   },
   "n07e79ab2": {

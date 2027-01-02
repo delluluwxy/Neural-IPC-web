@@ -142,6 +142,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
   body { background: #fff; font-size: 11pt; } h2, h3 { break-after: avoid; } img, video, table { break-inside: avoid; }
   a { color: inherit; } .tablewrap { overflow: visible; }
 }
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.vgrid figure{margin:0}.vgrid video{width:100%}@media(max-width:720px){.vgrid{grid-template-columns:1fr}}
 </style>
 <script>window.MathJax = {tex: {inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]]}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
@@ -174,7 +175,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
     <div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div>
     <article>
 <header class="top"><h1>Neural-IPC 周汇报 · Week 12–13</h1>
-<p class="summary">两个软物体相撞：每个物体十几到几十个变量，和完整软体仿真比速度、比误差。</p></header>
+<p class="summary">静态凝聚的软体接触模型：方法推导、碰撞基准与神经修正。</p></header>
 @@ARTICLE@@
       <footer class="pagefoot">
         <span>Neural-IPC 周汇报 · Week 12–13</span>
