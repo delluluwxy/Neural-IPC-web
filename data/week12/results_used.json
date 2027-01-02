@@ -3256,21 +3256,33 @@
   ]
  },
  "local_deformation": {
-  "source": "clean repo hdu/results 08091412: results/ablations/r70_205_A_*_hdu.npz (ours, vibration modes, dt 0.015 s) against r70_202_*_hdu.npz (reference, dt 0.00375 s, d_hat/8); area-weighted over all surface vertices at t = 0.90 s; local part = displacement minus its best affine fit",
+  "source": "clean repo hdu/results: r70_205_A_*_hdu.npz (ours, vibration modes, dt 0.015 s) against r70_202_*_hdu.npz and r70_202_aligned_*_hdu.npz (reference, dt 0.00375 s, d_hat/8); area-weighted over all surface vertices; rms, mean corr and vertex acceleration over t = 0.90-3.405 s (168 common instants); freq = main frequency of the first principal component of the reference local deformation, t = 1.14-3.405 s, both solutions projected on it; local part = displacement minus its best affine fit",
   "duck": {
-   "ref_rms_mm": 161.4,
-   "ours_rms_mm": 146.7,
-   "err_rms_mm": 35.5,
-   "corr": 0.978,
-   "world_err_mm": 39.4
+   "ref_rms_mm": 128.0386,
+   "ours_rms_mm": 116.5415,
+   "err_rms_mm": 35.1712,
+   "corr": 0.96197,
+   "corr_min": 0.94013,
+   "acc_ref": 2.14254,
+   "acc_ours": 2.03304,
+   "freq_ref": 0.545,
+   "freq_ours": 0.529,
+   "world_err_mm": 161.648,
+   "disp_mm": 3679.256
   },
   "bunny": {
-   "ref_rms_mm": 32.6,
-   "ours_rms_mm": 35.6,
-   "err_rms_mm": 11.7,
-   "corr": 0.944,
-   "world_err_mm": 13.1,
-   "corr_060": 0.808
+   "ref_rms_mm": 42.3912,
+   "ours_rms_mm": 44.7191,
+   "err_rms_mm": 9.9786,
+   "corr": 0.97501,
+   "corr_min": 0.91302,
+   "acc_ref": 1.01086,
+   "acc_ours": 0.83714,
+   "freq_ref": 0.431,
+   "freq_ours": 0.423,
+   "world_err_mm": 97.951,
+   "disp_mm": 1886.714,
+   "corr_060": 0.8082
   }
  }
 }
