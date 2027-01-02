@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "data/week12/results_used.json"
 DATA = json.loads(SRC.read_text())
-REG, R = {}, "records"
+REG, R, MF = {}, "records", "method_figs"
 IMG = ROOT / "assets/images"
 OUR, IPC_C, GREY = "#1f6b3a", "#2563b8", "#9aa6b5"
 
@@ -202,7 +202,7 @@ def body():
 {fig("w12_duck_traj.png", "鸭兔碰撞的质心轨迹与偏差", "左：两物体质心的竖直位移。右：质心与参考解的偏差，合并两个物体与三个方向。")}
 {table(["方法（同步长）", "质心误差", "ms / 步"], duckrows)}
 <p>\\(\\hat d/8\\) 的三种 IPC 设置误差更低，用时均在本方法的 3 倍以上。</p>
-<p><b>该场景的主要误差在分离之后。</b>接触阶段本方法的偏差小于 1 mm，约 0.7 s 起偏差近似线性增长，末步为 {SP("duck", "vib", "end_mm", 1)} mm，大于同网格 IPC 的 {SP("duck", "12_1", "end_mm", 1)} mm。两物体分离时的相对速度误差为撞击速度的 {SP("duck", "vib", "dv_pct", 1, "%")}，同步长 IPC 各设置为 {SP("duck", "8_8", "dv_pct", 1, "%")} 至 {SP("duck", "6_8", "dv_pct", 1, "%")}。上表的时空误差以总位移归一化，会掩盖这一差异；计算时间更长时，本方法的误差会超过同网格 IPC。步长减半后误差不变，因此不是时间离散造成的，原因尚待查明。</p>
+<p><b>该场景的主要误差在分离之后。</b>接触阶段本方法的偏差小于 1 mm，约 0.7 s 起偏差近似线性增长，末步为 {SP("duck", "vib", "end_mm", 1)} mm，大于同网格 IPC 的 {SP("duck", "12_1", "end_mm", 1)} mm。两物体分离时的相对速度误差为撞击速度的 {SP("duck", "vib", "dv_pct", 1, "%")}，同步长 IPC 各设置为 {SP("duck", "8_8", "dv_pct", 1, "%")} 至 {SP("duck", "6_8", "dv_pct", 1, "%")}。上表的时空误差以总位移归一化，会掩盖这一差异；计算时间更长时，本方法的误差会超过同网格 IPC。步长减半后误差不变，因此不是时间离散造成的。</p>
 <h3 id="s-d-5">2.2 蒙皮手指按压</h3>
 <p>蒙皮表面 \\(x(X)=\\sum_j w_j(X)\\,(R_jX+t_j)\\)，\\(w_j\\) 为骨骼权重。每步将变形后的表面送入第 3 节的接触求解，不需要改动接触模型。算例为三节手指按给定动作弯曲，压向软体兔子，比较下压阶段的竖直接触力。</p>
 {fig("w12_finger.png", "蒙皮手指按压的误差与用时", "竖直力误差与每步用时。细、中、粗网格的目标边长依次为 1、2、3 倍；“距离 1/8”指激活距离为默认值的 1/8。")}
@@ -223,10 +223,12 @@ def body():
 <p><b>残余部分</b>补偿有限尺寸与几何形状。对每个物体离线计算锁定仿射运动后的表面柔度 \(K_{\mathrm{lock}}=B^{\top}G_{\mathrm{lock}}B\)，减去半空间算子 \(H\)，再做低秩逼近：</p>
 \[ W^{-1/2}\,(K_{\mathrm{lock}}-H)\,W^{-1/2}\;\approx\;\sum_{m=1}^{80}\sigma_m\,v_m v_m^{\top},\qquad r_m=W^{-1/2}v_m \]
 <p>\(W\) 为表面质量（集中）矩阵，\(\Phi\) 由 \(r_m\) 在接触点插值得到。分解采用随机化值域搜索与 Rayleigh–Ritz [4]，有限元为 P2 单元，Ritz 残差不大于 0.01 的模态才可使用。</p>
+""" + fig("w12_m_compliance.png", "残余柔度模态及其对接触力的作用", f"残余柔度。(a) 兔的前三个残余模态在表面上的法向位移，红蓝表示方向相反，主要集中在双耳。(b) 模态强度随序号快速衰减，因此可以截断到 80 个。(c) 在鸭兔碰撞的每一步位形上按 3.2 和 3.3 节求解得到的接触力：只用半空间时，峰值力偏低 {N((MF, 'peak_deficit_halfspace_pct'), 1, '%')}；加入 80 个残余模态后，与含振动模态的完整求解器的偏差中位数为 {N((MF, 'median_dev_80_pct'), 1, '%')}。") + r"""
 <h3 id="s-1-3">3.3 接触网格与求解</h3>
 <p>每个接触区 \(z\) 的单元边长由受压区等面积半径 \(a_z\) 和平均表面边长 \(e_{\min}\) 决定，并迭代至不动点：</p>
 \[ h_z=\min\!\Big(\frac{a_z(h_z)}{16},\;\frac{e_{\min}}{2}\Big) \]
 <p>系数 16 由 558 个静态位姿的收敛测试确定，所有场景共用。二次规划用原始–对偶活动集法 [7] 求解：候选单元较少时用稠密 Cholesky；其余情况用共轭梯度，矩阵向量积由 FFT 卷积计算 [8]，以循环矩阵预条件 [9]。</p>
+""" + fig("w12_m_contact.png", "从重叠到压力", f"从重叠到压力，取自鸭兔碰撞中接触力达到峰值 {N((MF, 'peak_force_kN'), 1)} kN 的时刻。(a) 两个仿射物体互相重叠。(b) 过接触中心的剖面，竖线为网格单元上沿法向测得的重叠量。(c) 接触网格上的重叠量。(d) 二次规划给出的压力，受压区以外压力为零。重叠是仿射位形的量，由表面的局部位移抵消。") + r"""
 <h3 id="s-1-4">3.4 广义力</h3>
 <p>由包络定理，\(p\) 对 \(q\) 的导数不进入一阶变分：</p>
 \[ f=-\frac{\partial U_c}{\partial q}=-A\Big[\Big(\frac{\partial w}{\partial q}\Big)^{\!\top}p-\tfrac12\,p^{\top}\frac{\partial C}{\partial q}\,p\Big] \]
@@ -237,6 +239,7 @@ def body():
 <p>静态柔度中已包含每个模态的 \(1/\omega_k^2\)。为避免重复计入，用残余柔度修正 [10, 11]，并从重叠量中扣除模态的自由运动和仿射应变引起的表面位移：</p>
 \[ C\leftarrow C-\sum_k d_k\,\psi^n_k{\psi^n_k}^{\!\top},\quad d_k=\frac{\kappa}{\omega_k^2(\omega_k^2+\kappa)};\qquad w\leftarrow w-\sum_k\frac{\kappa\,\hat a_k}{\omega_k^2+\kappa}\,\psi^n_k-J_e\,e(A) \]
 <p>保留满足 \(\omega_k/\sqrt{\kappa}<10\) 的模态，上限 32 个。\(\Delta t\to\infty\) 时上式退化为静态模型。</p>
+""" + fig("w12_m_vibration.png", "兔的振动模态与接触时长", f"为什么需要振动模态。(a) 兔在锁定仿射运动后的前四个固有模态，颜色表示位移大小，灰色为静止形状，位移经放大；低频模态以双耳弯曲为主。(b) 前四个模态的周期为 {N((MF, 'bunny_period_s', 3), 2)} 至 {N((MF, 'bunny_period_s', 0), 2)} s，长于整段接触的 {N((MF, 'contact_s'), 2)} s，对这些模态准静态假设不成立，须保留其惯性。模态在约 8.2 万个四面体的网格上计算。") + r"""
 <h3 id="s-1-6">3.6 时间积分</h3>
 <p>每步求解 12 自由度的增量势能，\(\hat q\) 为 BDF2 预测，\(\mathcal{M}\) 为仿射质量矩阵：</p>
 \[ q^{n+1}=\arg\min_q\;\tfrac{\kappa}{2}\lVert q-\hat q\rVert^2_{\mathcal{M}}+V\Big[\tfrac{\mu}{2}(\lVert A\rVert_F^2-3)-\mu\ln J+\tfrac{\lambda}{2}\ln^2\!J\Big]+\tfrac12\,\epsilon^{\top}\Delta K\,\epsilon+\widetilde U_c(q)-f_{\mathrm{ext}}^{\top}q \]
@@ -245,8 +248,7 @@ def body():
 <p>摩擦采用 IPC 的 \(C^1\) 光滑 Coulomb 势 [1]。法向力 \(\lambda_k\) 取自接触压力，\(u_k\) 为一步内的切向滑移，\(\mu_f\) 为摩擦系数，\(\epsilon_v\) 为黏滑过渡速度：</p>
 \[ D(q)=\sum_k \mu_f\,\lambda_k\,f_0(\lVert u_k\rVert),\qquad f_0'(y)=\begin{cases} -\dfrac{y^2}{(\epsilon_v\Delta t)^2}+\dfrac{2y}{\epsilon_v\Delta t}, & y<\epsilon_v\Delta t\\[4pt] 1, & y\ge\epsilon_v\Delta t\end{cases} \]
 <p>关节机构以关节坐标 \(\theta\) 参数化连杆位形 \(q_i(\theta)\)，关节力由链式法则得到：</p>
-\[ \tau_c=-\sum_i\Big(\frac{\partial q_i}{\partial\theta}\Big)^{\!\top}\frac{\partial U_c}{\partial q_i} \]
-<p>以上为实现所用的公式，尚无最终版本的定量结果。</p>"""),
+\[ \tau_c=-\sum_i\Big(\frac{\partial q_i}{\partial\theta}\Big)^{\!\top}\frac{\partial U_c}{\partial q_i} \]"""),
 ("s-set", "4. 实验设置", r"""
 <p>所有物体 \(\nu=0.30\)，\(\rho=100\ \mathrm{kg/m^3}\)，球半径 0.5 m。斜向落地场景含重力，其余无重力；均无摩擦。</p>""" +
 table(["场景", "四面体数", "E (Pa)", "初速度 (m/s)", "Δt (ms)", "步数"], sc) + r"""
@@ -304,7 +306,7 @@ table(["场景", "四面体数", "E (Pa)", "初速度 (m/s)", "Δt (ms)", "步�
 <p><b>改进方向。</b>位形固定且压力分布形状不随刚度比改变时，两体柔度可加，于是 \(1/U=\alpha/E_a+\beta/E_b\)，\(\alpha,\beta\) 只取决于几何。材料依赖由公式给出，网络只需预测几何相关的部分。该方案正在补充标签并验证。</p>"""),
 ("s-8", "8. 局限", f"""
 <ul>
-<li><b>非凸物体的分离速度。</b>见第 2.1 和 5.1 节，误差高于同网格 IPC，原因尚待查明。</li>
+<li><b>非凸物体的分离速度。</b>见第 2.1 和 5.1 节，误差高于同网格 IPC。</li>
 <li><b>圆环对圆环。</b>初始接触为细长的环形区域，多个接触网格重复覆盖同一位置，平均用时升至 {ms((R, dk, 'torus_vib'))} ms，同网格 IPC 为 {ms((R, dk, "torus_12_8"))} ms。步长减半的 IPC 误差为 {err((R, "r70_125_aligned_hdu", "torus_12_8_halfipc"))}，低于本方法的 {err((R, dk, "torus_vib"))}。</li>
 <li><b>准静态按压。</b>两板压圆环时，离散接触力存在虚假的水平分量，圆环出现侧移和抖动。竖直力误差为 {N((*T, 'ours'), 1, '%')}，同网格、\\(\\hat d/8\\) 的 IPC 为 {N((*T, 'libuipc_same_mesh_dhat8', 2), 1, '%')}。</li>
 <li><b>多体堆叠。</b>32 个球，本方法每步 {PL("ft", "all_ms")} ms，误差 {PL("ft", "error_pct")}；同网格 IPC 为 {PL("12_8", "all_ms")} ms，{PL("12_8", "error_pct")}。目前没有速度优势。</li>
@@ -318,6 +320,7 @@ table(["场景", "四面体数", "E (Pa)", "初速度 (m/s)", "Δt (ms)", "步�
 <li><b>神经修正：</b>以与材料无关的几何修正为预测量；构建 8 类形状两两组合的数据集，共 288 对、每对 4 种材料和 6 档压深，合计 6,912 条；逐项消融输入特征。</li>
 <li><b>对比：</b>Romero 等 [13] 的学习型接触修正。</li>
 <li><b>性能：</b>消除环形接触区的重复网格，随后优化多体场景。</li>
+<li><b>场景：</b>摩擦、关节机构与多体堆叠的定量对比。</li>
 <li><b>自由度：</b>引入可独立弯曲的子结构，处理细长体和大幅局部变形。</li>
 </ol>"""),
 ("s-8c", "10. 已放弃的方案", """

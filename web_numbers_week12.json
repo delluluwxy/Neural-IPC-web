@@ -1,7 +1,7 @@
 {
  "source": "neuralipc_clean branch hdu/results, commit 44e713e9, results/ablations/r70_final_aligned_hdu.json",
  "method_commit": "ae1c41f2",
- "sha256": "1da1cab7e576a569c6dd3e238d5dc2a7230c7795129347430ccda78ff7725153",
+ "sha256": "67c91fa5d713942448d0ee506589b2a49649f481ae41a7c9753a2d3336531c19",
  "entries": {
   "n90958f6b": {
    "value": 0.9506768845379862,
@@ -2689,6 +2689,56 @@
     "duck",
     "8_8",
     "dv_pct"
+   ]
+  },
+  "nc8038701": {
+   "value": 12.20566250576608,
+   "display": "12.2%",
+   "path": [
+    "method_figs",
+    "peak_deficit_halfspace_pct"
+   ]
+  },
+  "n18b7f724": {
+   "value": 1.061421905736648,
+   "display": "1.1%",
+   "path": [
+    "method_figs",
+    "median_dev_80_pct"
+   ]
+  },
+  "na634cf2d": {
+   "value": 19.936248223452477,
+   "display": "19.9",
+   "path": [
+    "method_figs",
+    "peak_force_kN"
+   ]
+  },
+  "nee19f20f": {
+   "value": 1.3827539191988703,
+   "display": "1.38",
+   "path": [
+    "method_figs",
+    "bunny_period_s",
+    3
+   ]
+  },
+  "n0ef65e37": {
+   "value": 2.485447261548863,
+   "display": "2.49",
+   "path": [
+    "method_figs",
+    "bunny_period_s",
+    0
+   ]
+  },
+  "n9f747c2c": {
+   "value": 1.035,
+   "display": "1.03",
+   "path": [
+    "method_figs",
+    "contact_s"
    ]
   },
   "n472ea37c": {
