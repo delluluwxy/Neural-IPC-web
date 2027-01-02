@@ -166,7 +166,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
     <details id="contents" open>
       <summary>本页目录</summary>
       <nav aria-label="章节目录">
-<a class="toc-level-2" href="#s-0">1. 摘要</a><a class="toc-level-2" href="#s-demo">2. 复杂场景</a><a class="toc-level-2" href="#s-1">3. 方法</a><a class="toc-level-2" href="#s-set">4. 实验设置</a><a class="toc-level-2" href="#s-2">5. 定量基准</a><a class="toc-level-2" href="#s-4">6. 与其他接触模型的比较</a><a class="toc-level-2" href="#s-6">7. 神经修正</a><a class="toc-level-2" href="#s-8">8. 局限</a><a class="toc-level-2" href="#s-8b">9. 后续工作</a><a class="toc-level-2" href="#s-8c">10. 已放弃的方案</a><a class="toc-level-2" href="#s-9">参考文献</a>
+<a class="toc-level-2" href="#s-0">1. 摘要</a><a class="toc-level-2" href="#s-demo">2. 大网格与蒙皮场景</a><a class="toc-level-2" href="#s-1">3. 方法</a><a class="toc-level-2" href="#s-set">4. 实验设置</a><a class="toc-level-2" href="#s-2">5. 定量基准</a><a class="toc-level-2" href="#s-4">6. 与其他接触模型的比较</a><a class="toc-level-2" href="#s-6">7. 神经修正</a><a class="toc-level-2" href="#s-8">8. 局限</a><a class="toc-level-2" href="#s-8b">9. 后续工作</a><a class="toc-level-2" href="#s-8c">10. 已放弃的方案</a><a class="toc-level-2" href="#s-9">参考文献</a>
       </nav>
     </details>
   </aside>
@@ -175,48 +175,27 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
     <div class="eyebrow">NEURAL-IPC <span>·</span> WEEKLY REPORT</div>
     <article>
 <header class="top"><h1>Neural-IPC 周汇报 · Week 12–13</h1>
-<p class="summary">静态凝聚的软体接触模型：大网格、摩擦、多体、关节与蒙皮场景，方法推导，定量基准与神经修正。</p></header>
+<p class="summary">静态凝聚的软体接触模型：大网格与蒙皮场景、方法推导、定量基准与神经修正。</p></header>
 <section><h2 id="s-0">1. 摘要</h2>
-<p class="lead"><b>本阶段完成了一个静态凝聚的软体接触模型：每个物体用 12 个仿射自由度和至多 32 个振动模态描述，接触区的局部弹性变形通过变分不等式消去，只保留接触能量。</b>方法已用于 59 万四面体的非凸碰撞、摩擦、48 体堆叠、关节夹取和蒙皮接触。在八个无摩擦碰撞基准的七个中，所测 12 种 IPC 设置（三种网格、两种障碍激活距离、两种步长）没有一种同时达到更低的误差和更短的用时。</p>
+<p class="lead"><b>本阶段完成了一个静态凝聚的软体接触模型：每个物体用 12 个仿射自由度和至多 32 个振动模态描述，接触区的局部弹性变形通过变分不等式消去，只保留接触能量。</b>在八个无摩擦碰撞基准的七个中，所测 12 种 IPC 设置（三种网格、两种障碍激活距离、两种步长）没有一种同时达到更低的误差和更短的用时。</p>
 <ul>
 <li><b>精度与速度：</b>59.1 万四面体的鸭兔碰撞，质心误差 <span data-num="n41d82765">0.79%</span>，每步 <span data-num="n9152d9e5">14.5</span> ms；同步长下最快的 IPC 为 <span data-num="n4b669d37">1.41%</span>，<span data-num="n7cd4a1a8">45.4</span> ms。</li>
 <li><b>材料：</b>杨氏模量跨 20 倍、泊松比 0.30 至 0.45，共用一套参数，上述结论不变。</li>
 <li><b>神经修正：</b>已知一种材料下的能量、预测另一种材料时，能量误差中位数由 <span data-num="n569c3b49">8.4%</span> 降至 <span data-num="n9903a121">5.9%</span>（59 对形状）。对训练中未出现的形状，尚未优于无网络的基线。</li>
 <li><b>例外：</b>圆环对圆环，本方法更慢，误差多数情况下也更大（第 8 节）。</li>
-</ul></section><section><h2 id="s-demo">2. 复杂场景</h2>
-<p>本节给出大网格、摩擦、多体、关节和蒙皮场景，受控的定量基准见第 5 节。除特别说明外，演示左侧为全网格 IPC 参考解，右侧为本方法。</p>
+</ul></section><section><h2 id="s-demo">2. 大网格与蒙皮场景</h2>
+<p>本节只列最终版本算出的结果。摩擦、多体堆叠和关节夹取的功能已实现，但最终版本的定量结果和演示尚未完成，本页不报告。</p>
 <h3 id="s-d-1">2.1 大网格非凸碰撞：59.1 万四面体</h3>
-<p>鸭（24.3 万）与兔（34.8 万）以 1.5 m/s 相撞。接触面非凸，含多个同时受力的接触区。在线计算只涉及表面接触单元和少量广义坐标，不求解体网格。</p>
-<figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_demo_cat1_duck_bunny_330step_long_horizon.jpg" src="assets/videos/demo_cat1_duck_bunny_330step_long_horizon.mp4"></video><figcaption>鸭兔碰撞全过程，330 步：压缩、分离、回弹。</figcaption></figure>
+<p>鸭（24.3 万）与兔（34.8 万）以 1.5 m/s 相撞，接触面非凸。在线计算只涉及表面接触单元和少量广义坐标，不求解体网格。</p>
+<!--DUCK-->
 <div class="tablewrap"><table><thead><tr><th>方法（同步长）</th><th>质心误差</th><th>ms / 步</th></tr></thead><tbody><tr><td><b>本方法</b></td><td><b><span data-num="n41d82765">0.79%</span></b></td><td><b><span data-num="n9152d9e5">14.5</span></b></td></tr><tr><td>IPC，原网格，默认 \(\hat d\)</td><td><span data-num="ndc54ebf5">1.00%</span></td><td><span data-num="ne59edaf1">221.6</span></td></tr><tr><td>IPC，原网格，\(\hat d/8\)</td><td><span data-num="nd7d996b1">0.13%</span></td><td><span data-num="n45a7894b">208.8</span></td></tr><tr><td>IPC，2 倍边长网格，默认 \(\hat d\)</td><td><span data-num="na7a2d196">1.18%</span></td><td><span data-num="ne26edb1a">69.6</span></td></tr><tr><td>IPC，2 倍边长网格，\(\hat d/8\)</td><td><span data-num="n7950f52a">0.19%</span></td><td><span data-num="n60c0efd9">69.4</span></td></tr><tr><td>IPC，3 倍边长网格，默认 \(\hat d\)</td><td><span data-num="n4b669d37">1.41%</span></td><td><span data-num="n7cd4a1a8">45.4</span></td></tr><tr><td>IPC，3 倍边长网格，\(\hat d/8\)</td><td><span data-num="nf9d38630">0.47%</span></td><td><span data-num="naa5616a9">47.6</span></td></tr></tbody></table></div>
-<div class="vgrid"><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_demo_cat3_spin_impact_gt_vs_ours.jpg" src="assets/videos/demo_cat3_spin_impact_gt_vs_ours.mp4"></video><figcaption>带自旋的斜向碰撞。</figcaption></figure><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_demo_cat2_stiffness_1000x.jpg" src="assets/videos/demo_cat2_stiffness_1000x.mp4"></video><figcaption>刚度比 1000 : 1。自左至右：参考解、本方法、水弹性模型。</figcaption></figure><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_demo_cat6_unseen_gear_torus_multizone.jpg" src="assets/videos/demo_cat6_unseen_gear_torus_multizone.mp4"></video><figcaption>六齿齿轮压软圆环，多齿同时接触。红色为接触区。</figcaption></figure><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_demo_cat2_mass_ratio_10x.jpg" src="assets/videos/demo_cat2_mass_ratio_10x.mp4"></video><figcaption>质量比 10 : 1。</figcaption></figure></div>
-<h3 id="s-d-2">2.2 摩擦</h3>
-<p>切向采用 IPC 的 \(C^1\) 光滑 Coulomb 势 [1]，法向力 \(\lambda_k\) 取自第 3 节的接触压力，\(u_k\) 为一步内的切向滑移：</p>
-\[ D(q)=\sum_k \mu\,\lambda_k\,f_0(\lVert u_k\rVert),\qquad f_0'(y)=\begin{cases} -\dfrac{y^2}{(\epsilon_v\Delta t)^2}+\dfrac{2y}{\epsilon_v\Delta t}, & y<\epsilon_v\Delta t\\[4pt] 1, & y\ge\epsilon_v\Delta t\end{cases} \]
-<p>\(\mu\) 为摩擦系数，\(\epsilon_v\) 为黏滑过渡速度。\(D\) 与同一接触岛内所有物体的增量势能联合做 Newton 求解，两体受力严格反对称。斜面测试的临界黏滑角误差为 <span data-num="na6ff8f3f">0.0005</span>°（理论值 <span data-num="nd7f868f2">16.70</span>°）。下表为鸭兔 45° 斜撞，\(\mu=0.3\)：</p>
-<div class="tablewrap"><table><thead><tr><th>设置</th><th>质心误差</th><th>姿态误差</th><th>切向速度误差 (m/s)</th><th>动能耗散（参考 <span data-num="n7f0a307b">15.16%</span>）</th></tr></thead><tbody><tr><td>无摩擦</td><td><span data-num="n9629288f">3.25%</span></td><td><span data-num="na94bda35">0.24°</span></td><td><span data-num="nca7811ab">0.089</span></td><td><span data-num="n84707e6d">7.76%</span></td></tr><tr><td><b>加入摩擦势</b></td><td><span data-num="nf0e012d4">2.02%</span></td><td><span data-num="n1f923504">0.06°</span></td><td><span data-num="nac28156f">0.018</span></td><td><span data-num="n138e9f5d">15.28%</span></td></tr></tbody></table></div>
-<div class="vgrid"><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_demo_cat3_oblique_45deg_impact.jpg" src="assets/videos/demo_cat3_oblique_45deg_impact.mp4"></video><figcaption>45° 斜撞。自左至右：参考解、本方法、水弹性模型。</figcaption></figure><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_w12_friction_tori.jpg" src="assets/videos/w12_friction_tori.mp4"></video><figcaption>两软圆环带摩擦斜撞，滑移后静止，μ = 0.6。</figcaption></figure><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_demo_cat3_friction_incline_coin_stack.jpg" src="assets/videos/demo_cat3_friction_incline_coin_stack.mp4"></video><figcaption>验证算例：斜面黏滑、旋转硬币、方块静堆。</figcaption></figure></div>
-<h3 id="s-d-3">2.3 多体堆叠：48 只软体兔子，94.9 万四面体</h3>
-<p>兔子落入窄盒，\(\mu=0.3\)，120 步。各接触对的二次规划在 GPU 上批量求解，再按接触连通分量组装 12N 自由度的 Newton 步。全程无单元翻转。</p>
-<div class="vgrid"><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_w12_bunnies48.jpg" src="assets/videos/w12_bunnies48.mp4"></video><figcaption>N = 48，94.9 万四面体。</figcaption></figure><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_w12_bunnies24.jpg" src="assets/videos/w12_bunnies24.mp4"></video><figcaption>N = 24，47.4 万四面体。</figcaption></figure></div>
-<div class="tablewrap"><table><thead><tr><th>兔子数</th><th>四面体数</th><th>最小 det A</th><th>本方法，平均 ms / 步</th><th>同网格同步长 IPC，平均 ms / 步</th></tr></thead><tbody><tr><td>4</td><td>79,056</td><td><span data-num="n8dd96cb2">0.991</span></td><td><span data-num="n21fe8a79">16.8</span></td><td><span data-num="nce24abd4">100.3</span></td></tr><tr><td>8</td><td>158,112</td><td><span data-num="n142e5f11">0.973</span></td><td><span data-num="n8c10c25c">32.7</span></td><td><span data-num="ncea14a24">149.1</span></td></tr><tr><td>12</td><td>237,168</td><td><span data-num="ncf92d2ff">0.963</span></td><td><span data-num="n47f91b68">76.7</span></td><td><span data-num="n5fca4291">240.1</span></td></tr><tr><td>24</td><td>474,336</td><td><span data-num="nbf06ca39">0.948</span></td><td><span data-num="n31ed437d">184.7</span></td><td><span data-num="n7e4586af">764.0</span></td></tr><tr><td>36</td><td>711,504</td><td><span data-num="naafebaaa">0.925</span></td><td><span data-num="n8382f07e">353.7</span></td><td><span data-num="n5955478b">1445.7</span></td></tr><tr><td>48</td><td>948,672</td><td><span data-num="n3dcfe948">0.902</span></td><td><span data-num="na005d824">459.4</span></td><td><span data-num="n2becbcaf">1241.9</span></td></tr></tbody></table></div>
-<p>N = 48 时堆的最高点为 <span data-num="n95ebaada">2.23</span> m，参考解 <span data-num="n221c3934">2.14</span> m；N = 24 时平均高度为 <span data-num="n1e1b1ba5">0.51</span> m，参考解 <span data-num="na7dafc89">0.57</span> m。</p>
-<p class="small muted">该组用时在较粗的接触网格（a/8）和人工阻尼下测得，两者已从统一版本中去除，需重测。统一版本目前只完成了球堆测试，没有速度优势（第 8 节）。</p>
-<h3 id="s-d-4">2.4 关节机构</h3>
-<p>设关节坐标为 \(\theta\)，第 \(i\) 个连杆的仿射位形为 \(q_i(\theta)\)。接触能量只依赖 \(q_i\)，关节力由链式法则得到，接触模型无需改动：</p>
-\[ \tau_c=-\sum_i\Big(\frac{\partial q_i}{\partial\theta}\Big)^{\!\top}\frac{\partial U_c}{\partial q_i} \]
-<figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_w12_gripper.jpg" src="assets/videos/w12_gripper.mp4"></video><figcaption>重力下两指夹取软圆环并提升，μ = 0.8，E = 10⁶ Pa。</figcaption></figure>
-<p>圆环的质心误差为 <span data-num="nd82347b4">2.62%</span>，最终提升高度 <span data-num="n26cad36a">2.79</span> m，参考解 <span data-num="nc1004c29">2.63</span> m。</p>
-<h3 id="s-d-5">2.5 蒙皮</h3>
-<p>蒙皮表面 \(x(X)=\sum_j w_j(X)\,(R_jX+t_j)\)，\(w_j\) 为骨骼权重。每步将变形后的表面送入第 3 节的接触求解，不需要重新计算蒙皮体的整体自由度。算例为三节手指按给定动作弯曲，压向软体兔子，比较下压阶段的竖直接触力。</p>
+<p>\(\hat d/8\) 的三种 IPC 设置误差更低，用时均在本方法的 3 倍以上。</p>
+<h3 id="s-d-5">2.2 蒙皮手指按压</h3>
+<p>蒙皮表面 \(x(X)=\sum_j w_j(X)\,(R_jX+t_j)\)，\(w_j\) 为骨骼权重。每步将变形后的表面送入第 3 节的接触求解，不需要改动接触模型。算例为三节手指按给定动作弯曲，压向软体兔子，比较下压阶段的竖直接触力。</p>
+<!--FINGER-->
 <figure><img src="assets/images/w12_finger.png" alt="蒙皮手指按压的误差与用时" loading="lazy"><figcaption>竖直力误差与每步用时。细、中、粗网格的目标边长依次为 1、2、3 倍；“距离 1/8”指激活距离为默认值的 1/8。</figcaption></figure>
 <div class="tablewrap"><table><thead><tr><th>方法</th><th>竖直力误差</th><th>ms / 步</th></tr></thead><tbody><tr><td>本方法</td><td><span data-num="nc923d2ed">4.9%</span></td><td><span data-num="n020abda6">35</span></td></tr><tr><td>最快的 IPC（粗网格，默认 \(\hat d\)）</td><td><span data-num="nc636ea87">27.1%</span></td><td><span data-num="n28ceb735">49</span></td></tr><tr><td>误差最小的 IPC（原网格，\(\hat d/8\)）</td><td><span data-num="nd5edcdf7">12.9%</span></td><td><span data-num="n1c20f03f">210</span></td></tr></tbody></table></div>
-<p class="small muted">参考解重复计算之间的差异为 5% 至 8%，与本方法的误差相当，因此只能说明本方法更接近参考解。手指位姿预先给定，本方法的用时不含手指求解，IPC 的用时包含。该算例的渲染尚未完成。</p>
-<h3 id="s-d-6">2.6 局部变形与振动</h3>
-<p>软体兔子落地后耳朵摆动。仅用仿射自由度时，耳尖位移误差为 <span data-num="n6933a7d7">53.6%</span>；加入振动模态并随模态修正转动后为 <span data-num="nbdadaa46">29.9%</span>，峰值误差 <span data-num="n2a048048">12.5%</span>。</p>
-<figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_w12_ear.jpg" src="assets/videos/w12_ear.mp4"></video><figcaption>兔子落地与耳朵摆动，19,764 个四面体。</figcaption></figure>
-<div class="vgrid"><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_demo_cat5_local_indentation_heatmap.jpg" src="assets/videos/demo_cat5_local_indentation_heatmap.mp4"></video><figcaption>表面局部压陷（左）与相对参考解的误差（右）。</figcaption></figure><figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_demo_cat7_highspeed_thin_plate_anti_tunneling.jpg" src="assets/videos/demo_cat7_highspeed_thin_plate_anti_tunneling.mp4"></video><figcaption>20 m/s 的球撞 4 cm 薄板。左：无内核势垒，穿过；右：内核势垒与连续碰撞检测，不穿透，但回弹轨迹误差仍大。</figcaption></figure></div>
-<p class="small muted">2.2 至 2.4 节、2.6 节和本节的演示来自本阶段较早的版本（含当时的神经修正），尚未用最终版本重跑。2.1 节的表格与 2.5 节为最终版本的结果。</p></section><section><h2 id="s-1">3. 方法</h2><figure><img src="assets/images/w12_pipeline.png" alt="单步计算流程" loading="lazy"><figcaption>单步计算流程。压力、能量和广义力由同一个二次规划给出，因此力是能量的精确梯度。</figcaption></figure>
+<p class="small muted">参考解重复计算之间的差异为 5% 至 8%，与本方法的误差相当，因此只能说明本方法更接近参考解。手指位姿预先给定，本方法的用时不含手指求解，IPC 的用时包含。</p></section><section><h2 id="s-1">3. 方法</h2><figure><img src="assets/images/w12_pipeline.png" alt="单步计算流程" loading="lazy"><figcaption>单步计算流程。压力、能量和广义力由同一个二次规划给出，因此力是能量的精确梯度。</figcaption></figure>
 <h3 id="s-1-1">3.1 降阶坐标与静态凝聚</h3>
 <p>物体 \(b\) 的位形取 \(x = A_b X + t_b + u\)，其中 \(q_b=(A_b,t_b)\in\mathbb{R}^{12}\)，\(u\) 为与仿射运动正交的局部弹性位移（\(G u=0\)）。接触时间远长于局部弹性波的传播时间时，\(u\) 可视为准静态，并按给定的 \(q\) 消去 [2]：</p>
 \[ U_c(q)=\min_{u}\;\tfrac12\,u^{\top}K u\quad \text{s.t.}\quad Gu=0,\;\; w(q)-B^{\top}u\le 0 \]
@@ -248,7 +227,13 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <h3 id="s-1-6">3.6 时间积分</h3>
 <p>每步求解 12 自由度的增量势能，\(\hat q\) 为 BDF2 预测，\(\mathcal{M}\) 为仿射质量矩阵：</p>
 \[ q^{n+1}=\arg\min_q\;\tfrac{\kappa}{2}\lVert q-\hat q\rVert^2_{\mathcal{M}}+V\Big[\tfrac{\mu}{2}(\lVert A\rVert_F^2-3)-\mu\ln J+\tfrac{\lambda}{2}\ln^2\!J\Big]+\tfrac12\,\epsilon^{\top}\Delta K\,\epsilon+\widetilde U_c(q)-f_{\mathrm{ext}}^{\top}q \]
-<p>\(J=\det A\)，\(\Delta K\) 为振动模态与仿射应变 \(\epsilon\) 的刚度耦合。\(\widetilde U_c\) 是 \(U_c\) 在外推位姿 \(q^*=q^n+\Delta t(\tfrac32 v^n-\tfrac12 v^{n-1})\) 处的单侧二次近似，因此每步只求解一次接触问题，属于线性隐式 BDF2 [12]。线搜索保证 \(J>0\)。</p></section><section><h2 id="s-set">4. 实验设置</h2>
+<p>\(J=\det A\)，\(\Delta K\) 为振动模态与仿射应变 \(\epsilon\) 的刚度耦合。\(\widetilde U_c\) 是 \(U_c\) 在外推位姿 \(q^*=q^n+\Delta t(\tfrac32 v^n-\tfrac12 v^{n-1})\) 处的单侧二次近似，因此每步只求解一次接触问题，属于线性隐式 BDF2 [12]。线搜索保证 \(J>0\)。</p>
+<h3 id="s-1-7">3.7 摩擦与关节</h3>
+<p>摩擦采用 IPC 的 \(C^1\) 光滑 Coulomb 势 [1]。法向力 \(\lambda_k\) 取自接触压力，\(u_k\) 为一步内的切向滑移，\(\mu_f\) 为摩擦系数，\(\epsilon_v\) 为黏滑过渡速度：</p>
+\[ D(q)=\sum_k \mu_f\,\lambda_k\,f_0(\lVert u_k\rVert),\qquad f_0'(y)=\begin{cases} -\dfrac{y^2}{(\epsilon_v\Delta t)^2}+\dfrac{2y}{\epsilon_v\Delta t}, & y<\epsilon_v\Delta t\\[4pt] 1, & y\ge\epsilon_v\Delta t\end{cases} \]
+<p>关节机构以关节坐标 \(\theta\) 参数化连杆位形 \(q_i(\theta)\)，关节力由链式法则得到：</p>
+\[ \tau_c=-\sum_i\Big(\frac{\partial q_i}{\partial\theta}\Big)^{\!\top}\frac{\partial U_c}{\partial q_i} \]
+<p>以上为实现所用的公式，尚无最终版本的定量结果。</p></section><section><h2 id="s-set">4. 实验设置</h2>
 <p>所有物体 \(\nu=0.30\)，\(\rho=100\ \mathrm{kg/m^3}\)，球半径 0.5 m。斜向落地场景含重力，其余无重力；均无摩擦。</p><div class="tablewrap"><table><thead><tr><th>场景</th><th>四面体数</th><th>E (Pa)</th><th>初速度 (m/s)</th><th>Δt (ms)</th><th>步数</th></tr></thead><tbody><tr><td>球，0.25 m/s</td><td>2 × 10,368</td><td>2×10<sup>4</sup></td><td>0.25</td><td>5</td><td>120</td></tr><tr><td>球，0.5 m/s</td><td>2 × 10,368</td><td>2×10<sup>4</sup></td><td>0.5</td><td>5</td><td>120</td></tr><tr><td>球，1 m/s</td><td>2 × 10,368</td><td>2×10<sup>4</sup></td><td>1</td><td>5</td><td>110</td></tr><tr><td>球，2 m/s</td><td>2 × 10,368</td><td>2×10<sup>4</sup></td><td>2</td><td>5</td><td>100</td></tr><tr><td>两球正碰</td><td>2 × 10,368</td><td>5×10<sup>4</sup></td><td>1</td><td>5</td><td>80</td></tr><tr><td>球斜向落地</td><td>10,368</td><td>1×10<sup>5</sup></td><td>(1.5, −1.8)</td><td>5</td><td>105</td></tr><tr><td>鸭兔碰撞</td><td>242,980 + 347,833</td><td>1×10<sup>5</sup></td><td>1.5</td><td>15</td><td>90</td></tr><tr><td>圆环对圆环</td><td>2 × 6,048</td><td>5×10<sup>5</sup></td><td>1</td><td>10</td><td>45</td></tr></tbody></table></div>
 <p><b>误差。</b>两物体质心位移的时空相对 \(L_2\) 误差，\(x_c\) 相对各自初始位置：</p>
 \[ e=\Big(\sum_{n,b}\lVert x^{n}_{c,b}-x^{n,\mathrm{ref}}_{c,b}\rVert^2\Big)^{1/2}\Big/\Big(\sum_{n,b}\lVert x^{n,\mathrm{ref}}_{c,b}\rVert^2\Big)^{1/2} \]
@@ -304,7 +289,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <li><b>大幅局部变形。</b>例如耳朵的大角度弯曲，超出当前自由度的表达范围。</li>
 <li><b>自碰撞。</b>目前使用单独的简化接触公式，尚未接入第 3 节的求解。</li>
 </ul>
-<figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_w12_slender.jpg" src="assets/videos/w12_slender.mp4"></video><figcaption>失败案例：长细比 12.5 的软梁搭在圆环上。参考解中梁随圆环弯曲，本方法的梁保持平直。</figcaption></figure></section><section><h2 id="s-8b">9. 后续工作</h2>
+<figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_w12_slender.jpg" src="assets/videos/w12_slender.mp4"></video><figcaption>失败案例：长细比 12.5 的软梁搭在圆环上。参考解中梁随圆环弯曲，本方法的梁保持平直。该段由较早版本录制，仅用于说明仿射自由度不含弯曲。</figcaption></figure></section><section><h2 id="s-8b">9. 后续工作</h2>
 <ol>
 <li><b>神经修正：</b>以与材料无关的几何修正为预测量；构建 8 类形状两两组合的数据集，共 288 对、每对 4 种材料和 6 档压深，合计 6,912 条；逐项消融输入特征。</li>
 <li><b>对比：</b>Romero 等 [13] 的学习型接触修正。</li>
