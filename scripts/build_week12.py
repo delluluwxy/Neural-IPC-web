@@ -258,7 +258,7 @@ def body():
 <figcaption>整段力的相对误差：我们 {N((*T, 'ours'), 1, '%')}，同样网格的 IPC（默认距离）{N((*T, 'libuipc_same_mesh_default', 1), 1, '%')}，网格粗 3 倍的 IPC {N((*T, 'libuipc_coarse_3x', 0), 1, '%')}。把 IPC 的距离缩到 1/8 以后是 {N((*T, 'libuipc_same_mesh_dhat8', 2), 1, '%')}，比我们准。</figcaption></figure>"""),
 ("s-8", "9. 哪里不行", f"""
 <ul>
-<li><b>圆环撞圆环：</b>刚碰上时接触是很细的一整圈，程序在同一处重复铺了很多格子，整场平均被这几步拖慢到 {ms((R, dk, 'torus_vib'))} 毫秒，同网格的 IPC 只要 {ms((R, dk, 'torus_12_8'))} 毫秒，误差也接近。</li>
+<li><b>圆环撞圆环：</b>刚碰上时接触是很细的一整圈，程序在同一处重复铺了很多格子，整场平均被这几步拖慢到 {ms((R, dk, 'torus_vib'))} 毫秒，同网格的 IPC 只要 {ms((R, dk, "torus_12_8"))} 毫秒。误差也多半是 IPC 更小：步长减半以后是 {err((R, "r70_125_aligned_hdu", "torus_12_8_halfipc"))}，我们是 {err((R, dk, "torus_vib"))}。</li>
 <li><b>很多球堆在一起：</b>没有速度优势。32 个球，我们每步 {PL("ft", "all_ms")} 毫秒，误差 {PL("ft", "error_pct")}；同网格的 IPC 是 {PL("12_8", "all_ms")} 毫秒，{PL("12_8", "error_pct")}。</li>
 <li><b>细长的梁和杆：</b>误差比不过同样网格的 IPC。悬臂梁 {SL("sl1_cantilever_beam_p2")} 对 {SL("sl1_cantilever_beam_ipc")}，细长杆 {SL("sl11_ar7_transition_rod_p2")} 对 {SL("sl11_ar7_transition_rod_ipc")}。</li>
 <li><b>耳朵单独弯这种变形：</b>12 个数表示不了。</li>

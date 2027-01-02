@@ -252,7 +252,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <figure><video controls preload="metadata" playsinline poster="assets/images/w12_torus_press_poster.png" src="assets/videos/w12_torus_press.mp4"></video>
 <figcaption>整段力的相对误差：我们 <span data-num="n03f55b0e">4.3%</span>，同样网格的 IPC（默认距离）<span data-num="n8306b3f5">7.9%</span>，网格粗 3 倍的 IPC <span data-num="n5b633aae">21.7%</span>。把 IPC 的距离缩到 1/8 以后是 <span data-num="n2d7676f4">0.9%</span>，比我们准。</figcaption></figure></section><section><h2 id="s-8">9. 哪里不行</h2>
 <ul>
-<li><b>圆环撞圆环：</b>刚碰上时接触是很细的一整圈，程序在同一处重复铺了很多格子，整场平均被这几步拖慢到 <span data-num="n9b7f6fbc">56.6</span> 毫秒，同网格的 IPC 只要 <span data-num="n90639ba6">11.8</span> 毫秒，误差也接近。</li>
+<li><b>圆环撞圆环：</b>刚碰上时接触是很细的一整圈，程序在同一处重复铺了很多格子，整场平均被这几步拖慢到 <span data-num="n9b7f6fbc">56.6</span> 毫秒，同网格的 IPC 只要 <span data-num="n90639ba6">11.8</span> 毫秒。误差也多半是 IPC 更小：步长减半以后是 <span data-num="n1c11851e">0.22%</span>，我们是 <span data-num="ne3a1d8ad">1.19%</span>。</li>
 <li><b>很多球堆在一起：</b>没有速度优势。32 个球，我们每步 <span data-num="n07e79ab2">357</span> 毫秒，误差 <span data-num="n4e8881b2">4.0%</span>；同网格的 IPC 是 <span data-num="n985410c2">165</span> 毫秒，<span data-num="n164b4682">3.6%</span>。</li>
 <li><b>细长的梁和杆：</b>误差比不过同样网格的 IPC。悬臂梁 <span data-num="na8abb63a">21.1%</span> 对 <span data-num="na1242a76">11.8%</span>，细长杆 <span data-num="nd24d84ee">10.5%</span> 对 <span data-num="ncfc00449">3.5%</span>。</li>
 <li><b>耳朵单独弯这种变形：</b>12 个数表示不了。</li>
