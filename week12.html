@@ -165,7 +165,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
     <details id="contents" open>
       <summary>本页目录</summary>
       <nav aria-label="章节目录">
-<a class="toc-level-2" href="#s-0">1. 本周结论</a><a class="toc-level-2" href="#s-1">2. 方法</a><a class="toc-level-2" href="#s-2">3. 八个碰撞场景</a><a class="toc-level-2" href="#s-3">4. 换材料</a><a class="toc-level-2" href="#s-4">5. 和其他方法比误差</a><a class="toc-level-2" href="#s-5">6. 手指压兔子</a><a class="toc-level-2" href="#s-6">7. 网络：量一种材料，推到别的材料</a><a class="toc-level-2" href="#s-7">8. 演示：慢慢压扁一个圆环</a><a class="toc-level-2" href="#s-8">9. 哪里不行</a><a class="toc-level-2" href="#s-8b">10. 接下来做什么</a><a class="toc-level-2" href="#s-9">参考文献</a>
+<a class="toc-level-2" href="#s-0">1. 本周结论</a><a class="toc-level-2" href="#s-1">2. 方法</a><a class="toc-level-2" href="#s-2">3. 八个碰撞场景</a><a class="toc-level-2" href="#s-3">4. 换材料</a><a class="toc-level-2" href="#s-4">5. 和其他方法比误差</a><a class="toc-level-2" href="#s-5">6. 手指压兔子</a><a class="toc-level-2" href="#s-6">7. 网络：量一种材料，推到别的材料</a><a class="toc-level-2" href="#s-7">8. 演示：慢慢压扁一个圆环</a><a class="toc-level-2" href="#s-8">9. 哪里不行</a><a class="toc-level-2" href="#s-8b">10. 接下来做什么</a><a class="toc-level-2" href="#s-8c">11. 这两周还试过的</a><a class="toc-level-2" href="#s-9">参考文献</a>
       </nav>
     </details>
   </aside>
@@ -200,7 +200,14 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <h3 id="s-1-3">2.3 撞完以后的振动</h3>
 <p>撞击会让物体自己晃起来，带走一部分能量。只用 12 个数的话，这份能量没处放，物体会弹得太快。所以再加若干个振动形状。它们是整张网格的固有振动，并且要求不包含那 12 个数已经能表示的运动，避免同一件事算两遍：</p>
 \[ K\,\psi_k = \omega_k^2\, M\,\psi_k, \qquad G\,\psi_k = 0 \]
-<p>\(K\) 是刚度矩阵，\(M\) 是质量矩阵，\(\omega_k\) 是第 \(k\) 个形状的振动快慢，\(G\psi_k=0\) 就是“不包含那 12 个数”的条件。</p></section><section><h2 id="s-2">3. 八个碰撞场景</h2>
+<p>\(K\) 是刚度矩阵，\(M\) 是质量矩阵，\(\omega_k\) 是第 \(k\) 个形状的振动快慢，\(G\psi_k=0\) 就是“不包含那 12 个数”的条件。</p>
+<h3 id="s-1-4">2.4 小方格多大：跟着接触面走</h3>
+<p>接触面刚碰上时很小，压深了会变大，所以方格的边长 \(h\) 不固定，每个接触区自己定：</p>
+\[ h \;=\; \min\Big( \frac{a}{16},\; \frac{e_{\min}}{2} \Big) \]
+<p>\(a\) 是受压区域的半径，\(e_{\min}\) 是两个物体里较小的平均表面边长。先猜一个 \(h\) 求解，量出 \(a\)，再更新 \(h\)，直到几乎不变。所有场景用同一条规则，不按场景调。</p>
+<h3 id="s-1-5">2.5 走一步和提速</h3>
+<p>时间推进用二阶的 BDF2。它用前两步的位置来推下一步，比一阶方法少丢能量。标准答案用的也是 BDF2，这样比的是方法本身，不是时间推进的差别。</p>
+<p>接触这一段搬到了显卡和 C++ 上：找重叠、量深度、解压力、求力都在显卡上做，多个接触区一起算，上一步的结果留给下一步当起点。</p></section><section><h2 id="s-2">3. 八个碰撞场景</h2>
 <p>每个场景里，同一张显卡上轮流跑我们和 IPC。IPC 试了三种网格、两种“隔多远开始互相推”的距离、两种步长，一共 12 种设置。误差是物体中心位移和标准答案的相对差（L2 范数），时间是整场平均每步的毫秒数。</p>
 <figure><img src="assets/images/w12_eight_scenes.png" alt="八个场景的误差和时间散点图" loading="lazy"><figcaption>越靠左下角越好。绿色区域是“比我们又快又准”，里面出现蓝点，就说明有一种 IPC 两样都赢。八张图里只有圆环那张有。横轴纵轴都是对数刻度。</figcaption></figure>
 <div class="tablewrap"><table><thead><tr><th>场景</th><th>我们：误差 / 毫秒</th><th>最准的 IPC</th><th>最快的 IPC</th></tr></thead><tbody><tr><td>球，0.25 米每秒</td><td class=good><span data-num="n90958f6b">0.95%</span> / <span data-num="ne1fd948a">11.8</span></td><td><span data-num="n8ad22c59">1.39%</span> / <span data-num="n02706c0b">14.4</span></td><td><span data-num="nfdce3ba9">15.67%</span> / <span data-num="nd5fd60d3">7.9</span></td></tr><tr><td>球，0.5 米每秒</td><td class=good><span data-num="nd4a25e33">0.55%</span> / <span data-num="n2de511c2">10.8</span></td><td><span data-num="n8d3b74f3">1.33%</span> / <span data-num="na950dcf3">10.4</span></td><td><span data-num="n37d865de">7.99%</span> / <span data-num="nf974b68d">8.0</span></td></tr><tr><td>球，1 米每秒</td><td class=good><span data-num="n87d53be7">0.20%</span> / <span data-num="n6f438d1d">10.7</span></td><td><span data-num="n502bd5ae">0.99%</span> / <span data-num="n2967eca1">19.8</span></td><td><span data-num="na7fbe1cd">1.94%</span> / <span data-num="ncbad4bd4">8.4</span></td></tr><tr><td>球，2 米每秒</td><td class=good><span data-num="n3bfbac96">0.25%</span> / <span data-num="n888e08fc">9.7</span></td><td><span data-num="n8b3e45bc">0.96%</span> / <span data-num="n812652ad">24.3</span></td><td><span data-num="n1e4bb544">3.28%</span> / <span data-num="n855657c0">10.5</span></td></tr><tr><td>两球正碰</td><td class=good><span data-num="n0a284ffd">0.86%</span> / <span data-num="nccce678f">9.1</span></td><td><span data-num="nc150d4a9">3.01%</span> / <span data-num="n2fcabd31">23.5</span></td><td><span data-num="n66acd453">5.48%</span> / <span data-num="n72256054">9.7</span></td></tr><tr><td>球斜着落地</td><td class=good><span data-num="n49881822">0.25%</span> / <span data-num="nf4fd4d45">4.4</span></td><td><span data-num="ndc79b936">0.44%</span> / <span data-num="n58f4ae1c">11.7</span></td><td><span data-num="nf8c50c37">1.50%</span> / <span data-num="nc85497be">7.1</span></td></tr><tr><td>鸭子撞兔子</td><td class=good><span data-num="n41d82765">0.79%</span> / <span data-num="n9152d9e5">14.5</span></td><td><span data-num="nd7d996b1">0.13%</span> / <span data-num="n45a7894b">208.8</span></td><td><span data-num="n4b669d37">1.41%</span> / <span data-num="n7cd4a1a8">45.4</span></td></tr><tr><td>圆环撞圆环</td><td class=good><span data-num="ne3a1d8ad">1.19%</span> / <span data-num="n9b7f6fbc">56.6</span></td><td><span data-num="nf29b01fd">1.38%</span> / <span data-num="n90639ba6">11.8</span></td><td><span data-num="n28406e02">5.25%</span> / <span data-num="n55bab954">9.1</span></td></tr></tbody></table></div>
@@ -249,13 +256,28 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <li><b>很多球堆在一起：</b>没有速度优势。32 个球，我们每步 <span data-num="n07e79ab2">357</span> 毫秒，误差 <span data-num="n4e8881b2">4.0%</span>；同网格的 IPC 是 <span data-num="n985410c2">165</span> 毫秒，<span data-num="n164b4682">3.6%</span>。</li>
 <li><b>细长的梁和杆：</b>误差比不过同样网格的 IPC。悬臂梁 <span data-num="na8abb63a">21.1%</span> 对 <span data-num="na1242a76">11.8%</span>，细长杆 <span data-num="nd24d84ee">10.5%</span> 对 <span data-num="ncfc00449">3.5%</span>。</li>
 <li><b>耳朵单独弯这种变形：</b>12 个数表示不了。</li>
-</ul></section><section><h2 id="s-8b">10. 接下来做什么</h2>
+</ul>
+<figure><video controls preload="metadata" playsinline src="assets/videos/c4_limitations_slender_beam_rest_1229.mp4"></video>
+<figcaption>典型的失败：细长梁搭在圆环上。左边标准答案里，梁顺着圆环弯下去；右边是我们，梁一直是直的，因为 12 个数里没有“弯曲”。这段是较早的版本录的，弯不下去的原因现在还在。</figcaption></figure></section><section><h2 id="s-8b">10. 接下来做什么</h2>
 <ol>
 <li><b>网络：</b>先定预测什么，再选输入，每个输入都要有公式、出处和实验。数据集按 8 类形状两两搭配，288 对，每对 4 种材料、6 档压深，共 6912 条。最后逐项消融。</li>
 <li><b>和 Romero 等人 2021 年的工作 [6] 比：</b>它也用网络修正接触，和我们最像。</li>
 <li><b>提速：</b>先解决圆环刚碰上的那一步，再做很多物体。</li>
 <li><b>大变形：</b>给物体加更多能单独弯的部分。</li>
-</ol></section><section><h2 id="s-9">参考文献</h2>
+</ol></section><section><h2 id="s-8c">11. 这两周还试过的</h2>
+<p>下面这些做过，但没有放进前面的主要结果，数字也不在这里引用。</p>
+<ul>
+<li><b>摩擦：</b>按 IPC 的光滑摩擦公式做了，能算斜面、斜撞和堆叠。主要结果先不带摩擦，把法向接触讲清楚。</li>
+<li><b>很多兔子落进盒子：</b>能跑到 48 只。早先测的加速倍数没有和 IPC 对齐步长和误差，不再引用。</li>
+<li><b>机械手夹取：</b>两指夹起圆环并提起来，在有重力的情况下能做到。</li>
+<li><b>蒙皮肢体和自己碰自己：</b>早先的版本用的是另一套简化的接触公式，不算我们的方法。现在只有第 6 节的手指压兔子用了主方法，自己碰自己还没接进来。</li>
+<li><b>高速撞薄板：</b>在物体内部加一个不许碰到的核心，球不会再穿过薄板，但弹开后的位置还差得远。</li>
+<li><b>表面凹坑的样子：</b>加了沿表面方向的变形，能画出凹坑。和标准答案相比还不够准，还要改。</li>
+<li><b>别的材料：</b>越拉越硬、会慢慢回弹、各方向软硬不同这三类，都写了公式并单独试过，没有接进碰撞结果。</li>
+<li><b>早先几版网络：</b>有的直接给能量乘一个数，有的给每个小方格一个倍率。碰撞里的好处不稳定，所以现在改成修正柔度。</li>
+</ul>
+<figure><video controls preload="metadata" playsinline src="assets/videos/c4_articulated_gripper_torus_1229.mp4"></video>
+<figcaption>机械手夹起圆环。左边是标准答案，右边是我们。这是较早的版本，带摩擦，只说明功能能跑通，画面上的毫秒数不当作速度结果。</figcaption></figure></section><section><h2 id="s-9">参考文献</h2>
 <ol>
 <li>M. Li et al. Incremental Potential Contact: Intersection- and Inversion-free, Large-Deformation Dynamics. <i>ACM Transactions on Graphics</i> 39(4), 2020.</li>
 <li>R. J. Guyan. Reduction of Stiffness and Mass Matrices. <i>AIAA Journal</i> 3(2), 1965.</li>
