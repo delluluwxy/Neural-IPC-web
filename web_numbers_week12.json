@@ -1,7 +1,7 @@
 {
  "source": "neuralipc_clean branch hdu/results, commit 44e713e9, results/ablations/r70_final_aligned_hdu.json",
  "method_commit": "ae1c41f2",
- "sha256": "67c91fa5d713942448d0ee506589b2a49649f481ae41a7c9753a2d3336531c19",
+ "sha256": "b6af4557a407d8eac1cc7018c61bac09a262e7bc84f6b9a4a9e70d59739aaad6",
  "entries": {
   "n90958f6b": {
    "value": 0.9506768845379862,
@@ -2659,6 +2659,105 @@
     "duck",
     "6_8",
     "dv_pct"
+   ]
+  },
+  "nc5237c59": {
+   "value": 161.4,
+   "display": "161.4",
+   "path": [
+    "local_deformation",
+    "duck",
+    "ref_rms_mm"
+   ]
+  },
+  "n058e364e": {
+   "value": 146.7,
+   "display": "146.7",
+   "path": [
+    "local_deformation",
+    "duck",
+    "ours_rms_mm"
+   ]
+  },
+  "nf7065256": {
+   "value": 35.5,
+   "display": "35.5",
+   "path": [
+    "local_deformation",
+    "duck",
+    "err_rms_mm"
+   ]
+  },
+  "ncfa8e335": {
+   "value": 0.978,
+   "display": "0.978",
+   "path": [
+    "local_deformation",
+    "duck",
+    "corr"
+   ]
+  },
+  "n4990b72c": {
+   "value": 39.4,
+   "display": "39.4",
+   "path": [
+    "local_deformation",
+    "duck",
+    "world_err_mm"
+   ]
+  },
+  "n65e826f5": {
+   "value": 32.6,
+   "display": "32.6",
+   "path": [
+    "local_deformation",
+    "bunny",
+    "ref_rms_mm"
+   ]
+  },
+  "nfc4ef3e9": {
+   "value": 35.6,
+   "display": "35.6",
+   "path": [
+    "local_deformation",
+    "bunny",
+    "ours_rms_mm"
+   ]
+  },
+  "n74d1500f": {
+   "value": 11.7,
+   "display": "11.7",
+   "path": [
+    "local_deformation",
+    "bunny",
+    "err_rms_mm"
+   ]
+  },
+  "n5fdbab5c": {
+   "value": 0.944,
+   "display": "0.944",
+   "path": [
+    "local_deformation",
+    "bunny",
+    "corr"
+   ]
+  },
+  "n273d2d75": {
+   "value": 13.1,
+   "display": "13.1",
+   "path": [
+    "local_deformation",
+    "bunny",
+    "world_err_mm"
+   ]
+  },
+  "n654f6341": {
+   "value": 0.808,
+   "display": "0.81",
+   "path": [
+    "local_deformation",
+    "bunny",
+    "corr_060"
    ]
   },
   "n83601c50": {

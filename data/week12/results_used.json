@@ -3254,5 +3254,23 @@
     0.1764334386745296
    ]
   ]
+ },
+ "local_deformation": {
+  "source": "clean repo hdu/results 08091412: results/ablations/r70_205_A_*_hdu.npz (ours, vibration modes, dt 0.015 s) against r70_202_*_hdu.npz (reference, dt 0.00375 s, d_hat/8); area-weighted over all surface vertices at t = 0.90 s; local part = displacement minus its best affine fit",
+  "duck": {
+   "ref_rms_mm": 161.4,
+   "ours_rms_mm": 146.7,
+   "err_rms_mm": 35.5,
+   "corr": 0.978,
+   "world_err_mm": 39.4
+  },
+  "bunny": {
+   "ref_rms_mm": 32.6,
+   "ours_rms_mm": 35.6,
+   "err_rms_mm": 11.7,
+   "corr": 0.944,
+   "world_err_mm": 13.1,
+   "corr_060": 0.808
+  }
  }
 }
