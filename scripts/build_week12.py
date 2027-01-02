@@ -130,7 +130,7 @@ def FT(k):
 
 
 def vid(f, cap):
-    return f'<figure><video controls preload="none" playsinline poster="assets/images/poster_{f}.jpg" src="assets/videos/{f}.mp4"></video><figcaption>{cap}</figcaption></figure>'
+    return f'<figure><video controls autoplay muted loop preload="metadata" playsinline poster="assets/images/poster_{f}.jpg" src="assets/videos/{f}.mp4"></video><figcaption>{cap}</figcaption></figure>'
 
 
 def body():
@@ -197,7 +197,7 @@ def body():
 ("s-demo", "2. 复杂场景", f"""
 <p>本节给出大网格、摩擦、多体、关节和蒙皮场景，受控的定量基准见第 5 节。除特别说明外，演示左侧为全网格 IPC 参考解，右侧为本方法。</p>
 <h3 id="s-d-1">2.1 大网格非凸碰撞：59.1 万四面体</h3>
-<p>鸭（24.3 万）与兔（34.8 万）以 1.5 m/s 相撞。接触面非凸，含多个同时受力的接触区。在线计算只涉及表面接触单元和少量广义坐标，用时基本不随体网格规模增长。</p>
+<p>鸭（24.3 万）与兔（34.8 万）以 1.5 m/s 相撞。接触面非凸，含多个同时受力的接触区。在线计算只涉及表面接触单元和少量广义坐标，不求解体网格。</p>
 {vid("demo_cat1_duck_bunny_330step_long_horizon", "鸭兔碰撞全过程，330 步：压缩、分离、回弹。")}
 {table(["方法（同步长）", "质心误差", "ms / 步"], duckrows)}
 {grid(vid("demo_cat3_spin_impact_gt_vs_ours", "带自旋的斜向碰撞。"), vid("demo_cat2_stiffness_1000x", "刚度比 1000 : 1。自左至右：参考解、本方法、水弹性模型。"),
