@@ -165,7 +165,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
     <details id="contents" open>
       <summary>本页目录</summary>
       <nav aria-label="章节目录">
-<a class="toc-level-2" href="#s-0">1. 本周结论</a><a class="toc-level-2" href="#s-1">2. 方法</a><a class="toc-level-2" href="#s-2">3. 八个碰撞场景</a><a class="toc-level-2" href="#s-3">4. 换材料</a><a class="toc-level-2" href="#s-4">5. 和其他方法比误差</a><a class="toc-level-2" href="#s-5">6. 手指压兔子</a><a class="toc-level-2" href="#s-6">7. 网络：量一种材料，推到别的材料</a><a class="toc-level-2" href="#s-7">8. 演示：慢慢压扁一个圆环</a><a class="toc-level-2" href="#s-8">9. 哪里不行</a><a class="toc-level-2" href="#s-9">参考文献</a>
+<a class="toc-level-2" href="#s-0">1. 本周结论</a><a class="toc-level-2" href="#s-1">2. 方法</a><a class="toc-level-2" href="#s-2">3. 八个碰撞场景</a><a class="toc-level-2" href="#s-3">4. 换材料</a><a class="toc-level-2" href="#s-4">5. 和其他方法比误差</a><a class="toc-level-2" href="#s-5">6. 手指压兔子</a><a class="toc-level-2" href="#s-6">7. 网络：量一种材料，推到别的材料</a><a class="toc-level-2" href="#s-7">8. 演示：慢慢压扁一个圆环</a><a class="toc-level-2" href="#s-8">9. 哪里不行</a><a class="toc-level-2" href="#s-8b">10. 接下来做什么</a><a class="toc-level-2" href="#s-9">参考文献</a>
       </nav>
     </details>
   </aside>
@@ -176,13 +176,14 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <header class="top"><h1>Neural-IPC 周汇报 · Week 12–13</h1>
 <p class="summary">两个软物体相撞：每个物体十几到几十个变量，和完整软体仿真比速度、比误差。</p></header>
 <section><h2 id="s-0">1. 本周结论</h2>
-<p class="lead"><b>两个软物体相撞，每个物体只用十几到几十个变量，就能算得又快又准。</b>八个碰撞场景里有七个，试过的 IPC 设置没有一种能同时比我们快、又比我们准。例外是圆环撞圆环，那一场我们更慢。</p>
+<p class="lead"><b>两个软物体相撞，每个物体只用十几到几十个变量，就能算得又快又准。</b>八个碰撞场景里有七个，试过的 IPC 设置没有一种能同时比我们快、又比我们准。例外是圆环撞圆环，那一场我们更慢，误差也多半更大。</p>
 <p>IPC（Incremental Potential Contact，增量势接触）是常用的软体仿真方法，特点是保证物体不互相穿透 [1]。它准，但每一步都要解整张网格，所以慢。本周拿它当主要对手，也拿它最细的网格、最小的步长当标准答案。</p>
 <ul>
 <li><b>碰撞：</b>鸭子撞兔子，误差 <span data-num="n41d82765">0.79%</span>，每步 <span data-num="n9152d9e5">14.5</span> 毫秒；最快的 IPC 是 <span data-num="n4b669d37">1.41%</span>，<span data-num="n7cd4a1a8">45.4</span> 毫秒。</li>
 <li><b>材料：</b>换成软、中、硬、难压缩四种材料，结论不变。</li>
-<li><b>网络：</b>同一对形状只量过一种材料，网络能帮着推到别的材料，能量误差中位数从 <span data-num="n569c3b49">8.4%</span> 降到 <span data-num="n9903a121">5.9%</span>。</li>
-</ul></section><section><h2 id="s-1">2. 方法</h2><figure><img src="assets/images/w12_pipeline.png" alt="方法流程：十二个数、找重叠格子、解压力、得到能量和力、更新运动和振动" loading="lazy"><figcaption>一步仿真的流程。绿色两步是方法的核心：接触压力、能量和力来自同一次求解，所以彼此对得上。</figcaption></figure>
+<li><b>网络：</b>同一对形状只量过一种材料，网络能帮着推到别的材料，能量误差中位数从 <span data-num="n569c3b49">8.4%</span> 降到 <span data-num="n9903a121">5.9%</span>。没见过的新形状还不行。</li>
+</ul>
+<p><b>为什么快：</b>IPC 每一步要解几百到几十万个小块，我们只解十几到几十个数，再加接触面上的压力。<b>有什么用：</b>变量少，但用的还是完整软体的弹性能量。机器人抓取、动画里有很多软物体时，都需要这种便宜又有物理依据的接触力。</p></section><section><h2 id="s-1">2. 方法</h2><figure><img src="assets/images/w12_pipeline.png" alt="方法流程：十二个数、找重叠格子、解压力、得到能量和力、更新运动和振动" loading="lazy"><figcaption>一步仿真的流程。绿色两步是方法的核心：接触压力、能量和力来自同一次求解，所以彼此对得上。</figcaption></figure>
 <h3 id="s-1-1">2.1 接触处的凹坑：先解掉，只留下能量</h3>
 <p>两个物体碰到的地方会凹下去一小块。这个小坑变形很快，可以当成每一刻都已经平衡，于是能提前解掉，只留下一份接触能量。这个做法叫<b>静态凝聚</b>，来自结构力学里消去内部变量的方法 [2]。</p>
 <p>把接触区切成小方格。每格先量出：如果两个物体都不变形，它们会重叠多深，记作 \(w\)。再求每格该有多大压力 \(p\)，才能刚好把重叠压平：</p>
@@ -204,13 +205,25 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <figure><img src="assets/images/w12_eight_scenes.png" alt="八个场景的误差和时间散点图" loading="lazy"><figcaption>越靠左下角越好。绿色区域是“比我们又快又准”，里面出现蓝点，就说明有一种 IPC 两样都赢。八张图里只有圆环那张有。横轴纵轴都是对数刻度。</figcaption></figure>
 <div class="tablewrap"><table><thead><tr><th>场景</th><th>我们：误差 / 毫秒</th><th>最准的 IPC</th><th>最快的 IPC</th></tr></thead><tbody><tr><td>球，0.25 米每秒</td><td class=good><span data-num="n90958f6b">0.95%</span> / <span data-num="ne1fd948a">11.8</span></td><td><span data-num="n8ad22c59">1.39%</span> / <span data-num="n02706c0b">14.4</span></td><td><span data-num="nfdce3ba9">15.67%</span> / <span data-num="nd5fd60d3">7.9</span></td></tr><tr><td>球，0.5 米每秒</td><td class=good><span data-num="nd4a25e33">0.55%</span> / <span data-num="n2de511c2">10.8</span></td><td><span data-num="n8d3b74f3">1.33%</span> / <span data-num="na950dcf3">10.4</span></td><td><span data-num="n37d865de">7.99%</span> / <span data-num="nf974b68d">8.0</span></td></tr><tr><td>球，1 米每秒</td><td class=good><span data-num="n87d53be7">0.20%</span> / <span data-num="n6f438d1d">10.7</span></td><td><span data-num="n502bd5ae">0.99%</span> / <span data-num="n2967eca1">19.8</span></td><td><span data-num="na7fbe1cd">1.94%</span> / <span data-num="ncbad4bd4">8.4</span></td></tr><tr><td>球，2 米每秒</td><td class=good><span data-num="n3bfbac96">0.25%</span> / <span data-num="n888e08fc">9.7</span></td><td><span data-num="n8b3e45bc">0.96%</span> / <span data-num="n812652ad">24.3</span></td><td><span data-num="n1e4bb544">3.28%</span> / <span data-num="n855657c0">10.5</span></td></tr><tr><td>两球正碰</td><td class=good><span data-num="n0a284ffd">0.86%</span> / <span data-num="nccce678f">9.1</span></td><td><span data-num="nc150d4a9">3.01%</span> / <span data-num="n2fcabd31">23.5</span></td><td><span data-num="n66acd453">5.48%</span> / <span data-num="n72256054">9.7</span></td></tr><tr><td>球斜着落地</td><td class=good><span data-num="n49881822">0.25%</span> / <span data-num="nf4fd4d45">4.4</span></td><td><span data-num="ndc79b936">0.44%</span> / <span data-num="n58f4ae1c">11.7</span></td><td><span data-num="nf8c50c37">1.50%</span> / <span data-num="nc85497be">7.1</span></td></tr><tr><td>鸭子撞兔子</td><td class=good><span data-num="n41d82765">0.79%</span> / <span data-num="n9152d9e5">14.5</span></td><td><span data-num="nd7d996b1">0.13%</span> / <span data-num="n45a7894b">208.8</span></td><td><span data-num="n4b669d37">1.41%</span> / <span data-num="n7cd4a1a8">45.4</span></td></tr><tr><td>圆环撞圆环</td><td class=good><span data-num="ne3a1d8ad">1.19%</span> / <span data-num="n9b7f6fbc">56.6</span></td><td><span data-num="nf29b01fd">1.38%</span> / <span data-num="n90639ba6">11.8</span></td><td><span data-num="n28406e02">5.25%</span> / <span data-num="n55bab954">9.1</span></td></tr></tbody></table></div>
 <p class="small muted">表里的 IPC 都和我们用同样的步长。0.25 米每秒那一场，换用网格较粗的标准答案时，最准的 IPC 会反过来比我们准一点，所以只说分不出谁更准；它更慢，结论不变。鸭子撞兔子那一场，有几种 IPC 比我们准，但用时都在我们的 3 倍以上。</p>
-<p class="concl">结论：八场里七场，没有一种 IPC 设置同时更快、更准。</p></section><section><h2 id="s-3">4. 换材料</h2>
+<p class="concl">结论：八场里七场，没有一种 IPC 设置同时更快、更准。</p>
+<h3 id="s-2-1">3.1 网格比我们更细的 IPC</h3>
+<p>六个球的场景又加测了更细的 IPC 网格。每格是误差 / 每步毫秒。</p>
+<div class="tablewrap"><table><thead><tr><th>场景</th><th>我们</th><th>更细的 IPC，默认距离</th><th>更细的 IPC，距离 1/8</th></tr></thead><tbody><tr><td>球，0.25 米每秒</td><td><span data-num="nd597d1f6">0.95%</span> / <span data-num="n77be0787">12.1</span></td><td><span data-num="n0075ac83">5.62%</span> / <span data-num="n7faa0c22">21.4</span></td><td><span data-num="nd3edb9c2">2.19%</span> / <span data-num="nc7371aaa">24.5</span></td></tr><tr><td>球，0.5 米每秒</td><td><span data-num="n22106dcd">0.55%</span> / <span data-num="n7e033d6d">10.6</span></td><td><span data-num="n32982724">2.60%</span> / <span data-num="n337b5dec">22.8</span></td><td><span data-num="n9ce2da54">0.98%</span> / <span data-num="n527c1659">28.3</span></td></tr><tr><td>球，1 米每秒</td><td><span data-num="n9fc98b78">0.20%</span> / <span data-num="n0ae043f8">10.9</span></td><td><span data-num="n781c8e32">1.64%</span> / <span data-num="nab5cb70b">27.4</span></td><td><span data-num="ne24ba8c5">0.71%</span> / <span data-num="ne60e3159">31.0</span></td></tr><tr><td>球，2 米每秒</td><td><span data-num="n9a9c4bb1">0.25%</span> / <span data-num="n5aee5b6e">9.5</span></td><td><span data-num="na78dd260">1.09%</span> / <span data-num="n4bbeed63">29.4</span></td><td><span data-num="n6cb8694f">0.56%</span> / <span data-num="n11893eb6">34.9</span></td></tr><tr><td>两球正碰</td><td><span data-num="n2f679ba6">0.86%</span> / <span data-num="n41ee1342">9.8</span></td><td><span data-num="n29ff35f8">4.07%</span> / <span data-num="n9682990d">28.3</span></td><td><span data-num="nb912b1a5">1.29%</span> / <span data-num="nc237e147">34.1</span></td></tr><tr><td>球斜着落地</td><td><span data-num="nd075f4f5">0.25%</span> / <span data-num="na79b480f">4.0</span></td><td><span data-num="n4f532498">0.34%</span> / <span data-num="n3cf985b8">16.3</span></td><td><span data-num="n69cd0327">0.28%</span> / <span data-num="n2f884d00">16.4</span></td></tr></tbody></table></div>
+<p class="small muted">这一批单独计时，所以我们的毫秒数和上面的表略有不同。“距离 1/8”指把 IPC 开始互相推的距离缩到默认值的八分之一。</p>
+<h3 id="s-2-2">3.2 标准答案可靠吗</h3>
+<p>标准答案也是算出来的，自己也有误差。所以每个场景都换了网格更细、或推开距离更小的标准答案，重新打分。七场的结论不变。圆环那一场，减半步长的 IPC 在每一份标准答案下都比我们准。两种方法的差距比标准答案自己的差还小时，只说“分不出”。</p></section><section><h2 id="s-3">4. 换材料</h2>
 <p>E 是杨氏模量，越大材料越硬。ν 是泊松比，表示压下去时往旁边鼓多少，越接近 0.5 越难压缩。四种材料用同一套程序和参数。</p>
 <div class="tablewrap"><table><thead><tr><th>材料</th><th>我们：误差 / 毫秒</th><th>最准的 IPC</th><th>最快的 IPC</th></tr></thead><tbody><tr><td>软（E = 5×10⁴ 帕，ν = 0.30）</td><td class=good><span data-num="n916f4b43">1.00%</span> / <span data-num="n1d50bd4d">7.4</span></td><td><span data-num="n47eca842">0.91%</span> / <span data-num="n8dbfc004">21.6</span></td><td><span data-num="n2a67114b">2.17%</span> / <span data-num="n1dc438b3">11.3</span></td></tr><tr><td>中（E = 10⁵ 帕，ν = 0.30）</td><td class=good><span data-num="n1ae9dc7f">1.31%</span> / <span data-num="n92d9a62b">7.0</span></td><td><span data-num="n71c7dbdf">2.14%</span> / <span data-num="n5b0d9bc0">15.1</span></td><td><span data-num="n42c5ebf5">4.10%</span> / <span data-num="nac9ee3be">11.1</span></td></tr><tr><td>硬（E = 10⁶ 帕，ν = 0.30）</td><td class=good><span data-num="n4cfb98c4">0.54%</span> / <span data-num="n90d954be">5.7</span></td><td><span data-num="n94478d40">0.71%</span> / <span data-num="n6d3a724f">15.6</span></td><td><span data-num="n19a0970d">17.32%</span> / <span data-num="n62d6b487">8.7</span></td></tr><tr><td>难压缩（E = 5×10⁴ 帕，ν = 0.45）</td><td class=good><span data-num="n3eb067da">1.02%</span> / <span data-num="ndb8b2d66">7.6</span></td><td><span data-num="n8b1cc7d5">1.58%</span> / <span data-num="ndb2ec8e5">23.3</span></td><td><span data-num="n530db41c">3.44%</span> / <span data-num="n7d002929">12.1</span></td></tr></tbody></table></div>
 <p class="concl">结论：四种材料下，和我们同样步长的 6 种 IPC 设置里，都没有一种同时更快、更准。</p></section><section><h2 id="s-4">5. 和其他方法比误差</h2>
 <p>下面这些方法都比完整软体仿真便宜，区别在于怎么看待接触处的变形。表里只比误差，越小越好。</p>
 <div class="tablewrap"><table><thead><tr><th>方法</th><th>怎么看物体</th><th>球，1 米每秒</th><th>两球正碰</th><th>鸭子撞兔子</th></tr></thead><tbody><tr><td>整体刚体</td><td>完全不变形</td><td><span data-num="n4fb70562">48.9%</span></td><td><span data-num="n0ef5bbc6">149.6%</span></td><td><span data-num="nf8ec6956">37.5%</span></td></tr><tr><td>仿射体（ABD）</td><td>只能整体压扁或拉长</td><td><span data-num="n74bea9ea">36.8%</span></td><td><span data-num="n752e5153">91.5%</span></td><td><span data-num="ne17ab829">25.4%</span></td></tr><tr><td>MuJoCo 刚体</td><td>完全不变形</td><td><span data-num="n62f9c614">27.5%</span></td><td><span data-num="n5e46d823">81.9%</span></td><td><span data-num="nba0fbef6">22.6%</span></td></tr><tr><td>Drake 水弹性（标定后）</td><td>刚体外加一层预设的压力场</td><td><span data-num="nd4360544">12.6%</span></td><td><span data-num="n0ea5a2d3">36.6%</span></td><td><span data-num="n412cf263">2.5%</span></td></tr><tr><td>Winkler 弹簧床</td><td>接触面是一排互不相连的弹簧</td><td><span data-num="n1a5b9e85">14.5%</span></td><td><span data-num="nb22567d6">36.2%</span></td><td><span data-num="nb7187a47">2.5%</span></td></tr><tr><td>Hertz 公式</td><td>两个球专用的解析公式</td><td><span data-num="n404bdd3c">7.1%</span></td><td><span data-num="n8f187e25">21.1%</span></td><td>不适用</td></tr><tr><td><b>我们</b></td><td>12 个数，加接触凹坑和振动</td><td><b><span data-num="n2035dbca">0.20%</span></b></td><td><b><span data-num="n6c31c9e2">0.86%</span></b></td><td><b><span data-num="n34a3228b">0.79%</span></b></td></tr></tbody></table></div>
-<p>ABD 和我们最像，也从 12 个数出发，差别就是接触处的凹坑和撞后的振动。误差超过 100%，表示位置偏差比物体自己走过的距离还大。Drake 的水弹性 [5] 事先用标准答案标定过刚度。</p></section><section><h2 id="s-5">6. 手指压兔子</h2>
+<p>ABD 和我们最像，也从 12 个数出发，差别就是接触处的凹坑和撞后的振动。误差超过 100%，表示位置偏差比物体自己走过的距离还大。Drake 的水弹性 [5] 事先用标准答案标定过刚度。</p>
+<h3 id="s-4-1">5.1 只算刚体不是更快吗</h3>
+<p>更快，但差很多。1 米每秒的球，整体刚体每步 <span data-num="n472ea37c">4.1</span> 毫秒，ABD 是 <span data-num="ne8a2dbf3">5.4</span> 毫秒，我们在同一批里是 <span data-num="n0728f819">11.9</span> 毫秒。软球相撞会贴在一起压一会儿才弹开，刚体一碰就弹开，所以位置一直对不上。就算反弹速度给得完全正确，理想刚体的误差也有 <span data-num="n1e6fcfab">81%</span>。</p>
+<p>这两个对手弹得也不够快。弹开后的速度和撞前的比，标准答案是 <span data-num="nfa01f2c1">0.99</span>，我们是 <span data-num="n0d5348cf">0.99</span>，整体刚体是 <span data-num="nce2079c5">0.64</span>，ABD 是 <span data-num="ncbc004ac">0.79</span>。</p>
+<h3 id="s-4-2">5.2 其他完整软体仿真</h3>
+<p>这几家也解整张网格。每家试了多种设置，表里取误差最小的那一种。只测了两场，没比速度。Newton 和 MuJoCo 的默认接触设置在这里不能用，用的是改过的。</p>
+<div class="tablewrap"><table><thead><tr><th>方法</th><th>球，1 米每秒</th><th>两球正碰</th></tr></thead><tbody><tr><td>Genesis</td><td><span data-num="nd4ac0055">0.46%</span></td><td><span data-num="n77f80851">1.68%</span></td></tr><tr><td>MuJoCo 软体</td><td><span data-num="n1d317fef">1.45%</span></td><td><span data-num="nb99ef698">13.40%</span></td></tr><tr><td>Newton</td><td><span data-num="n78b4398a">2.17%</span></td><td><span data-num="n0a1fa9d2">2.63%</span></td></tr><tr><td>Drake 可变形体</td><td><span data-num="nd39c51c2">4.94%</span></td><td><span data-num="ncb5f5e53">13.81%</span></td></tr><tr><td><b>我们</b></td><td><b><span data-num="n2035dbca">0.20%</span></b></td><td><b><span data-num="n6c31c9e2">0.86%</span></b></td></tr></tbody></table></div></section><section><h2 id="s-5">6. 手指压兔子</h2>
 <p>三节手指弯下来，压一只软兔子。手指表面随骨骼转动而变形，这叫<b>蒙皮</b>。接触用的还是第 2 节的同一个求解。比的是往下压那一段的竖直力。</p>
 <figure><img src="assets/images/w12_finger.png" alt="手指压兔子的误差和时间" loading="lazy"><figcaption>每个点是一种方法。“距离 1/8”指把 IPC 开始互相推的距离缩到默认值的八分之一。</figcaption></figure>
 <div class="tablewrap"><table><thead><tr><th>方法</th><th>竖直力误差</th><th>每步毫秒</th></tr></thead><tbody><tr><td>我们</td><td><span data-num="nc923d2ed">4.9%</span></td><td><span data-num="n020abda6">35</span></td></tr><tr><td>最快的 IPC（粗网格）</td><td><span data-num="nc636ea87">27.1%</span></td><td><span data-num="n28ceb735">49</span></td></tr><tr><td>最准的 IPC（细网格，距离 1/8）</td><td><span data-num="nd5edcdf7">12.9%</span></td><td><span data-num="n1c20f03f">210</span></td></tr></tbody></table></div>
@@ -218,22 +231,38 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <p>同一对形状换一种材料，接触能量会变。最简单的做法是查表：把量过的那种材料的修正倍数直接搬过来。网络在这个基础上再补一点。这里考的是量过一种材料的形状，换成另一种材料；一种材料都没量过的新形状不在这个测试里。</p>
 <figure><img src="assets/images/w12_network.png" alt="换材料时的能量误差，查表和网络对比" loading="lazy"><figcaption>能量误差的中位数，越小越好。</figcaption></figure>
 <div class="tablewrap"><table><thead><tr><th>形状</th><th>对数</th><th>查表，中位数</th><th>加网络，中位数</th><th>查表，最差一成的门槛</th><th>加网络，最差一成的门槛</th></tr></thead><tbody><tr><td>全部</td><td>59</td><td><span data-num="n569c3b49">8.4%</span></td><td><span data-num="n9903a121">5.9%</span></td><td><span data-num="n44f10075">34.0%</span></td><td><span data-num="n25ed015c">24.8%</span></td></tr><tr><td>细长形状</td><td>48</td><td><span data-num="nd3f32fd9">11.0%</span></td><td><span data-num="n719df867">6.8%</span></td><td><span data-num="n688d5517">37.7%</span></td><td><span data-num="n126b43d0">26.9%</span></td></tr><tr><td>粗壮形状</td><td>11</td><td><span data-num="n9377540c">3.6%</span></td><td><span data-num="n5308eaa4">4.6%</span></td><td><span data-num="n6b2c8614">10.3%</span></td><td><span data-num="nba76625c">10.7%</span></td></tr></tbody></table></div>
-<p>好处来自细长形状。粗壮的形状本来就准，加了网络反而差一点。这是静态测试，第 3 节碰撞的数字都不带网络。</p></section><section><h2 id="s-7">8. 演示：慢慢压扁一个圆环</h2>
+<p>好处来自细长形状。粗壮的形状本来就准，加了网络反而差一点。这是静态测试，第 3 节碰撞的数字都不带网络。</p>
+<h3 id="s-6-1">7.1 没见过的新形状：网络还没赢</h3>
+<p>上面的网络只给能量乘一个数。新做法让网络直接修正柔度，也就是“同样的力能压下去多少”，这样凹坑、力和能量会一起变。训练了三版，考的全是训练里没有的形状。下面是 <span data-num="ndce0ecd4">335</span> 组细长形状的误差中位数：</p>
+<div class="tablewrap"><table><thead><tr><th>做法</th><th>能量误差</th><th>力误差</th></tr></thead><tbody><tr><td>不用网络，只搬一个倍率</td><td><span data-num="nca53d146">9.6%</span></td><td>没有记录</td></tr><tr><td><b>不用网络，照搬调好的柔度</b></td><td><b><span data-num="ncb865ebb">8.4%</span></b></td><td><span data-num="nb49e289a">25.9%</span></td></tr><tr><td>网络第一版</td><td><span data-num="n6c396715">9.3%</span></td><td><span data-num="nb954c2c5">25.0%</span></td></tr><tr><td>网络第二版</td><td><span data-num="nb4b0de2d">11.3%</span></td><td><span data-num="nef6760c2">26.6%</span></td></tr><tr><td>网络第三版</td><td><span data-num="n6d9829e9">8.7%</span></td><td><span data-num="na1fad2a7">26.2%</span></td></tr></tbody></table></div>
+<p>要算网络有用，能量误差得明显低于前两行，力也不能变差。三版都没做到。</p>
+<ul>
+<li><b>最主要的原因：</b>要网络猜的修正量，和给它的输入关系太弱。</li>
+<li><b>训练数据太偏：</b>大部分样本来自同一组形状。</li>
+</ul>
+<p><b>下一版怎么改：</b>两个物体的变形是相加的，所以换硬度可以直接用公式算，不用网络猜。每个物体只留一组和硬度无关的修正，网络只学形状。初步检验比原来的做法好，正在补更多种类的形状。</p></section><section><h2 id="s-7">8. 演示：慢慢压扁一个圆环</h2>
 <p>上下两块板把圆环慢慢压下去，停住，再松开。七种方法放在一起，曲线是上板受到的力，灰线是标准答案。</p>
 <figure><video controls preload="metadata" playsinline poster="assets/images/w12_torus_press_poster.png" src="assets/videos/w12_torus_press.mp4"></video>
 <figcaption>整段力的相对误差：我们 <span data-num="n03f55b0e">4.3%</span>，同样网格的 IPC（默认距离）<span data-num="n8306b3f5">7.9%</span>，网格粗 3 倍的 IPC <span data-num="n5b633aae">21.7%</span>。把 IPC 的距离缩到 1/8 以后是 <span data-num="n2d7676f4">0.9%</span>，比我们准。</figcaption></figure></section><section><h2 id="s-8">9. 哪里不行</h2>
 <ul>
 <li><b>圆环撞圆环：</b>刚碰上时接触是很细的一整圈，程序在同一处重复铺了很多格子，整场平均被这几步拖慢到 <span data-num="n9b7f6fbc">56.6</span> 毫秒，同网格的 IPC 只要 <span data-num="n90639ba6">11.8</span> 毫秒，误差也接近。</li>
-<li><b>很多球堆在一起：</b>没有速度优势。</li>
-<li><b>细长的梁和杆：</b>误差还比不过同样网格的 IPC。</li>
+<li><b>很多球堆在一起：</b>没有速度优势。32 个球，我们每步 <span data-num="n07e79ab2">357</span> 毫秒，误差 <span data-num="n4e8881b2">4.0%</span>；同网格的 IPC 是 <span data-num="n985410c2">165</span> 毫秒，<span data-num="n164b4682">3.6%</span>。</li>
+<li><b>细长的梁和杆：</b>误差比不过同样网格的 IPC。悬臂梁 <span data-num="na8abb63a">21.1%</span> 对 <span data-num="na1242a76">11.8%</span>，细长杆 <span data-num="nd24d84ee">10.5%</span> 对 <span data-num="ncfc00449">3.5%</span>。</li>
 <li><b>耳朵单独弯这种变形：</b>12 个数表示不了。</li>
-</ul></section><section><h2 id="s-9">参考文献</h2>
+</ul></section><section><h2 id="s-8b">10. 接下来做什么</h2>
+<ol>
+<li><b>网络：</b>先定预测什么，再选输入，每个输入都要有公式、出处和实验。数据集按 8 类形状两两搭配，288 对，每对 4 种材料、6 档压深，共 6912 条。最后逐项消融。</li>
+<li><b>和 Romero 等人 2021 年的工作 [6] 比：</b>它也用网络修正接触，和我们最像。</li>
+<li><b>提速：</b>先解决圆环刚碰上的那一步，再做很多物体。</li>
+<li><b>大变形：</b>给物体加更多能单独弯的部分。</li>
+</ol></section><section><h2 id="s-9">参考文献</h2>
 <ol>
 <li>M. Li et al. Incremental Potential Contact: Intersection- and Inversion-free, Large-Deformation Dynamics. <i>ACM Transactions on Graphics</i> 39(4), 2020.</li>
 <li>R. J. Guyan. Reduction of Stiffness and Mass Matrices. <i>AIAA Journal</i> 3(2), 1965.</li>
 <li>A. E. H. Love. The Stress Produced in a Semi-Infinite Solid by Pressure on Part of the Boundary. <i>Philosophical Transactions of the Royal Society A</i> 228, 1929.</li>
 <li>L. Lan et al. Affine Body Dynamics: Fast, Stable and Intersection-free Simulation of Stiff Materials. <i>ACM Transactions on Graphics</i> 41(4), 2022.</li>
 <li>R. Elandt et al. A Pressure Field Model for Fast, Robust Approximation of Net Contact Force and Moment between Nominally Rigid Objects. <i>IROS</i>, 2019.</li>
+<li>C. Romero et al. Learning Contact Corrections for Handle-Based Subspace Dynamics. <i>ACM Transactions on Graphics</i> 40(4), 2021.</li>
 </ol></section>
       <footer class="pagefoot">
         <span>Neural-IPC 周汇报 · Week 12–13</span>

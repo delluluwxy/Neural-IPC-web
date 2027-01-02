@@ -144,6 +144,22 @@ def body():
         b = min(others, key=lambda p: get((*p, "median"))); f = min(others, key=lambda p: get((*p, "all_ms", 1)))
         assert not any(get((*p, "median")) <= get((*o, "median")) and get((*p, "all_ms", 1)) <= get((*o, "all_ms", 1)) for p in others)
         mats.append([lab, f"{err(o)} / {ms(o)}", f"{err(b)} / {ms(b)}", f"{err(f)} / {ms(f)}"])
+    med = lambda k, q: (R, "R167", "rows", k, "rounds", sorted((1, 2, 3), key=lambda i: get((R, "R167", "rows", k, "rounds", i, q)))[1], q)
+    cell = lambda k: f'{N(med(k, "error_pct"), 2, "%")} / {N(med(k, "all_ms"), 1)}'
+    finer = [[label] + [cell(f"{s}_{k}") for k in ("vib", "16_1", "16_8")] for s, label, _ in SCENES[:6]]
+    for s, *_ in SCENES[:6]:
+        o = [get(med(s + "_vib", q)) for q in ("error_pct", "all_ms")]
+        assert not any(get(med(f"{s}_{k}", "error_pct")) <= o[0] and get(med(f"{s}_{k}", "all_ms")) <= o[1] for k in ("16_1", "16_8")), s
+    sb = lambda lib, s: N((R, "softbody_best", lib, s, "error_pct"), 2, "%")
+    soft = [[n, sb(l, "a"), sb(l, "h")] for n, l in (("Genesis", "genesis"), ("MuJoCo 软体", "mujoco"), ("Newton", "newton"), ("Drake 可变形体", "drake"))]
+    soft.append(["<b>我们</b>"] + [f'<b>{N((R, "176", s, "P2", "main"), 2, "%")}</b>' for s in ("vy_1.00mps", "sphere_headon_E5e4")])
+    RB = lambda m: N((R, "176_rebound", "ratios", "vy_1.00mps", m, 1), 2)
+    AB = lambda k: (R, "r70_56_abd_aligned_hdu", "vy_1.00mps_" + k)
+    JN = lambda v, c: N((R, "r70_190_joint", v, "slender", c), 1, "%")
+    joint = [["不用网络，只搬一个倍率", JN("A", "scale_energy"), "没有记录"], ["<b>不用网络，照搬调好的柔度</b>", f'<b>{JN("C", "direct_energy")}</b>', JN("C", "direct_force")]]
+    joint += [[f"网络第{n}版", JN(v, "net_energy"), JN(v, "net_force")] for n, v in (("一", "A"), ("二", "C"), ("三", "D"))]
+    PL = lambda k, q: N((R, "R161", "rows", k, "rounds", 1, q), 1 if q == "error_pct" else 0, "%" if q == "error_pct" else "")
+    SL = lambda k: N((R, "r70_103_final_aligned_hdu", k, "median"), 1, "%")
     B = lambda s, m: N((R, "176", s, m, "main"), 2 if m == "P2" else 1, "%")
     three = ["vy_1.00mps", "sphere_headon_E5e4", "duck"]
     base = [["整体刚体", "完全不变形"] + [B(s, "rigid") for s in three], ["仿射体（ABD）", "只能整体压扁或拉长"] + [B(s, "abd") for s in three],
@@ -158,13 +174,14 @@ def body():
     fig = lambda f, alt, cap: f'<figure><img src="assets/images/{f}" alt="{alt}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
     return [
 ("s-0", "1. 本周结论", f"""
-<p class="lead"><b>两个软物体相撞，每个物体只用十几到几十个变量，就能算得又快又准。</b>八个碰撞场景里有七个，试过的 IPC 设置没有一种能同时比我们快、又比我们准。例外是圆环撞圆环，那一场我们更慢。</p>
+<p class="lead"><b>两个软物体相撞，每个物体只用十几到几十个变量，就能算得又快又准。</b>八个碰撞场景里有七个，试过的 IPC 设置没有一种能同时比我们快、又比我们准。例外是圆环撞圆环，那一场我们更慢，误差也多半更大。</p>
 <p>IPC（Incremental Potential Contact，增量势接触）是常用的软体仿真方法，特点是保证物体不互相穿透 [1]。它准，但每一步都要解整张网格，所以慢。本周拿它当主要对手，也拿它最细的网格、最小的步长当标准答案。</p>
 <ul>
 <li><b>碰撞：</b>鸭子撞兔子，误差 {err(duck('vib'))}，每步 {ms(duck('vib'))} 毫秒；最快的 IPC 是 {err(duck('6_1'))}，{ms(duck('6_1'))} 毫秒。</li>
 <li><b>材料：</b>换成软、中、硬、难压缩四种材料，结论不变。</li>
-<li><b>网络：</b>同一对形状只量过一种材料，网络能帮着推到别的材料，能量误差中位数从 {N((*G, 'all', 'pchip', 'median_pct'), 1, '%')} 降到 {N((*G, 'all', 'nested', 'median_pct'), 1, '%')}。</li>
-</ul>"""),
+<li><b>网络：</b>同一对形状只量过一种材料，网络能帮着推到别的材料，能量误差中位数从 {N((*G, 'all', 'pchip', 'median_pct'), 1, '%')} 降到 {N((*G, 'all', 'nested', 'median_pct'), 1, '%')}。没见过的新形状还不行。</li>
+</ul>
+<p><b>为什么快：</b>IPC 每一步要解几百到几十万个小块，我们只解十几到几十个数，再加接触面上的压力。<b>有什么用：</b>变量少，但用的还是完整软体的弹性能量。机器人抓取、动画里有很多软物体时，都需要这种便宜又有物理依据的接触力。</p>"""),
 ("s-1", "2. 方法", fig("w12_pipeline.png", "方法流程：十二个数、找重叠格子、解压力、得到能量和力、更新运动和振动", "一步仿真的流程。绿色两步是方法的核心：接触压力、能量和力来自同一次求解，所以彼此对得上。") + r"""
 <h3 id="s-1-1">2.1 接触处的凹坑：先解掉，只留下能量</h3>
 <p>两个物体碰到的地方会凹下去一小块。这个小坑变形很快，可以当成每一刻都已经平衡，于是能提前解掉，只留下一份接触能量。这个做法叫<b>静态凝聚</b>，来自结构力学里消去内部变量的方法 [2]。</p>
@@ -188,7 +205,13 @@ def body():
 {fig("w12_eight_scenes.png", "八个场景的误差和时间散点图", "越靠左下角越好。绿色区域是“比我们又快又准”，里面出现蓝点，就说明有一种 IPC 两样都赢。八张图里只有圆环那张有。横轴纵轴都是对数刻度。")}
 {table(["场景", "我们：误差 / 毫秒", "最准的 IPC", "最快的 IPC"], rows, (1,))}
 <p class="small muted">表里的 IPC 都和我们用同样的步长。0.25 米每秒那一场，换用网格较粗的标准答案时，最准的 IPC 会反过来比我们准一点，所以只说分不出谁更准；它更慢，结论不变。鸭子撞兔子那一场，有几种 IPC 比我们准，但用时都在我们的 3 倍以上。</p>
-<p class="concl">结论：八场里七场，没有一种 IPC 设置同时更快、更准。</p>"""),
+<p class="concl">结论：八场里七场，没有一种 IPC 设置同时更快、更准。</p>
+<h3 id="s-2-1">3.1 网格比我们更细的 IPC</h3>
+<p>六个球的场景又加测了更细的 IPC 网格。每格是误差 / 每步毫秒。</p>
+{table(["场景", "我们", "更细的 IPC，默认距离", "更细的 IPC，距离 1/8"], finer)}
+<p class="small muted">这一批单独计时，所以我们的毫秒数和上面的表略有不同。“距离 1/8”指把 IPC 开始互相推的距离缩到默认值的八分之一。</p>
+<h3 id="s-2-2">3.2 标准答案可靠吗</h3>
+<p>标准答案也是算出来的，自己也有误差。所以每个场景都换了网格更细、或推开距离更小的标准答案，重新打分。七场的结论不变。圆环那一场，减半步长的 IPC 在每一份标准答案下都比我们准。两种方法的差距比标准答案自己的差还小时，只说“分不出”。</p>"""),
 ("s-3", "4. 换材料", f"""
 <p>E 是杨氏模量，越大材料越硬。ν 是泊松比，表示压下去时往旁边鼓多少，越接近 0.5 越难压缩。四种材料用同一套程序和参数。</p>
 {table(["材料", "我们：误差 / 毫秒", "最准的 IPC", "最快的 IPC"], mats, (1,))}
@@ -196,7 +219,13 @@ def body():
 ("s-4", "5. 和其他方法比误差", f"""
 <p>下面这些方法都比完整软体仿真便宜，区别在于怎么看待接触处的变形。表里只比误差，越小越好。</p>
 {table(["方法", "怎么看物体", "球，1 米每秒", "两球正碰", "鸭子撞兔子"], base)}
-<p>ABD 和我们最像，也从 12 个数出发，差别就是接触处的凹坑和撞后的振动。误差超过 100%，表示位置偏差比物体自己走过的距离还大。Drake 的水弹性 [5] 事先用标准答案标定过刚度。</p>"""),
+<p>ABD 和我们最像，也从 12 个数出发，差别就是接触处的凹坑和撞后的振动。误差超过 100%，表示位置偏差比物体自己走过的距离还大。Drake 的水弹性 [5] 事先用标准答案标定过刚度。</p>
+<h3 id="s-4-1">5.1 只算刚体不是更快吗</h3>
+<p>更快，但差很多。1 米每秒的球，整体刚体每步 {ms(AB("rigid"))} 毫秒，ABD 是 {ms(AB("abd"))} 毫秒，我们在同一批里是 {ms(AB("vib"))} 毫秒。软球相撞会贴在一起压一会儿才弹开，刚体一碰就弹开，所以位置一直对不上。就算反弹速度给得完全正确，理想刚体的误差也有 {N((R, "176_rebound", "ideal", "vy_1.00mps", "main"), 0, "%")}。</p>
+<p>这两个对手弹得也不够快。弹开后的速度和撞前的比，标准答案是 {RB("ref")}，我们是 {RB("P2")}，整体刚体是 {RB("rigid")}，ABD 是 {RB("abd")}。</p>
+<h3 id="s-4-2">5.2 其他完整软体仿真</h3>
+<p>这几家也解整张网格。每家试了多种设置，表里取误差最小的那一种。只测了两场，没比速度。Newton 和 MuJoCo 的默认接触设置在这里不能用，用的是改过的。</p>
+{table(["方法", "球，1 米每秒", "两球正碰"], soft)}"""),
 ("s-5", "6. 手指压兔子", f"""
 <p>三节手指弯下来，压一只软兔子。手指表面随骨骼转动而变形，这叫<b>蒙皮</b>。接触用的还是第 2 节的同一个求解。比的是往下压那一段的竖直力。</p>
 {fig("w12_finger.png", "手指压兔子的误差和时间", "每个点是一种方法。“距离 1/8”指把 IPC 开始互相推的距离缩到默认值的八分之一。")}
@@ -206,7 +235,16 @@ def body():
 <p>同一对形状换一种材料，接触能量会变。最简单的做法是查表：把量过的那种材料的修正倍数直接搬过来。网络在这个基础上再补一点。这里考的是量过一种材料的形状，换成另一种材料；一种材料都没量过的新形状不在这个测试里。</p>
 {fig("w12_network.png", "换材料时的能量误差，查表和网络对比", "能量误差的中位数，越小越好。")}
 {table(["形状", "对数", "查表，中位数", "加网络，中位数", "查表，最差一成的门槛", "加网络，最差一成的门槛"], net)}
-<p>好处来自细长形状。粗壮的形状本来就准，加了网络反而差一点。这是静态测试，第 3 节碰撞的数字都不带网络。</p>"""),
+<p>好处来自细长形状。粗壮的形状本来就准，加了网络反而差一点。这是静态测试，第 3 节碰撞的数字都不带网络。</p>
+<h3 id="s-6-1">7.1 没见过的新形状：网络还没赢</h3>
+<p>上面的网络只给能量乘一个数。新做法让网络直接修正柔度，也就是“同样的力能压下去多少”，这样凹坑、力和能量会一起变。训练了三版，考的全是训练里没有的形状。下面是 {N((R, "r70_190_joint", "A", "slender", "n"), 0)} 组细长形状的误差中位数：</p>
+{table(["做法", "能量误差", "力误差"], joint)}
+<p>要算网络有用，能量误差得明显低于前两行，力也不能变差。三版都没做到。</p>
+<ul>
+<li><b>最主要的原因：</b>要网络猜的修正量，和给它的输入关系太弱。</li>
+<li><b>训练数据太偏：</b>大部分样本来自同一组形状。</li>
+</ul>
+<p><b>下一版怎么改：</b>两个物体的变形是相加的，所以换硬度可以直接用公式算，不用网络猜。每个物体只留一组和硬度无关的修正，网络只学形状。初步检验比原来的做法好，正在补更多种类的形状。</p>"""),
 ("s-7", "8. 演示：慢慢压扁一个圆环", f"""
 <p>上下两块板把圆环慢慢压下去，停住，再松开。七种方法放在一起，曲线是上板受到的力，灰线是标准答案。</p>
 <figure><video controls preload="metadata" playsinline poster="assets/images/w12_torus_press_poster.png" src="assets/videos/w12_torus_press.mp4"></video>
@@ -214,10 +252,17 @@ def body():
 ("s-8", "9. 哪里不行", f"""
 <ul>
 <li><b>圆环撞圆环：</b>刚碰上时接触是很细的一整圈，程序在同一处重复铺了很多格子，整场平均被这几步拖慢到 {ms((R, dk, 'torus_vib'))} 毫秒，同网格的 IPC 只要 {ms((R, dk, 'torus_12_8'))} 毫秒，误差也接近。</li>
-<li><b>很多球堆在一起：</b>没有速度优势。</li>
-<li><b>细长的梁和杆：</b>误差还比不过同样网格的 IPC。</li>
+<li><b>很多球堆在一起：</b>没有速度优势。32 个球，我们每步 {PL("ft", "all_ms")} 毫秒，误差 {PL("ft", "error_pct")}；同网格的 IPC 是 {PL("12_8", "all_ms")} 毫秒，{PL("12_8", "error_pct")}。</li>
+<li><b>细长的梁和杆：</b>误差比不过同样网格的 IPC。悬臂梁 {SL("sl1_cantilever_beam_p2")} 对 {SL("sl1_cantilever_beam_ipc")}，细长杆 {SL("sl11_ar7_transition_rod_p2")} 对 {SL("sl11_ar7_transition_rod_ipc")}。</li>
 <li><b>耳朵单独弯这种变形：</b>12 个数表示不了。</li>
 </ul>"""),
+("s-8b", "10. 接下来做什么", """
+<ol>
+<li><b>网络：</b>先定预测什么，再选输入，每个输入都要有公式、出处和实验。数据集按 8 类形状两两搭配，288 对，每对 4 种材料、6 档压深，共 6912 条。最后逐项消融。</li>
+<li><b>和 Romero 等人 2021 年的工作 [6] 比：</b>它也用网络修正接触，和我们最像。</li>
+<li><b>提速：</b>先解决圆环刚碰上的那一步，再做很多物体。</li>
+<li><b>大变形：</b>给物体加更多能单独弯的部分。</li>
+</ol>"""),
 ("s-9", "参考文献", """
 <ol>
 <li>M. Li et al. Incremental Potential Contact: Intersection- and Inversion-free, Large-Deformation Dynamics. <i>ACM Transactions on Graphics</i> 39(4), 2020.</li>
@@ -225,6 +270,7 @@ def body():
 <li>A. E. H. Love. The Stress Produced in a Semi-Infinite Solid by Pressure on Part of the Boundary. <i>Philosophical Transactions of the Royal Society A</i> 228, 1929.</li>
 <li>L. Lan et al. Affine Body Dynamics: Fast, Stable and Intersection-free Simulation of Stiff Materials. <i>ACM Transactions on Graphics</i> 41(4), 2022.</li>
 <li>R. Elandt et al. A Pressure Field Model for Fast, Robust Approximation of Net Contact Force and Moment between Nominally Rigid Objects. <i>IROS</i>, 2019.</li>
+<li>C. Romero et al. Learning Contact Corrections for Handle-Based Subspace Dynamics. <i>ACM Transactions on Graphics</i> 40(4), 2021.</li>
 </ol>""")]
 
 
