@@ -364,8 +364,8 @@ def main():
         reg = json.loads(regp.read_text()); assert reg["sha256"] == hashlib.sha256(SRC.read_bytes()).hexdigest(), "data file changed"
         shown = re.findall(r'data-num="(\w+)">([^<]+)<', page.read_text()); bad = 0
         for k, t in shown:
-            e = reg["entries"][k]; d = len(t.rstrip("%").split(".")[1]) if "." in t else 0
-            bad += not (e["display"] == t and f'{get(e["path"]):.{d}f}' == t.rstrip("%"))
+            e = reg["entries"][k]; d = len(t.rstrip("%°").split(".")[1]) if "." in t else 0
+            bad += not (e["display"] == t and f'{get(e["path"]):.{d}f}' == t.rstrip("%°"))
         print("numbers on page", len(shown), "mismatch", bad); sys.exit(bool(bad))
     figures()
     sec = body(); old = (ROOT / "data/week12/shell.html").read_text()
