@@ -165,7 +165,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
     <details id="contents" open>
       <summary>本页目录</summary>
       <nav aria-label="章节目录">
-<a class="toc-level-2" href="#s-0">1. 本周结论</a><a class="toc-level-2" href="#s-1">2. 方法</a><a class="toc-level-2" href="#s-2">3. 八个碰撞场景</a><a class="toc-level-2" href="#s-3">4. 换材料</a><a class="toc-level-2" href="#s-4">5. 和其他方法比误差</a><a class="toc-level-2" href="#s-5">6. 手指压兔子</a><a class="toc-level-2" href="#s-6">7. 网络：量一种材料，推到别的材料</a><a class="toc-level-2" href="#s-7">8. 演示：慢慢压扁一个圆环</a><a class="toc-level-2" href="#s-8">9. 哪里不行</a><a class="toc-level-2" href="#s-8a">10. 还做了哪些功能</a><a class="toc-level-2" href="#s-8b">11. 接下来做什么</a><a class="toc-level-2" href="#s-8c">12. 试过，后来不用的</a><a class="toc-level-2" href="#s-9">参考文献</a>
+<a class="toc-level-2" href="#s-0">1. 本周结论</a><a class="toc-level-2" href="#s-1">2. 方法</a><a class="toc-level-2" href="#s-2">3. 八个碰撞场景</a><a class="toc-level-2" href="#s-3">4. 换材料</a><a class="toc-level-2" href="#s-4">5. 和其他方法比误差</a><a class="toc-level-2" href="#s-5">6. 手指压兔子</a><a class="toc-level-2" href="#s-6">7. 网络：量一种材料，推到别的材料</a><a class="toc-level-2" href="#s-8">8. 哪里不行</a><a class="toc-level-2" href="#s-8a">9. 还做了哪些功能</a><a class="toc-level-2" href="#s-8b">10. 接下来做什么</a><a class="toc-level-2" href="#s-8c">11. 试过，后来不用的</a><a class="toc-level-2" href="#s-9">参考文献</a>
       </nav>
     </details>
   </aside>
@@ -247,10 +247,7 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <li><b>最主要的原因：</b>要网络猜的修正量，和给它的输入关系太弱。</li>
 <li><b>训练数据太偏：</b>大部分样本来自同一组形状。</li>
 </ul>
-<p><b>下一版怎么改：</b>两个物体的变形是相加的，所以换硬度可以直接用公式算，不用网络猜。每个物体只留一组和硬度无关的修正，网络只学形状。初步检验比原来的做法好，正在补更多种类的形状。</p></section><section><h2 id="s-7">8. 演示：慢慢压扁一个圆环</h2>
-<p>上下两块板把圆环慢慢压下去，停住，再松开。七种方法放在一起，曲线是上板受到的力，灰线是标准答案。</p>
-<figure><video controls preload="metadata" playsinline poster="assets/images/w12_torus_press_poster.png" src="assets/videos/w12_torus_press.mp4"></video>
-<figcaption>整段力的相对误差：我们 <span data-num="n03f55b0e">4.3%</span>，同样网格的 IPC（默认距离）<span data-num="n8306b3f5">7.9%</span>，网格粗 3 倍的 IPC <span data-num="n5b633aae">21.7%</span>。把 IPC 的距离缩到 1/8 以后是 <span data-num="n2d7676f4">0.9%</span>，比我们准。</figcaption></figure></section><section><h2 id="s-8">9. 哪里不行</h2>
+<p><b>下一版怎么改：</b>两个物体的变形是相加的，所以换硬度可以直接用公式算，不用网络猜。每个物体只留一组和硬度无关的修正，网络只学形状。初步检验比原来的做法好，正在补更多种类的形状。</p></section><section><h2 id="s-8">8. 哪里不行</h2>
 <ul>
 <li><b>圆环撞圆环：</b>刚碰上时接触是很细的一整圈，程序在同一处重复铺了很多格子，整场平均被这几步拖慢到 <span data-num="n9b7f6fbc">56.6</span> 毫秒，同网格的 IPC 只要 <span data-num="n90639ba6">11.8</span> 毫秒。误差也多半是 IPC 更小：步长减半以后是 <span data-num="n1c11851e">0.22%</span>，我们是 <span data-num="ne3a1d8ad">1.19%</span>。</li>
 <li><b>很多球堆在一起：</b>没有速度优势。32 个球，我们每步 <span data-num="n07e79ab2">357</span> 毫秒，误差 <span data-num="n4e8881b2">4.0%</span>；同网格的 IPC 是 <span data-num="n985410c2">165</span> 毫秒，<span data-num="n164b4682">3.6%</span>。</li>
@@ -258,25 +255,25 @@ dialog p { font-size: 12px; text-align: center; color: var(--muted); margin: 10p
 <li><b>耳朵单独弯这种变形：</b>12 个数表示不了。</li>
 </ul>
 <figure><video controls preload="metadata" playsinline src="assets/videos/c4_limitations_slender_beam_rest_1229.mp4"></video>
-<figcaption>典型的失败：细长梁搭在圆环上。左边标准答案里，梁顺着圆环弯下去；右边是我们，梁一直是直的，因为 12 个数里没有“弯曲”。这段是较早的版本录的，弯不下去的原因现在还在。</figcaption></figure></section><section><h2 id="s-8a">10. 还做了哪些功能</h2>
+<figcaption>典型的失败：细长梁搭在圆环上。左边标准答案里，梁顺着圆环弯下去；右边是我们，梁一直是直的，因为 12 个数里没有“弯曲”。这段是较早的版本录的，弯不下去的原因现在还在。</figcaption></figure></section><section><h2 id="s-8a">9. 还做了哪些功能</h2>
 <p>下面这些功能都留着，但还没有按前面那样和 IPC 严格比过，所以只说能做什么、缺什么。</p>
 <ul>
 <li><b>摩擦：</b>用 IPC 的光滑摩擦公式 [1]，斜面、斜撞和堆叠都能算。主要结果先不带摩擦，把法向接触讲清楚。</li>
 <li><b>机械手夹取：</b>有重力时，两指能夹起圆环再提起来。</li>
-<li><b>很多物体：</b>兔子落进盒子，能跑到 48 只。速度见第 9 节，还没有优势。</li>
+<li><b>很多物体：</b>兔子落进盒子，能跑到 48 只。速度见第 8 节，还没有优势。</li>
 <li><b>高速撞薄板：</b>在物体内部加一个不许碰到的核心，球不会再穿过薄板，但弹开后的位置还差得远。</li>
 <li><b>画出凹坑：</b>除了往里凹，还算了沿表面方向的变形，能显示出凹坑的样子，准确度还要提高。</li>
 <li><b>别的材料：</b>越拉越硬、慢慢回弹、各方向软硬不同，这三类都写了公式并单独试过，还没接进碰撞。</li>
 <li><b>蒙皮肢体、自己碰自己：</b>能跑，但用的是另一套简化的接触公式。用上第 2 节方法的，目前只有第 6 节的手指压兔子。</li>
 </ul>
 <figure><video controls preload="metadata" playsinline src="assets/videos/c4_articulated_gripper_torus_1229.mp4"></video>
-<figcaption>机械手夹起圆环。左边是标准答案，右边是我们。带摩擦，用的是较早的版本，只说明功能能跑通，画面上的毫秒数不当作速度结果。</figcaption></figure></section><section><h2 id="s-8b">11. 接下来做什么</h2>
+<figcaption>机械手夹起圆环。左边是标准答案，右边是我们。带摩擦，用的是较早的版本，只说明功能能跑通，画面上的毫秒数不当作速度结果。</figcaption></figure></section><section><h2 id="s-8b">10. 接下来做什么</h2>
 <ol>
 <li><b>网络：</b>先定预测什么，再选输入，每个输入都要有公式、出处和实验。数据集按 8 类形状两两搭配，288 对，每对 4 种材料、6 档压深，共 6912 条。最后逐项消融。</li>
 <li><b>和 Romero 等人 2021 年的工作 [6] 比：</b>它也用网络修正接触，和我们最像。</li>
 <li><b>提速：</b>先解决圆环刚碰上的那一步，再做很多物体。</li>
 <li><b>大变形：</b>给物体加更多能单独弯的部分。</li>
-</ol></section><section><h2 id="s-8c">12. 试过，后来不用的</h2>
+</ol></section><section><h2 id="s-8c">11. 试过，后来不用的</h2>
 <ul>
 <li><b>网络只给能量乘一个数，或者给每个小方格一个倍率：</b>碰撞里的好处不稳定，改成修正柔度。</li>
 <li><b>网络另外预测局部转动：</b>没有放进最后的版本。</li>

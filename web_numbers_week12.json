@@ -1956,45 +1956,6 @@
     "n"
    ]
   },
-  "n03f55b0e": {
-   "value": 4.284548630715397,
-   "display": "4.3%",
-   "path": [
-    "records",
-    "R96",
-    "ours"
-   ]
-  },
-  "n8306b3f5": {
-   "value": 7.865029951430459,
-   "display": "7.9%",
-   "path": [
-    "records",
-    "R96",
-    "libuipc_same_mesh_default",
-    1
-   ]
-  },
-  "n5b633aae": {
-   "value": 21.697786166855252,
-   "display": "21.7%",
-   "path": [
-    "records",
-    "R96",
-    "libuipc_coarse_3x",
-    0
-   ]
-  },
-  "n2d7676f4": {
-   "value": 0.9295710568725897,
-   "display": "0.9%",
-   "path": [
-    "records",
-    "R96",
-    "libuipc_same_mesh_dhat8",
-    2
-   ]
-  },
   "n1c11851e": {
    "value": 0.22407375339807795,
    "display": "0.22%",
